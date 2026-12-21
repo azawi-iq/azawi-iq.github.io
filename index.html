@@ -4,6 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
+<script>
+/* Short link: azawi-iq.github.io opens the right screen by itself, without "laptop"/"zebra" in the address.
+   Phone/Zebra (Android, iPhone, mobile) → zebra.html, everything else → laptop.html.
+   A device can be fixed to one screen from the menu (azawi-iq.github.io/?menu), saved on that device. */
+(function () {
+  if (/[?&]menu\b/.test(location.search)) return;
+  var zebra = /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
+  try { var v = localStorage.getItem('azawi.view'); if (v === 'zebra' || v === 'laptop') zebra = v === 'zebra'; } catch (e) {}
+  var page = zebra ? 'zebra.html' : 'laptop.html';
+  document.documentElement.style.visibility = 'hidden';
+  fetch(page, { cache: 'no-cache' })
+    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
+    .then(function (t) { document.open(); document.write(t); document.close(); })
+    .catch(function () { location.replace(page); });
+})();
+</script>
 <title>AZAWI · الرئيسي</title>
 <style>
   :root { --bg: #15100d; --card: #211915; --line: #3b2e25; --text: #f6eee7; --muted: #a3968a; --brand: #F37221; }
@@ -18,7 +34,7 @@
 </head>
 <body>
   <h1><b>AZAWI</b> · الرئيسي</h1>
-  <a href="zebra.html">📱 الزيبرا<small>مدير المخزن: سحب، إرجاع، نقل من طيران</small></a>
-  <a href="laptop.html">💻 اللابتوب<small>مكتب السحب، الجدول، النقل، دفترة</small></a>
+  <a href="zebra.html" onclick="try{localStorage.setItem('azawi.view','zebra')}catch(e){}">📱 الزيبرا<small>مدير المخزن: سحب، إرجاع، نقل من طيران</small></a>
+  <a href="laptop.html" onclick="try{localStorage.setItem('azawi.view','laptop')}catch(e){}">💻 اللابتوب<small>مكتب السحب، الجدول، النقل، دفترة</small></a>
 </body>
 </html>
