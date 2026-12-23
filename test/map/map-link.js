@@ -36,6 +36,7 @@
     if (d.all) { if (label) label.textContent = 'المخزن كله'; return wholeWarehouse(); }
     if (label) label.textContent = d.sku;
 
+    if (RK[d.loc]) { pick(RK[d.loc].z, d.loc); return; }   // a whole zone / bin, e.g. R5-ZONE, WC-ZONE
     const m = LOC.exec(d.loc || '');
     if (!m) { try { pick(String(d.loc || '').split('-')[0] || null); } catch (e) { wholeWarehouse(); } return; }
     const room = m[1], rack = `${room}-${m[2]}`, k = RK[rack];
