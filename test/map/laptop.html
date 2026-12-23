@@ -68,6 +68,8 @@ code { font-family: ui-monospace, monospace; font-size: 12px; color: var(--muted
 .btn.small { padding: 4px 10px; font-size: 12px; }
 .field { padding: 7px 11px; border-radius: 10px; background: var(--field); border: 1px solid var(--line); }
 .field:focus { outline: none; border-color: var(--brand); }
+.vsearch { font-size: 13px; font-weight: 400; width: 220px; padding: 6px 10px; }
+.daftra-done { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding: 10px 14px; font-size: 13px; color: var(--muted); }
 .field.qty { width: 76px; text-align: center; font-weight: 800; }
 .field.loc { width: 96px; font-family: ui-monospace, monospace; font-size: 12.5px; text-align: center; }
 .big-search { position: relative; }
@@ -310,6 +312,8 @@ code { font-family: ui-monospace, monospace; font-size: 12px; color: var(--muted
 .btn.small { padding: 4px 10px; font-size: 12px; }
 .field { padding: 7px 11px; border-radius: 10px; background: var(--field); border: 1px solid var(--line); }
 .field:focus { outline: none; border-color: var(--brand); }
+.vsearch { font-size: 13px; font-weight: 400; width: 220px; padding: 6px 10px; }
+.daftra-done { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding: 10px 14px; font-size: 13px; color: var(--muted); }
 .field.qty { width: 76px; text-align: center; font-weight: 800; }
 .field.loc { width: 96px; font-family: ui-monospace, monospace; font-size: 12.5px; text-align: center; }
 .big-search { position: relative; }
@@ -2450,7 +2454,7 @@ const Printout = (() => {
     desk: { mode: 'out', worker: null, reason: null, cart: [], query: '', section: 'الكل', group: '', lowOnly: false, returnSku: null, confirmShort: false },
     table: { query: '', filter: 'all', section: 'الكل', worker: WORKERS[0], show: 40, flash: null, confirmSku: null },
     transfer: { query: '', worker: null, qty: {}, excluded: new Set() },
-    daftra: { excluded: { out: new Set(), in: new Set(), return: new Set(), add: new Set(), adjust: new Set() }, voucher: '', open: null, menu: false, vopen: null, sure: null },
+    daftra: { excluded: { out: new Set(), in: new Set(), return: new Set(), add: new Set(), adjust: new Set() }, voucher: '', q: '', open: null, menu: false, vopen: null, sure: null },
   };
 
   /** Search boxes redraw once typing pauses (not on every key), so typing stays smooth. */
@@ -2877,6 +2881,8 @@ const Printout = (() => {
 
     html() {
       const s = this.s, groups = Core.daftraPending(), pending = Core.pendingDaftraCount(), last = Core.daftraVouchers().find(v => v.count > 0);
+      const waiting = groups.filter(g => g.rows.length), doneKinds = groups.filter(g => !g.rows.length);
+      const found = this.findVouchers(s.q);
       const colour = { out: 'var(--bad)', in: 'var(--ok)', return: 'var(--blue)', add: '#f0a6dc', adjust: '#f0a6dc' };
       const tagClass = { out: 'bad', in: 'ok', return: 'blue', add: 'pink', adjust: 'pink' };
       const help = {
@@ -2889,13 +2895,14 @@ const Printout = (() => {
       return `<div class="view">
         <div class="page-head"><div class="text"><h1 style="display:flex;align-items:center;gap:10px">دفترة
             <span class="export"><button class="btn excel" data-action="exportMenu" title="تصدير Excel">⬇ Excel</button>
-              ${this.s.menu ? `<div class="export-menu"><button data-action="exportAll">كل الحركات</button><button data-action="exportPending" ${Core.pendingDaftraCount() ? '' : 'disabled'}>اللي ما نزلت بدفترة (${Core.pendingDaftraCount()})</button></div>` : ''}</span></h1><p>النظام مو مربوط بدفترة، فهنا تشوف شنو لازم تدخله بإيدك. كل مادة بسطر واحد بمجموع كميتها، حتى الإذن يطلع قصير.</p></div>
+              ${this.s.menu ? `<div class="export-menu"><button data-action="exportAll">كل الحركات</button><button data-action="exportPending" ${Core.pendingDaftraCount() ? '' : 'disabled'}>اللي ما نزلت بدفترة (${Core.pendingDaftraCount()})</button></div>` : ''}</span>
+            <input class="field vsearch" id="vSearch" type="search" autocomplete="off" placeholder="⌕ ابحث بالإذونات النازلة" value="${esc(s.q)}"></h1><p>النظام مو مربوط بدفترة، فهنا تشوف شنو لازم تدخله بإيدك. كل مادة بسطر واحد بمجموع كميتها، حتى الإذن يطلع قصير.</p></div>
           <div class="stat hero"><div class="l">حركات تنتظر دفترة</div><div class="n">${pending}</div></div>
           <div class="stat"><div class="l">آخر إذن نزل</div><div class="n" style="font-size:22px">${last ? '#' + esc(last.voucher) + ` <small>${UI.day(last.at)}</small>` : '—'}</div></div></div>
 
-        ${groups.map(g => {
+        ${doneKinds.length ? `<div class="panel daftra-done"><span class="tag ok">✓ كلشي نازل بدفترة</span>${doneKinds.map(g => `<span>${CONFIG.daftraVouchers[g.kind].title}</span>`).join('')}</div>` : ''}
+        ${waiting.map(g => {
           const v = CONFIG.daftraVouchers[g.kind], ex = s.excluded[g.kind];
-          if (!g.rows.length) return `<div class="panel"><div class="panel-head"><h3>${v.title}</h3><div class="end"><span class="tag ok">✓ كلشي نازل بدفترة</span></div></div></div>`;
           const chosen = g.rows.filter(r => !ex.has(r.sku));
           return `<div class="panel"><div class="panel-head"><h3>${v.title}</h3><span class="tag ${tagClass[g.kind]}">${g.rows.length} مادة · ${g.moves.reduce((a, m) => a + m.qty, 0)} قطعة · ${g.moves.length} حركة</span>
               <div class="end"><input class="field" style="width:150px" placeholder="رقم الإذن بدفترة" data-change="voucher" value="${esc(s.voucher)}" id="voucher-${g.kind}">
@@ -2910,11 +2917,27 @@ const Printout = (() => {
                 ${s.open === key ? r.ids.map(id => { const m = Core.moveById(id); return `<tr class="detail"><td></td><td colspan="2">${UI.day(m.at)} ${UI.time(m.at)} · ${m.slip || ''}</td><td>${m.qty}</td><td></td><td>${UI.worker(m.who)}${UI.by(m)} <span class="src">${esc(m.source)}</span></td><td></td></tr>`; }).join('') : ''}`;
             }).join('')}</tbody></table></div>`;
         }).join('')}
-        <div class="panel"><div class="panel-head"><h3>الإذونات اللي نزلت</h3></div>
+        <div class="panel"><div class="panel-head"><h3>الإذونات اللي نزلت</h3>${s.q.trim() ? `<span class="tag">${found.length} نتيجة لـ «${esc(s.q.trim())}»</span>` : ''}</div>
           <table><thead><tr><th>رقم الإذن بدفترة</th><th>النوع</th><th>متى</th><th>الحركات</th><th>القطع</th><th></th></tr></thead>
-          <tbody>${Core.daftraVouchers().slice(0, 12).map(v => this.voucherRow(v, tagClass, colour)).join('')}</tbody></table>
+          <tbody>${found.map(v => this.voucherRow(v, tagClass, colour)).join('') || `<tr><td colspan="6" class="empty">ماكو إذن يطابق البحث</td></tr>`}</tbody></table>
           <div class="panel-note">الطريقة: تشوف الجدول (أو تنزّل Excel من الزر فوگ)، تسوي الإذن بدفترة، تكتب رقمه هنا، وتضغط «نزلت بدفترة». الحركات تتعلّم ✓ وتختفي من القائمة. وأي حركة جديدة تطلع هنا محددة لحد ما تنزلها.<br>إذا علّمت مادة غلط: اضغط «المواد» جنب الإذن، وبعدين «↩ تراجع» جنب المادة. ترجع للانتظار فوگ، وامسحها من الإذن بدفترة هم.</div></div>
       </div>`;
+    },
+
+    /** «الإذونات اللي نزلت»: the last 12, or every voucher matching the search
+        (voucher number, date dd/mm/yyyy, voucher kind, or an item's name / SKU inside it). */
+    findVouchers(q) {
+      const all = Core.daftraVouchers();
+      const n = Core.normalize(q || '');
+      if (!n) return all.slice(0, 12);
+      return all.filter(v => {
+        const text = Core.normalize(`${v.voucher} ${UI.date(v.at)} ${CONFIG.daftraVouchers[v.kind].title}`);
+        if (text.includes(n)) return true;
+        return v.count > 0 && this.voucherItems(v).some(r => {
+          const i = Core.item(r.sku);
+          return Core.normalize(`${r.sku} ${i ? i.name : ''}`).includes(n);
+        });
+      }).slice(0, 100);
     },
 
     /** Moves of one voucher that are still marked with it, one row per item. */
@@ -2944,7 +2967,10 @@ const Printout = (() => {
       }).join('');
     },
 
-    bind() {},
+    bind() {
+      const input = $('#vSearch');
+      if (input) input.oninput = () => { this.s.q = input.value; afterTyping(() => render({ focus: '#vSearch' })); };
+    },
 
     actions: {
       exportMenu: () => { daftra.s.menu = !daftra.s.menu; render(); },
