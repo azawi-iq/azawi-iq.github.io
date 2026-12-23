@@ -68,7 +68,8 @@ code { font-family: ui-monospace, monospace; font-size: 12px; color: var(--muted
 .btn.small { padding: 4px 10px; font-size: 12px; }
 .field { padding: 7px 11px; border-radius: 10px; background: var(--field); border: 1px solid var(--line); }
 .field:focus { outline: none; border-color: var(--brand); }
-.vsearch { font-size: 13px; font-weight: 400; width: 220px; padding: 6px 10px; }
+.row-btns { white-space: nowrap; } .row-btns .btn + .btn { margin-inline-start: 6px; }
+.vsearch { font-size: 13px; font-weight: 400; flex: 0 1 220px; min-width: 120px; padding: 6px 10px; }
 .daftra-done { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding: 10px 14px; font-size: 13px; color: var(--muted); }
 .field.qty { width: 76px; text-align: center; font-weight: 800; }
 .field.loc { width: 96px; font-family: ui-monospace, monospace; font-size: 12.5px; text-align: center; }
@@ -312,7 +313,8 @@ code { font-family: ui-monospace, monospace; font-size: 12px; color: var(--muted
 .btn.small { padding: 4px 10px; font-size: 12px; }
 .field { padding: 7px 11px; border-radius: 10px; background: var(--field); border: 1px solid var(--line); }
 .field:focus { outline: none; border-color: var(--brand); }
-.vsearch { font-size: 13px; font-weight: 400; width: 220px; padding: 6px 10px; }
+.row-btns { white-space: nowrap; } .row-btns .btn + .btn { margin-inline-start: 6px; }
+.vsearch { font-size: 13px; font-weight: 400; flex: 0 1 220px; min-width: 120px; padding: 6px 10px; }
 .daftra-done { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding: 10px 14px; font-size: 13px; color: var(--muted); }
 .field.qty { width: 76px; text-align: center; font-weight: 800; }
 .field.loc { width: 96px; font-family: ui-monospace, monospace; font-size: 12.5px; text-align: center; }
@@ -1045,23 +1047,28 @@ const Core = (() => {
     if (m.type === 'add' && bySku[m.sku].main < m.qty) return 'انسحب من هاي الكمية بعد الإضافة';
     return null;
   }
+  /** Same as canUndo but with no time window: for moves still waiting for Daftra. */
+  const canUndoLate = m => !readOnly && !undoBlocker(m) && (!['add', 'adjust'].includes(m.type) || isAdmin());
   const canUndo = m => { const age = Date.now() - m.at; return !readOnly && !undoBlocker(m) && (!['add', 'adjust'].includes(m.type) || isAdmin()) && age >= 0 && age < CONFIG.rules.undoWindowMs; };
 
   /** Reverse a move's effect and keep it in the log as undone. */
-  function undo(id, { ignoreWindow = false, token } = {}) {
+  /** late: from the Daftra tab — any age, as long as the move is not in Daftra yet (the server checks too). */
+  function undo(id, { ignoreWindow = false, token, late = false } = {}) {
     const ro = refuseIfReadOnly(); if (ro) return ro;
     const m = moveById(id);
     const why = undoBlocker(m);
     if (why) return fail(why);
     if (['add', 'adjust'].includes(m.type) && !replaying && !isAdmin()) return fail('التراجع عن هاي الحركة للإدارة بس');
-    if (!ignoreWindow && Date.now() - m.at >= CONFIG.rules.undoWindowMs) return fail('فات وقت التراجع');
+    if (!ignoreWindow && !late && Date.now() - m.at >= CONFIG.rules.undoWindowMs) return fail('فات وقت التراجع');
     const i = bySku[m.sku];
     if (m.type === 'out') i.main += m.qty;
     if (m.type === 'return' || m.type === 'add') i.main -= m.qty;
     if (m.type === 'in') { i.main -= m.qty; i.tayaran += m.qty; }
     if (m.type === 'adjust') i[m.field] -= adjustDelta(m);
     m.undone = true;
-    announce(['add', 'adjust'].includes(m.type) ? { op: 'undo', moveId: m.id, token: token || adminToken } : { op: 'undo', moveId: m.id });
+    const op = ['add', 'adjust'].includes(m.type) ? { op: 'undo', moveId: m.id, token: token || adminToken } : { op: 'undo', moveId: m.id };
+    if (late) op.late = true;
+    announce(op);
     changed();
     return { ok: true };
   }
@@ -1141,7 +1148,7 @@ const Core = (() => {
         case 'adjust':   return setStock(op, { id: op.id, at: op.at });
         case 'return':   return returnGoods({ outId: op.ref, qty: op.qty, who: op.who, source: op.source }, { id: op.id, at: op.at });
         case 'edit':     return editItem(op, { id: op.id, at: op.at });
-        case 'undo':     return undo(op.moveId, { ignoreWindow: true, token: op.token });
+        case 'undo':     return undo(op.moveId, { ignoreWindow: true, token: op.token, late: op.late });
         case 'daftra':   return markIds(op);
         case 'undaftra': return unmarkIds(op);
         default:         return fail('عملية مو معروفة');
@@ -1237,7 +1244,7 @@ const Core = (() => {
     item, allItems, photo, photoUrl, allMoves, moveById, peekSlip,
     returnedQty, remaining, openWithdrawals,
     weeklyOut, daysOfCover, isLow, needsTransfer, needsPurchase, suggestedTransfer,
-    withdraw, transfer, addStock, setStock, adjustDelta, returnGoods, editItem, undo, canUndo, undoBlocker,
+    withdraw, transfer, addStock, setStock, adjustDelta, returnGoods, editItem, undo, canUndo, canUndoLate, undoBlocker,
     daftraPending, markEnteredInDaftra, unmarkIds, daftraVouchers, pendingDaftraCount,
     search, findByBarcode, normalize,
   };
@@ -2913,7 +2920,7 @@ const Printout = (() => {
               const i = Core.item(r.sku), key = g.kind + r.sku;
               return `<tr><td><input type="checkbox" data-change="pick" data-kind="${g.kind}" data-sku="${r.sku}" ${ex.has(r.sku) ? '' : 'checked'}></td>
                 <td>${itemCell(i)}</td><td>${locTag(i)}</td><td style="font-size:18px;font-weight:800;color:${colour[g.kind]}">${g.kind === 'adjust' && r.qty > 0 ? '+' : ''}${r.qty}</td><td>${r.count}</td><td>${[...r.who].map(UI.worker).join(' ')}${r.reasons.size ? ' <small style="color:var(--muted)">' + [...r.reasons].map(esc).join('، ') + '</small>' : ''}</td>
-                <td><button class="btn small" data-action="details" data-key="${key}">${s.open === key ? 'إخفاء' : 'التفاصيل'}</button></td></tr>
+                <td class="row-btns">${r.ids.every(id => Core.canUndoLate(Core.moveById(id))) ? daftra.undoButton(key, r.ids.length) : ''}<button class="btn small" data-action="details" data-key="${key}">${s.open === key ? 'إخفاء' : 'التفاصيل'}</button></td></tr>
                 ${s.open === key ? r.ids.map(id => { const m = Core.moveById(id); return `<tr class="detail"><td></td><td colspan="2">${UI.day(m.at)} ${UI.time(m.at)} · ${m.slip || ''}</td><td>${m.qty}</td><td></td><td>${UI.worker(m.who)}${UI.by(m)} <span class="src">${esc(m.source)}</span></td><td></td></tr>`; }).join('') : ''}`;
             }).join('')}</tbody></table></div>`;
         }).join('')}
@@ -2925,19 +2932,29 @@ const Printout = (() => {
     },
 
     /** «الإذونات اللي نزلت»: the last 12, or every voucher matching the search
-        (voucher number, date dd/mm/yyyy, voucher kind, or an item's name / SKU inside it). */
+        (voucher number, date dd/mm/yyyy, voucher kind, or an item's name / SKU inside it).
+        Items are looked up in one pass over the moves, so typing stays quick with many vouchers.
+        (Moves are kept 60 days: older vouchers are found by number or date only.) */
     findVouchers(q) {
       const all = Core.daftraVouchers();
       const n = Core.normalize(q || '');
       if (!n) return all.slice(0, 12);
-      return all.filter(v => {
-        const text = Core.normalize(`${v.voucher} ${UI.date(v.at)} ${CONFIG.daftraVouchers[v.kind].title}`);
-        if (text.includes(n)) return true;
-        return v.count > 0 && this.voucherItems(v).some(r => {
-          const i = Core.item(r.sku);
-          return Core.normalize(`${r.sku} ${i ? i.name : ''}`).includes(n);
-        });
-      }).slice(0, 100);
+      const itemHit = new Set();                         // "kind|voucher|at" of vouchers holding a matching item
+      for (const m of Core.allMoves()) {
+        if (!m.daftra || m.undone) continue;
+        const key = `${m.type}|${m.daftra.voucher}|${m.daftra.at}`;
+        if (itemHit.has(key)) continue;
+        const i = Core.item(m.sku);
+        if (Core.normalize(`${m.sku} ${i ? i.name : ''}`).includes(n)) itemHit.add(key);
+      }
+      return all.filter(v => itemHit.has(`${v.kind}|${v.voucher}|${v.at}`)
+        || Core.normalize(`${v.voucher} ${UI.date(v.at)} ${CONFIG.daftraVouchers[v.kind].title}`).includes(n)).slice(0, 100);
+    },
+
+    /** «تراجع» for a waiting row (the row's moves are all still undoable). */
+    undoButton(key, count) {
+      const sure = this.s.undoSure === key;
+      return `<button class="btn small ${sure ? 'red' : ''}" data-action="undoRow" data-key="${key}" style="${sure ? '' : 'color:var(--warn)'}">${sure ? `متأكد؟ ${count > 1 ? `(${count} حركات)` : ''}` : '↶ تراجع'}</button>`;
     },
 
     /** Moves of one voucher that are still marked with it, one row per item. */
@@ -2977,6 +2994,17 @@ const Printout = (() => {
       exportAll: () => { daftra.s.menu = false; render(); Exports.allMoves(); },
       exportPending: () => { daftra.s.menu = false; render(); Exports.pendingDaftra(); },
       details: d => { daftra.s.open = daftra.s.open === d.key ? null : d.key; render(); },
+      /* «تراجع» on a waiting row: first press asks, second press undoes all its moves. */
+      undoRow: d => {
+        const s = daftra.s;
+        if (s.undoSure !== d.key) { s.undoSure = d.key; return render(); }
+        s.undoSure = null;
+        const row = Core.daftraPending().flatMap(g => g.rows.map(r => ({ key: g.kind + r.sku, ids: r.ids }))).find(r => r.key === d.key);
+        if (!row) return render();
+        const fails = row.ids.map(id => Core.undo(id, { late: true })).filter(x => !x.ok);
+        UI.toast(fails.length ? fails[0].error : `↶ انلغت ${row.ids.length === 1 ? 'الحركة' : row.ids.length + ' حركات'}`, fails.length ? 'bad' : 'warn');
+        render();
+      },
       vopen: d => { daftra.s.vopen = daftra.s.vopen === d.key ? null : d.key; daftra.s.sure = null; render(); },
       unmark: d => {
         const s = daftra.s, sureKey = d.key + '|' + d.sku;

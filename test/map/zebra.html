@@ -1045,23 +1045,28 @@ const Core = (() => {
     if (m.type === 'add' && bySku[m.sku].main < m.qty) return 'انسحب من هاي الكمية بعد الإضافة';
     return null;
   }
+  /** Same as canUndo but with no time window: for moves still waiting for Daftra. */
+  const canUndoLate = m => !readOnly && !undoBlocker(m) && (!['add', 'adjust'].includes(m.type) || isAdmin());
   const canUndo = m => { const age = Date.now() - m.at; return !readOnly && !undoBlocker(m) && (!['add', 'adjust'].includes(m.type) || isAdmin()) && age >= 0 && age < CONFIG.rules.undoWindowMs; };
 
   /** Reverse a move's effect and keep it in the log as undone. */
-  function undo(id, { ignoreWindow = false, token } = {}) {
+  /** late: from the Daftra tab — any age, as long as the move is not in Daftra yet (the server checks too). */
+  function undo(id, { ignoreWindow = false, token, late = false } = {}) {
     const ro = refuseIfReadOnly(); if (ro) return ro;
     const m = moveById(id);
     const why = undoBlocker(m);
     if (why) return fail(why);
     if (['add', 'adjust'].includes(m.type) && !replaying && !isAdmin()) return fail('التراجع عن هاي الحركة للإدارة بس');
-    if (!ignoreWindow && Date.now() - m.at >= CONFIG.rules.undoWindowMs) return fail('فات وقت التراجع');
+    if (!ignoreWindow && !late && Date.now() - m.at >= CONFIG.rules.undoWindowMs) return fail('فات وقت التراجع');
     const i = bySku[m.sku];
     if (m.type === 'out') i.main += m.qty;
     if (m.type === 'return' || m.type === 'add') i.main -= m.qty;
     if (m.type === 'in') { i.main -= m.qty; i.tayaran += m.qty; }
     if (m.type === 'adjust') i[m.field] -= adjustDelta(m);
     m.undone = true;
-    announce(['add', 'adjust'].includes(m.type) ? { op: 'undo', moveId: m.id, token: token || adminToken } : { op: 'undo', moveId: m.id });
+    const op = ['add', 'adjust'].includes(m.type) ? { op: 'undo', moveId: m.id, token: token || adminToken } : { op: 'undo', moveId: m.id };
+    if (late) op.late = true;
+    announce(op);
     changed();
     return { ok: true };
   }
@@ -1123,7 +1128,7 @@ const Core = (() => {
         case 'adjust':   return setStock(op, { id: op.id, at: op.at });
         case 'return':   return returnGoods({ outId: op.ref, qty: op.qty, who: op.who, source: op.source }, { id: op.id, at: op.at });
         case 'edit':     return editItem(op, { id: op.id, at: op.at });
-        case 'undo':     return undo(op.moveId, { ignoreWindow: true, token: op.token });
+        case 'undo':     return undo(op.moveId, { ignoreWindow: true, token: op.token, late: op.late });
         case 'daftra':   return markIds(op);
         default:         return fail('عملية مو معروفة');
       }
@@ -1218,7 +1223,7 @@ const Core = (() => {
     item, allItems, photo, photoUrl, allMoves, moveById, peekSlip,
     returnedQty, remaining, openWithdrawals,
     weeklyOut, daysOfCover, isLow, needsTransfer, needsPurchase, suggestedTransfer,
-    withdraw, transfer, addStock, setStock, adjustDelta, returnGoods, editItem, undo, canUndo, undoBlocker,
+    withdraw, transfer, addStock, setStock, adjustDelta, returnGoods, editItem, undo, canUndo, canUndoLate, undoBlocker,
     daftraPending, markEnteredInDaftra, daftraVouchers, pendingDaftraCount,
     search, findByBarcode, normalize,
   };
