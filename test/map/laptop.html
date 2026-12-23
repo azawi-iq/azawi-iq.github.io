@@ -131,7 +131,6 @@ tr.detail td { background: #171210; color: var(--muted); font-size: 12.5px; }
 .products { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; padding: 14px; max-height: calc(100vh - 250px); overflow: auto; }
 .desk .panel-head .chips { max-height: 400px; overflow: hidden; transition: max-height .25s ease, opacity .2s ease, margin .25s ease, padding .25s ease; }
 .desk.folded .panel-head .chips { max-height: 0; opacity: 0; margin-top: 0 !important; padding-top: 0 !important; border-top-color: transparent !important; pointer-events: none; }
-.desk.folded .products { max-height: calc(100vh - 180px); }
 .product { content-visibility: auto; contain-intrinsic-size: 150px 230px; background: var(--card-2); border: 1px solid var(--line); border-radius: 14px; padding: 6px; text-align: right; display: flex; flex-direction: column; transition: transform .15s, border-color .15s; position: relative; }
 .product:hover { transform: translateY(-2px); border-color: var(--brand); }
 .product .th, .product .noph { width: 100%; aspect-ratio: 1; border-radius: 10px; font-size: 26px; cursor: pointer; }
@@ -371,7 +370,6 @@ tr.detail td { background: #ffffff; color: var(--muted); font-size: 12.5px; }
 .products { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; padding: 14px; max-height: calc(100vh - 250px); overflow: auto; }
 .desk .panel-head .chips { max-height: 400px; overflow: hidden; transition: max-height .25s ease, opacity .2s ease, margin .25s ease, padding .25s ease; }
 .desk.folded .panel-head .chips { max-height: 0; opacity: 0; margin-top: 0 !important; padding-top: 0 !important; border-top-color: transparent !important; pointer-events: none; }
-.desk.folded .products { max-height: calc(100vh - 180px); }
 .product { content-visibility: auto; contain-intrinsic-size: 150px 230px; background: var(--card-2); border: 1px solid var(--line); border-radius: 14px; padding: 6px; text-align: right; display: flex; flex-direction: column; transition: transform .15s, border-color .15s; position: relative; }
 .product:hover { transform: translateY(-2px); border-color: var(--brand); }
 .product .th, .product .noph { width: 100%; aspect-ratio: 1; border-radius: 10px; font-size: 26px; cursor: pointer; }
@@ -2978,19 +2976,33 @@ const Printout = (() => {
   /* ======================= 4. wiring ==================================== */
 
   /* Section chips fold away while scrolling down the products (more room for items),
-     and come back when the list is scrolled back to the top. */
-  const FOLD_AT = 60, UNFOLD_AT = 8;
+     and come back when the list is scrolled back to the top.
+     The list is sized to end at the bottom of the window, so the page itself never
+     scrolls (whatever the screen size or zoom) and the scroll always goes to the list. */
+  const FOLD_AT = 60, UNFOLD_AT = 8, FOLD_MS = 260;
+  function fitList(list) {
+    const r = list.getBoundingClientRect(), panel = list.closest('.panel');
+    const below = panel ? panel.getBoundingClientRect().bottom - r.bottom : 0;   // the panel's own bottom edge
+    const room = innerHeight - r.top - below - 12;
+    list.style.maxHeight = Math.max(220, Math.floor(room)) + 'px';
+  }
   function bindChipFold() {
     const list = $('.desk .products'), desk = $('.desk');
     if (!list || !desk) return;
-    const update = () => {
-      const y = list.scrollTop, folded = desk.classList.contains('folded');
-      if (!folded && y > FOLD_AT) desk.classList.add('folded');
-      else if (folded && y < UNFOLD_AT) desk.classList.remove('folded');
+    const setFolded = on => {
+      desk.classList.toggle('folded', on);
+      fitList(list);                                   // straight away…
+      setTimeout(() => { if (list.isConnected) fitList(list); }, FOLD_MS);   // …and after the chips finish moving
     };
     if (list.scrollTop > FOLD_AT) desk.classList.add('folded');
-    list.addEventListener('scroll', update, { passive: true });
+    fitList(list);
+    list.addEventListener('scroll', () => {
+      const y = list.scrollTop, folded = desk.classList.contains('folded');
+      if (!folded && y > FOLD_AT) setFolded(true);
+      else if (folded && y < UNFOLD_AT) setFolded(false);
+    }, { passive: true });
   }
+  addEventListener('resize', () => { const list = $('.desk .products'); if (list) fitList(list); });
 
   /** Redraw the current tab, keeping scroll positions and (optionally) focus. */
   function render({ focus } = {}) {
