@@ -620,7 +620,7 @@ const CONFIG = Object.freeze({
 
   rules: {
     /* A move can be undone from the device for this long (ms). */
-    undoWindowMs: 2 * 60 * 1000,
+    undoWindowMs: 24 * 60 * 60 * 1000,   // تراجع: يوم واحد (and never once it is in Daftra). The database allows the same (store_apply).
     /* Suggested transfer brings الرئيسي back to (min × this). */
     refillToMinTimes: 2,
     /* Quantities are rounded to this step when suggested. */
