@@ -654,8 +654,8 @@ const CONFIG = Object.freeze({
   },
   /* Warehouse map (📍) — see src/shared/map.js. map.html sits next to the screens. */
   map: {
-    url: 'map.html',
-    preloadMs: 2000,      // load the map in the background 2 s after start-up
+    url: '/screens/map.html',   // from the site root: the short link (azawi-iq.github.io) writes the screen into the root page
+    idleMs: 5000,         // laptop: load the map in the background after 5 s with no clicks / typing (no freeze while working)
     /* Items whose Daftra location is kept as it is, but the map reads differently. */
     aliases: {
       'TLM-027': 'R3-A1', 'TLM-028': 'R3-A1', 'TLM-031': 'R3-A1',   // yellow cheese, small: one slot
@@ -1959,6 +1959,9 @@ const Scanner = (() => {
  *   - 📍 by «متصل»   → the whole warehouse
  * Closing: ✕, or Esc on the laptop (the cursor goes back to the search box).
  * start({compact:true}) (zebra): the map opens without its top bar / search.
+ * Loading: start({preload:false}) (zebra) loads the map on the first 📍 only; otherwise it loads in
+ * the background once the screen has been quiet for CONFIG.map.idleMs (loading the 3D map freezes
+ * the page for a moment, so never while someone is working).
  *
  * Nothing here changes numbers or moves; the map only reads.
  * Locations are read as Room-RackLevel (R4-B3, R3-A3+A4 → first part is used).
@@ -1976,7 +1979,7 @@ const WarehouseMap = (() => {
   const PART = /^([A-Z]+\d+)-(.+)$/;     // R3-A3+A4 → room R3, parts A3, A4
   const SLOT = /^([A-Z])(\d+)$/;         // A3 → rack A, level 3
 
-  let pop = null, frame = null, ready = false, pending = null, compact = false;
+  let pop = null, frame = null, ready = false, pending = null, compact = false, quietTimer = null;
 
   /** Where the map should look for this item (alias first, then the item's own location). */
   function locationOf(item) {
@@ -2023,11 +2026,14 @@ const WarehouseMap = (() => {
       .product .map-pin{position:absolute;left:6px;bottom:60px;font-size:20px;z-index:3}
       .product .map-pin + b{padding-left:30px}
       .tile{position:relative}
-      .tile .map-pin{position:absolute;left:2px;bottom:0;font-size:18px;padding:6px 6px 5px}
+      .tile .map-pin{position:absolute;left:2px;bottom:26px;font-size:18px;padding:4px}
+      .tile .map-pin + b{padding-left:24px}
       #mapPop{position:fixed;top:0;right:0;bottom:0;left:0;z-index:9000;background:rgba(0,0,0,.55);padding:2vh 2vw;visibility:hidden;pointer-events:none}
       #mapPop.on{visibility:visible;pointer-events:auto}
       #mapPop .box{position:relative;width:100%;height:100%;border-radius:18px;overflow:hidden;background:#111}
       #mapPop iframe{width:100%;height:100%;border:0;display:block}
+      #mapPop .map-loading{position:absolute;top:50%;left:0;right:0;text-align:center;color:#ddd;font-size:15px;pointer-events:none}
+      #mapPop.ready .map-loading{display:none}
       #mapPop .x{position:absolute;top:10px;left:10px;z-index:2;width:44px;height:44px;border-radius:50%;border:0;background:#fff;color:#111;font-size:22px;font-weight:800;box-shadow:0 2px 8px rgba(0,0,0,.3);cursor:pointer}`;
     document.head.appendChild(css);
   }
@@ -2036,7 +2042,7 @@ const WarehouseMap = (() => {
     if (pop) return;
     pop = document.createElement('div');
     pop.id = 'mapPop';
-    pop.innerHTML = '<div class="box"><button class="x" type="button" aria-label="سد الخريطة">✕</button></div>';
+    pop.innerHTML = '<div class="box"><button class="x" type="button" aria-label="سد الخريطة">✕</button><div class="map-loading">جاري تحميل الخريطة…</div></div>';
     document.body.appendChild(pop);
     frame = document.createElement('iframe');
     frame.title = 'خريطة المخزن';
@@ -2066,7 +2072,18 @@ const WarehouseMap = (() => {
     return locationOf(item) ? `<span class="map-pin" data-map="${UI.esc(item.sku)}" title="مكانه بالخريطة">📍</span>` : '';
   }
 
-  /** @param {{compact?:boolean}} [opts] */
+  /** Load the map once the screen has been quiet for a while (any click / key / scroll restarts the wait). */
+  function preloadWhenQuiet() {
+    const later = () => {
+      clearTimeout(quietTimer);
+      if (pop) return;
+      quietTimer = setTimeout(() => (window.requestIdleCallback || setTimeout)(() => build()), M.idleMs);
+    };
+    ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(t => addEventListener(t, later, { passive: true, capture: true }));
+    later();
+  }
+
+  /** @param {{compact?:boolean, preload?:boolean}} [opts] */
   function start(opts = {}) {
     compact = !!opts.compact;
     addStyles();
@@ -2086,7 +2103,7 @@ const WarehouseMap = (() => {
 
     addEventListener('message', e => {
       if (!frame || e.source !== frame.contentWindow || e.origin !== location.origin || !e.data) return;
-      if (e.data.type === 'azawi-map-ready') { ready = true; if (pending) { send(pending); pending = null; } }
+      if (e.data.type === 'azawi-map-ready') { ready = true; pop.classList.add('ready'); if (pending) { send(pending); pending = null; } }
       if (e.data.type === 'azawi-map-close') close();
     });
 
@@ -2094,7 +2111,7 @@ const WarehouseMap = (() => {
       if (e.key === 'Escape' && pop && pop.classList.contains('on')) { e.preventDefault(); e.stopImmediatePropagation(); close(); }
     }, true);
 
-    setTimeout(build, M.preloadMs);   // load the map in the background so 📍 opens at once
+    if (opts.preload !== false) preloadWhenQuiet();   // zebra: only on the first 📍
   }
 
   return { start, pin };
@@ -2373,7 +2390,7 @@ const WarehouseMap = (() => {
           `<button class="${g === s.group ? 'on' : ''}" data-action="group" data-name="${g}">${g}</button>`).join('')}</div>` : ''}
         ${inSection.length ? '' : `<div class="empty">ماكو مواد بقسم «${esc(s.section)}» بعد.</div>`}
         <div class="grid">${inSection.filter(i => !s.group || i.group === s.group).map(i =>
-          `<button class="tile" data-action="pick" data-sku="${i.sku}">${photo(i, { zoom: false })}<b>${esc(i.name)}</b>${stockPill(i)}${WarehouseMap.pin(i)}</button>`).join('')}</div>`;
+          `<button class="tile" data-action="pick" data-sku="${i.sku}">${photo(i, { zoom: false })}${WarehouseMap.pin(i)}<b>${esc(i.name)}</b>${stockPill(i)}</button>`).join('')}</div>`;
     },
 
     bindSearch() {
@@ -2696,7 +2713,7 @@ const WarehouseMap = (() => {
 
   function start() {
     Boot.start({ device: 'zebra', items: JSON.parse($('#items-data').textContent), photos: JSON.parse($('#photos-data').textContent) });
-    WarehouseMap.start({ compact: true });
+    WarehouseMap.start({ compact: true, preload: false });
     UI.enableZoom();
     Core.onChange(renderHeader);
 

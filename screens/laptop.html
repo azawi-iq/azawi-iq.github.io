@@ -135,7 +135,7 @@ tr.detail td { background: #171210; color: var(--muted); font-size: 12.5px; }
 /* products panel fills the window; the list takes whatever room the head leaves (no jumps) */
 .desk > .panel:first-child { display: flex; flex-direction: column; overflow: hidden; }
 .desk > .panel:first-child .products { flex: 1 1 auto; min-height: 0; max-height: none; }
-.desk .panel-head > .big-search + .chips { overflow: hidden; transition: max-height .18s ease-out, opacity .12s ease-out, margin .18s ease-out; }
+.desk .panel-head > .big-search + .chips { overflow: hidden; transition: max-height .12s ease-out, opacity .08s ease-out, margin .12s ease-out; }
 .desk.folded .panel-head > .big-search + .chips { max-height: 0 !important; opacity: 0; margin-top: 0 !important; pointer-events: none; }
 .product { content-visibility: auto; contain-intrinsic-size: 150px 230px; background: var(--card-2); border: 1px solid var(--line); border-radius: 14px; padding: 6px; text-align: right; display: flex; flex-direction: column; transition: transform .15s, border-color .15s; position: relative; }
 .product:hover { transform: translateY(-2px); border-color: var(--brand); }
@@ -380,7 +380,7 @@ tr.detail td { background: #ffffff; color: var(--muted); font-size: 12.5px; }
 /* products panel fills the window; the list takes whatever room the head leaves (no jumps) */
 .desk > .panel:first-child { display: flex; flex-direction: column; overflow: hidden; }
 .desk > .panel:first-child .products { flex: 1 1 auto; min-height: 0; max-height: none; }
-.desk .panel-head > .big-search + .chips { overflow: hidden; transition: max-height .18s ease-out, opacity .12s ease-out, margin .18s ease-out; }
+.desk .panel-head > .big-search + .chips { overflow: hidden; transition: max-height .12s ease-out, opacity .08s ease-out, margin .12s ease-out; }
 .desk.folded .panel-head > .big-search + .chips { max-height: 0 !important; opacity: 0; margin-top: 0 !important; pointer-events: none; }
 .product { content-visibility: auto; contain-intrinsic-size: 150px 230px; background: var(--card-2); border: 1px solid var(--line); border-radius: 14px; padding: 6px; text-align: right; display: flex; flex-direction: column; transition: transform .15s, border-color .15s; position: relative; }
 .product:hover { transform: translateY(-2px); border-color: var(--brand); }
@@ -656,8 +656,8 @@ const CONFIG = Object.freeze({
   },
   /* Warehouse map (📍) — see src/shared/map.js. map.html sits next to the screens. */
   map: {
-    url: 'map.html',
-    preloadMs: 2000,      // load the map in the background 2 s after start-up
+    url: '/screens/map.html',   // from the site root: the short link (azawi-iq.github.io) writes the screen into the root page
+    idleMs: 5000,         // laptop: load the map in the background after 5 s with no clicks / typing (no freeze while working)
     /* Items whose Daftra location is kept as it is, but the map reads differently. */
     aliases: {
       'TLM-027': 'R3-A1', 'TLM-028': 'R3-A1', 'TLM-031': 'R3-A1',   // yellow cheese, small: one slot
@@ -2091,6 +2091,9 @@ ${safe.map((s, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openxm
  *   - 📍 by «متصل»   → the whole warehouse
  * Closing: ✕, or Esc on the laptop (the cursor goes back to the search box).
  * start({compact:true}) (zebra): the map opens without its top bar / search.
+ * Loading: start({preload:false}) (zebra) loads the map on the first 📍 only; otherwise it loads in
+ * the background once the screen has been quiet for CONFIG.map.idleMs (loading the 3D map freezes
+ * the page for a moment, so never while someone is working).
  *
  * Nothing here changes numbers or moves; the map only reads.
  * Locations are read as Room-RackLevel (R4-B3, R3-A3+A4 → first part is used).
@@ -2108,7 +2111,7 @@ const WarehouseMap = (() => {
   const PART = /^([A-Z]+\d+)-(.+)$/;     // R3-A3+A4 → room R3, parts A3, A4
   const SLOT = /^([A-Z])(\d+)$/;         // A3 → rack A, level 3
 
-  let pop = null, frame = null, ready = false, pending = null, compact = false;
+  let pop = null, frame = null, ready = false, pending = null, compact = false, quietTimer = null;
 
   /** Where the map should look for this item (alias first, then the item's own location). */
   function locationOf(item) {
@@ -2155,11 +2158,14 @@ const WarehouseMap = (() => {
       .product .map-pin{position:absolute;left:6px;bottom:60px;font-size:20px;z-index:3}
       .product .map-pin + b{padding-left:30px}
       .tile{position:relative}
-      .tile .map-pin{position:absolute;left:2px;bottom:0;font-size:18px;padding:6px 6px 5px}
+      .tile .map-pin{position:absolute;left:2px;bottom:26px;font-size:18px;padding:4px}
+      .tile .map-pin + b{padding-left:24px}
       #mapPop{position:fixed;top:0;right:0;bottom:0;left:0;z-index:9000;background:rgba(0,0,0,.55);padding:2vh 2vw;visibility:hidden;pointer-events:none}
       #mapPop.on{visibility:visible;pointer-events:auto}
       #mapPop .box{position:relative;width:100%;height:100%;border-radius:18px;overflow:hidden;background:#111}
       #mapPop iframe{width:100%;height:100%;border:0;display:block}
+      #mapPop .map-loading{position:absolute;top:50%;left:0;right:0;text-align:center;color:#ddd;font-size:15px;pointer-events:none}
+      #mapPop.ready .map-loading{display:none}
       #mapPop .x{position:absolute;top:10px;left:10px;z-index:2;width:44px;height:44px;border-radius:50%;border:0;background:#fff;color:#111;font-size:22px;font-weight:800;box-shadow:0 2px 8px rgba(0,0,0,.3);cursor:pointer}`;
     document.head.appendChild(css);
   }
@@ -2168,7 +2174,7 @@ const WarehouseMap = (() => {
     if (pop) return;
     pop = document.createElement('div');
     pop.id = 'mapPop';
-    pop.innerHTML = '<div class="box"><button class="x" type="button" aria-label="سد الخريطة">✕</button></div>';
+    pop.innerHTML = '<div class="box"><button class="x" type="button" aria-label="سد الخريطة">✕</button><div class="map-loading">جاري تحميل الخريطة…</div></div>';
     document.body.appendChild(pop);
     frame = document.createElement('iframe');
     frame.title = 'خريطة المخزن';
@@ -2198,7 +2204,18 @@ const WarehouseMap = (() => {
     return locationOf(item) ? `<span class="map-pin" data-map="${UI.esc(item.sku)}" title="مكانه بالخريطة">📍</span>` : '';
   }
 
-  /** @param {{compact?:boolean}} [opts] */
+  /** Load the map once the screen has been quiet for a while (any click / key / scroll restarts the wait). */
+  function preloadWhenQuiet() {
+    const later = () => {
+      clearTimeout(quietTimer);
+      if (pop) return;
+      quietTimer = setTimeout(() => (window.requestIdleCallback || setTimeout)(() => build()), M.idleMs);
+    };
+    ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(t => addEventListener(t, later, { passive: true, capture: true }));
+    later();
+  }
+
+  /** @param {{compact?:boolean, preload?:boolean}} [opts] */
   function start(opts = {}) {
     compact = !!opts.compact;
     addStyles();
@@ -2218,7 +2235,7 @@ const WarehouseMap = (() => {
 
     addEventListener('message', e => {
       if (!frame || e.source !== frame.contentWindow || e.origin !== location.origin || !e.data) return;
-      if (e.data.type === 'azawi-map-ready') { ready = true; if (pending) { send(pending); pending = null; } }
+      if (e.data.type === 'azawi-map-ready') { ready = true; pop.classList.add('ready'); if (pending) { send(pending); pending = null; } }
       if (e.data.type === 'azawi-map-close') close();
     });
 
@@ -2226,7 +2243,7 @@ const WarehouseMap = (() => {
       if (e.key === 'Escape' && pop && pop.classList.contains('on')) { e.preventDefault(); e.stopImmediatePropagation(); close(); }
     }, true);
 
-    setTimeout(build, M.preloadMs);   // load the map in the background so 📍 opens at once
+    if (opts.preload !== false) preloadWhenQuiet();   // zebra: only on the first 📍
   }
 
   return { start, pin };
@@ -3046,7 +3063,7 @@ const Printout = (() => {
      so the page itself never scrolls (any screen size or zoom) and the list grows smoothly
      while the row folds. */
   const FOLD_AT = 60;
-  let chipsFolded = false, foldNext = false;   // foldNext: a section was just picked → animate the fold
+  let chipsFolded = false;
   function fitDesk() {
     const panel = $('.desk > .panel:first-child');
     if (!panel) return;
@@ -3060,13 +3077,12 @@ const Printout = (() => {
     if (!list || !desk) return;
     const row = desk.querySelector('.panel-head > .big-search + .chips');
     if (row) row.style.maxHeight = row.scrollHeight + 'px';     // exact height → the fold starts at once
-    if (foldNext) { foldNext = false; requestAnimationFrame(() => requestAnimationFrame(() => desk.classList.add('folded'))); }
-    else desk.classList.toggle('folded', chipsFolded);
+    desk.classList.toggle('folded', chipsFolded);   // a picked section folds at once, with the new list (no extra animation on top of the redraw)
     fitDesk();
     const setFolded = on => { if (chipsFolded !== on) { chipsFolded = on; desk.classList.toggle('folded', on); } };
     // Picking a section folds the row (the app redraws right after; the state carries over).
     desk.querySelector('.panel-head').addEventListener('click', e => {
-      if (e.target.closest('[data-action="section"]') && !chipsFolded) { chipsFolded = true; foldNext = true; }
+      if (e.target.closest('[data-action="section"]')) chipsFolded = true;
     });
     list.addEventListener('scroll', () => { if (list.scrollTop > FOLD_AT) setFolded(true); }, { passive: true });
     // Wheel up while already at the top of the list → the sections come back.
