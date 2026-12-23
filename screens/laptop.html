@@ -2258,6 +2258,11 @@ const WarehouseMap = (() => {
     if (search) search.focus();
   }
 
+  /** Every item with a location, for the map to draw (read by map-link.js when the map loads). */
+  function mapItems() {
+    return Core.allItems().filter(i => locationOf(i)).map(i => ({ sku: i.sku, name: i.name, bc: i.barcode || '', qty: i.main, mv: Core.weeklyOut(i.sku), loc: locationOf(i) }));
+  }
+
   /** The 📍 for an item card (empty when the item has no location). */
   function pin(item) {
     return locationOf(item) ? `<span class="map-pin" data-map="${UI.esc(item.sku)}" title="مكانه بالخريطة">📍</span>` : '';
@@ -2305,8 +2310,9 @@ const WarehouseMap = (() => {
     if (opts.preload !== false) preloadWhenQuiet();   // zebra: only on the first 📍
   }
 
-  return { start, pin };
+  return { start, pin, mapItems };
 })();
+window.WarehouseMap = WarehouseMap;   // map.html (same site) reads the items through window.parent
 </script>
 <script>
 /* ---- src/laptop/exports.js ---- */
