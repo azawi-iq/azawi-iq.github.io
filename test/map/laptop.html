@@ -2136,21 +2136,25 @@ const WarehouseMap = (() => {
     if (ready) frame.contentWindow.postMessage(msg, location.origin); else pending = msg;
   }
 
-  function build() {
-    if (pop) return;
+  /** Styles for the 📍 and the pop-up — added at start-up so the 📍 look right from the first draw. */
+  function addStyles() {
     const css = document.createElement('style');
     css.textContent = `
       .map-pin{background:none;border:0;padding:4px;font-size:16px;line-height:1;cursor:pointer;vertical-align:middle}
       .product .map-pin{position:absolute;left:6px;bottom:60px;font-size:20px;z-index:3}
-      .product > b{padding-left:30px}
+      .product .map-pin + b{padding-left:30px}
       .tile{position:relative}
       .tile .map-pin{position:absolute;left:2px;bottom:0;font-size:18px;padding:6px 6px 5px}
-      #mapPop{position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.55);padding:2vh 2vw;visibility:hidden;pointer-events:none}
+      #mapPop{position:fixed;top:0;right:0;bottom:0;left:0;z-index:9000;background:rgba(0,0,0,.55);padding:2vh 2vw;visibility:hidden;pointer-events:none}
       #mapPop.on{visibility:visible;pointer-events:auto}
       #mapPop .box{position:relative;width:100%;height:100%;border-radius:18px;overflow:hidden;background:#111}
       #mapPop iframe{width:100%;height:100%;border:0;display:block}
       #mapPop .x{position:absolute;top:10px;left:10px;z-index:2;width:44px;height:44px;border-radius:50%;border:0;background:#fff;color:#111;font-size:22px;font-weight:800;box-shadow:0 2px 8px rgba(0,0,0,.3);cursor:pointer}`;
     document.head.appendChild(css);
+  }
+
+  function build() {
+    if (pop) return;
     pop = document.createElement('div');
     pop.id = 'mapPop';
     pop.innerHTML = '<div class="box"><button class="x" type="button" aria-label="سد الخريطة">✕</button></div>';
@@ -2186,6 +2190,7 @@ const WarehouseMap = (() => {
   /** @param {{compact?:boolean}} [opts] */
   function start(opts = {}) {
     compact = !!opts.compact;
+    addStyles();
     const pill = document.getElementById('syncPill');
     if (pill) pill.insertAdjacentHTML('afterend', '<button class="map-pin" type="button" data-map="*" title="خريطة المخزن">📍</button>');
 
@@ -2213,7 +2218,7 @@ const WarehouseMap = (() => {
     setTimeout(build, M.preloadMs);   // load the map in the background so 📍 opens at once
   }
 
-  return { start, pin, locationOf, slots };
+  return { start, pin };
 })();
 </script>
 <script>
@@ -3013,7 +3018,11 @@ const Printout = (() => {
     // Wheel up while already at the top of the list → the sections come back.
     list.addEventListener('wheel', e => { if (e.deltaY < 0 && list.scrollTop <= 0) setFolded(false); }, { passive: true });
   }
-  addEventListener('resize', fitDesk);
+  addEventListener('resize', () => {
+    const row = $('.desk .panel-head > .big-search + .chips');
+    if (row) { row.style.maxHeight = 'none'; row.style.maxHeight = row.scrollHeight + 'px'; }
+    fitDesk();
+  });
 
   /** Redraw the current tab, keeping scroll positions and (optionally) focus. */
   function render({ focus } = {}) {
