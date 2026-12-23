@@ -618,7 +618,7 @@ const CONFIG = Object.freeze({
 
   rules: {
     /* A move can be undone from the device for this long (ms). */
-    undoWindowMs: 2 * 60 * 1000,
+    undoWindowMs: 24 * 60 * 60 * 1000,   // تراجع: يوم واحد (and never once it is in Daftra). The database allows the same (store_apply).
     /* Suggested transfer brings الرئيسي back to (min × this). */
     refillToMinTimes: 2,
     /* Quantities are rounded to this step when suggested. */
@@ -651,6 +651,17 @@ const CONFIG = Object.freeze({
     return: { title: 'إذن إرجاع للرئيسي', from: 'المحل', to: 'الرئيسي', file: 'اذن_ارجاع_الرئيسي' },
     add: { title: 'إذن إضافة للرئيسي', from: 'وارد / جرد', to: 'الرئيسي', file: 'اذن_اضافة_الرئيسي' },
     adjust: { title: 'تسوية جرد (تعديل عدد)', from: 'جرد', to: 'الرئيسي / طيران', file: 'تسوية_جرد' },
+  },
+  /* Warehouse map (📍) — see src/shared/map.js. map.html sits next to the screens. */
+  map: {
+    url: 'map.html',
+    preloadMs: 2000,      // load the map in the background 2 s after start-up
+    /* Items whose Daftra location is kept as it is, but the map reads differently. */
+    aliases: {
+      'TLM-027': 'R3-A1', 'TLM-028': 'R3-A1', 'TLM-031': 'R3-A1',   // yellow cheese, small: one slot
+      'TLM-024': 'R3-F1', 'TLM-025': 'R3-E1', 'TLM-026': 'R3-B1+C1+D1',
+      'cop-014': 'WC-ZONE',                                         // small room by the bathroom
+    },
   },
 });
 </script>
@@ -1034,23 +1045,28 @@ const Core = (() => {
     if (m.type === 'add' && bySku[m.sku].main < m.qty) return 'انسحب من هاي الكمية بعد الإضافة';
     return null;
   }
+  /** Same as canUndo but with no time window: for moves still waiting for Daftra. */
+  const canUndoLate = m => !readOnly && !undoBlocker(m) && (!['add', 'adjust'].includes(m.type) || isAdmin());
   const canUndo = m => { const age = Date.now() - m.at; return !readOnly && !undoBlocker(m) && (!['add', 'adjust'].includes(m.type) || isAdmin()) && age >= 0 && age < CONFIG.rules.undoWindowMs; };
 
   /** Reverse a move's effect and keep it in the log as undone. */
-  function undo(id, { ignoreWindow = false, token } = {}) {
+  /** late: from the Daftra tab — any age, as long as the move is not in Daftra yet (the server checks too). */
+  function undo(id, { ignoreWindow = false, token, late = false } = {}) {
     const ro = refuseIfReadOnly(); if (ro) return ro;
     const m = moveById(id);
     const why = undoBlocker(m);
     if (why) return fail(why);
     if (['add', 'adjust'].includes(m.type) && !replaying && !isAdmin()) return fail('التراجع عن هاي الحركة للإدارة بس');
-    if (!ignoreWindow && Date.now() - m.at >= CONFIG.rules.undoWindowMs) return fail('فات وقت التراجع');
+    if (!ignoreWindow && !late && Date.now() - m.at >= CONFIG.rules.undoWindowMs) return fail('فات وقت التراجع');
     const i = bySku[m.sku];
     if (m.type === 'out') i.main += m.qty;
     if (m.type === 'return' || m.type === 'add') i.main -= m.qty;
     if (m.type === 'in') { i.main -= m.qty; i.tayaran += m.qty; }
     if (m.type === 'adjust') i[m.field] -= adjustDelta(m);
     m.undone = true;
-    announce(['add', 'adjust'].includes(m.type) ? { op: 'undo', moveId: m.id, token: token || adminToken } : { op: 'undo', moveId: m.id });
+    const op = ['add', 'adjust'].includes(m.type) ? { op: 'undo', moveId: m.id, token: token || adminToken } : { op: 'undo', moveId: m.id };
+    if (late) op.late = true;
+    announce(op);
     changed();
     return { ok: true };
   }
@@ -1112,7 +1128,7 @@ const Core = (() => {
         case 'adjust':   return setStock(op, { id: op.id, at: op.at });
         case 'return':   return returnGoods({ outId: op.ref, qty: op.qty, who: op.who, source: op.source }, { id: op.id, at: op.at });
         case 'edit':     return editItem(op, { id: op.id, at: op.at });
-        case 'undo':     return undo(op.moveId, { ignoreWindow: true, token: op.token });
+        case 'undo':     return undo(op.moveId, { ignoreWindow: true, token: op.token, late: op.late });
         case 'daftra':   return markIds(op);
         default:         return fail('عملية مو معروفة');
       }
@@ -1207,7 +1223,7 @@ const Core = (() => {
     item, allItems, photo, photoUrl, allMoves, moveById, peekSlip,
     returnedQty, remaining, openWithdrawals,
     weeklyOut, daysOfCover, isLow, needsTransfer, needsPurchase, suggestedTransfer,
-    withdraw, transfer, addStock, setStock, adjustDelta, returnGoods, editItem, undo, canUndo, undoBlocker,
+    withdraw, transfer, addStock, setStock, adjustDelta, returnGoods, editItem, undo, canUndo, canUndoLate, undoBlocker,
     daftraPending, markEnteredInDaftra, daftraVouchers, pendingDaftraCount,
     search, findByBarcode, normalize,
   };
@@ -1934,6 +1950,157 @@ const Scanner = (() => {
 })();
 </script>
 <script>
+/* ---- src/shared/map.js ---- */
+/* ============================================================================
+ * AZAWI · Main store — warehouse map (📍)
+ *
+ * Opens the 3D map (map.html, next to the screens) over the screen:
+ *   - 📍 on an item  → the map goes straight to that item's rack and level
+ *   - 📍 by «متصل»   → the whole warehouse
+ * Closing: ✕, or Esc on the laptop (the cursor goes back to the search box).
+ * start({compact:true}) (zebra): the map opens without its top bar / search.
+ *
+ * Nothing here changes numbers or moves; the map only reads.
+ * Locations are read as Room-RackLevel (R4-B3, R3-A3+A4 → first part is used).
+ * Odd locations that Daftra keeps as they are go in CONFIG.map.aliases.
+ *
+ * Talks to map-link.js inside map.html with postMessage:
+ *   to the map   {type:'azawi-map', all:true}
+ *                {type:'azawi-map', sku, name, qty, loc:'R3-B2', levels:[{sku,name,qty}|null, …]}
+ *   from the map {type:'azawi-map-ready'} · {type:'azawi-map-close'}
+ * ========================================================================== */
+
+const WarehouseMap = (() => {
+  const M = CONFIG.map;
+  const ALIAS = Object.fromEntries(Object.entries(M.aliases).map(([k, v]) => [k.toUpperCase(), v]));
+  const PART = /^([A-Z]+\d+)-(.+)$/;     // R3-A3+A4 → room R3, parts A3, A4
+  const SLOT = /^([A-Z])(\d+)$/;         // A3 → rack A, level 3
+
+  let pop = null, frame = null, ready = false, pending = null, compact = false;
+
+  /** Where the map should look for this item (alias first, then the item's own location). */
+  function locationOf(item) {
+    return ALIAS[String(item.sku).toUpperCase()] || String(item.location || '').trim().toUpperCase();
+  }
+
+  /** 'R3-A3+B1' → [{rack:'R3-A', lv:3}, {rack:'R3-B', lv:1}]; anything else → []. */
+  function slots(loc) {
+    const m = PART.exec(loc);
+    if (!m) return [];
+    return m[2].split('+').map(p => SLOT.exec(p)).filter(Boolean).map(q => ({ rack: `${m[1]}-${q[1]}`, lv: +q[2] }));
+  }
+
+  /** What sits on each level of a rack: first item's name, «(+N)» for the rest, and the total. */
+  function rackLevels(rack) {
+    const levels = [];
+    for (const i of Core.allItems()) {
+      for (const s of slots(locationOf(i))) {
+        if (s.rack !== rack) continue;
+        const x = levels[s.lv - 1];
+        if (x) { x.more++; x.qty += i.main; } else levels[s.lv - 1] = { sku: i.sku, name: i.name, qty: i.main, more: 0 };
+      }
+    }
+    return Array.from(levels, x => x ? { sku: x.sku, name: x.more ? `${x.name} (+${x.more})` : x.name, qty: x.qty } : null);
+  }
+
+  function messageFor(sku) {
+    const i = Core.item(sku);
+    if (!i) return null;
+    const loc = locationOf(i), first = slots(loc)[0];
+    if (!first) return { type: 'azawi-map', sku: i.sku, name: i.name, qty: i.main, loc, levels: [] };
+    return { type: 'azawi-map', sku: i.sku, name: i.name, qty: i.main, loc: first.rack + first.lv, levels: rackLevels(first.rack) };
+  }
+
+  function send(msg) {
+    if (ready) frame.contentWindow.postMessage(msg, location.origin); else pending = msg;
+  }
+
+  /** Styles for the 📍 and the pop-up — added at start-up so the 📍 look right from the first draw. */
+  function addStyles() {
+    const css = document.createElement('style');
+    css.textContent = `
+      .map-pin{background:none;border:0;padding:4px;font-size:16px;line-height:1;cursor:pointer;vertical-align:middle}
+      .product .map-pin{position:absolute;left:6px;bottom:60px;font-size:20px;z-index:3}
+      .product .map-pin + b{padding-left:30px}
+      .tile{position:relative}
+      .tile .map-pin{position:absolute;left:2px;bottom:0;font-size:18px;padding:6px 6px 5px}
+      #mapPop{position:fixed;top:0;right:0;bottom:0;left:0;z-index:9000;background:rgba(0,0,0,.55);padding:2vh 2vw;visibility:hidden;pointer-events:none}
+      #mapPop.on{visibility:visible;pointer-events:auto}
+      #mapPop .box{position:relative;width:100%;height:100%;border-radius:18px;overflow:hidden;background:#111}
+      #mapPop iframe{width:100%;height:100%;border:0;display:block}
+      #mapPop .x{position:absolute;top:10px;left:10px;z-index:2;width:44px;height:44px;border-radius:50%;border:0;background:#fff;color:#111;font-size:22px;font-weight:800;box-shadow:0 2px 8px rgba(0,0,0,.3);cursor:pointer}`;
+    document.head.appendChild(css);
+  }
+
+  function build() {
+    if (pop) return;
+    pop = document.createElement('div');
+    pop.id = 'mapPop';
+    pop.innerHTML = '<div class="box"><button class="x" type="button" aria-label="سد الخريطة">✕</button></div>';
+    document.body.appendChild(pop);
+    frame = document.createElement('iframe');
+    frame.title = 'خريطة المخزن';
+    frame.src = M.url + (compact ? '?compact=1' : '');
+    pop.firstChild.appendChild(frame);
+    pop.querySelector('.x').addEventListener('click', close);
+  }
+
+  function open(msg) {
+    build();
+    pop.classList.add('on');
+    try { frame.contentWindow.dispatchEvent(new Event('resize')); } catch (e) { /* map not loaded yet */ }
+    send(msg);
+  }
+
+  function close() {
+    if (!pop || !pop.classList.contains('on')) return;
+    pop.classList.remove('on');
+    frame.blur();
+    window.focus();
+    const search = document.getElementById('deskSearch');   // laptop only
+    if (search) search.focus();
+  }
+
+  /** The 📍 for an item card (empty when the item has no location). */
+  function pin(item) {
+    return locationOf(item) ? `<span class="map-pin" data-map="${UI.esc(item.sku)}" title="مكانه بالخريطة">📍</span>` : '';
+  }
+
+  /** @param {{compact?:boolean}} [opts] */
+  function start(opts = {}) {
+    compact = !!opts.compact;
+    addStyles();
+    const pill = document.getElementById('syncPill');
+    if (pill) pill.insertAdjacentHTML('afterend', '<button class="map-pin" type="button" data-map="*" title="خريطة المخزن">📍</button>');
+
+    // Capture phase: the 📍 sits inside the item button, so it must win before the card's own click.
+    addEventListener('click', e => {
+      const t = e.target.closest && e.target.closest('[data-map]');
+      if (!t) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const sku = t.getAttribute('data-map');
+      const msg = sku === '*' ? { type: 'azawi-map', all: true } : messageFor(sku);
+      if (msg) open(msg);
+    }, true);
+
+    addEventListener('message', e => {
+      if (!frame || e.source !== frame.contentWindow || e.origin !== location.origin || !e.data) return;
+      if (e.data.type === 'azawi-map-ready') { ready = true; if (pending) { send(pending); pending = null; } }
+      if (e.data.type === 'azawi-map-close') close();
+    });
+
+    addEventListener('keydown', e => {
+      if (e.key === 'Escape' && pop && pop.classList.contains('on')) { e.preventDefault(); e.stopImmediatePropagation(); close(); }
+    }, true);
+
+    setTimeout(build, M.preloadMs);   // load the map in the background so 📍 opens at once
+  }
+
+  return { start, pin };
+})();
+</script>
+<script>
 /* ---- src/zebra/zebra.js ---- */
 /* ============================================================================
  * AZAWI · Zebra TC27 app — the warehouse manager's handheld
@@ -1986,8 +2153,8 @@ const Scanner = (() => {
       : m.type === 'add' ? `إضافة · ${esc(CONFIG.admin.reasons[m.reason] || '')} · `
       : m.type === 'adjust' ? `تعديل ${esc(CONFIG.stores[m.field] || '')}: ${esc(m.from)} ← ${esc(m.to)} · ` : '';
     let button = '';
-    if (Core.canUndo(m)) button = `<button class="undo" data-action="undo" data-id="${m.id}">تراجع</button>`;
-    else if (withReturn && !RO() && m.type === 'out' && !m.undone && returned < m.qty) button = `<button class="return" data-action="returnFrom" data-id="${m.id}">إرجاع</button>`;
+    if (Core.canUndo(m)) button += `<button class="undo" data-action="undo" data-id="${m.id}">${state.undoSure === m.id ? 'متأكد؟' : 'تراجع'}</button>`;
+    if (withReturn && !RO() && m.type === 'out' && !m.undone && returned < m.qty) button += `<button class="return" data-action="returnFrom" data-id="${m.id}">إرجاع</button>`;
     return `<div class="move ${m.undone ? 'undone' : ''}">${photo(i)}
       <span class="n"><b>${esc(i.name)}</b><span class="pp">${UI.people(m)}</span><small>${what}${m.at < Core.startOfToday() ? UI.day(m.at) + ' ' : ''}${UI.time(m.at)}${m.slip ? ' · ' + m.slip : ''}${returned ? `<span class="tag blue">رجع ${returned}</span>` : ''}${withDaftra ? UI.daftraTag(m) : ''}</small></span>
       ${button}<span class="q ${cls}">${sign}${m.qty}</span></div>`;
@@ -2206,7 +2373,7 @@ const Scanner = (() => {
           `<button class="${g === s.group ? 'on' : ''}" data-action="group" data-name="${g}">${g}</button>`).join('')}</div>` : ''}
         ${inSection.length ? '' : `<div class="empty">ماكو مواد بقسم «${esc(s.section)}» بعد.</div>`}
         <div class="grid">${inSection.filter(i => !s.group || i.group === s.group).map(i =>
-          `<button class="tile" data-action="pick" data-sku="${i.sku}">${photo(i, { zoom: false })}<b>${esc(i.name)}</b>${stockPill(i)}</button>`).join('')}</div>`;
+          `<button class="tile" data-action="pick" data-sku="${i.sku}">${photo(i, { zoom: false })}<b>${esc(i.name)}</b>${stockPill(i)}${WarehouseMap.pin(i)}</button>`).join('')}</div>`;
     },
 
     bindSearch() {
@@ -2511,6 +2678,14 @@ const Scanner = (() => {
   /* actions that work on every tab */
   const globalActions = {
     undo(d) {
+      // First tap asks «متأكد؟» (undo now works for a whole day), second tap within 4 s undoes.
+      if (state.undoSure !== d.id) {
+        state.undoSure = d.id;
+        clearTimeout(state.undoTimer);
+        state.undoTimer = setTimeout(() => { state.undoSure = null; views[state.tab].render(); }, 4000);
+        return views[state.tab].render();
+      }
+      state.undoSure = null;
       const res = Core.undo(d.id);
       UI.toast(res.ok ? '↶ انلغت الحركة ورجعت الأرصدة' : res.error, res.ok ? 'warn' : 'bad');
       views[state.tab].render();
@@ -2521,6 +2696,7 @@ const Scanner = (() => {
 
   function start() {
     Boot.start({ device: 'zebra', items: JSON.parse($('#items-data').textContent), photos: JSON.parse($('#photos-data').textContent) });
+    WarehouseMap.start({ compact: true });
     UI.enableZoom();
     Core.onChange(renderHeader);
 
