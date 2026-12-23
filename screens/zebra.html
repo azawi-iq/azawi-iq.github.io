@@ -1950,6 +1950,65 @@ const Scanner = (() => {
 })();
 </script>
 <script>
+/* ---- src/shared/update.js ---- */
+/* ============================================================================
+ * AZAWI · Main store — "new version" notice
+ *
+ * The screens stay open for hours, so after a publish they keep the old code.
+ * Every few minutes (and when the screen comes back to the front) this asks the
+ * site, with a tiny HEAD request, whether the screen's file has changed. If it
+ * has, a small bar appears: «🔄 نسخة جديدة من النظام · تحديث». Nothing reloads
+ * by itself (a half-done withdrawal is never lost); the button reloads.
+ * Offline / errors: silently tries again later.
+ * ========================================================================== */
+
+const UpdateNotice = (() => {
+  const EVERY_MS = 3 * 60 * 1000;
+  let file = '', first = null, bar = null, lastCheck = 0;
+
+  /** The file's fingerprint as the site reports it (changes on every publish). */
+  async function fingerprint() {
+    const r = await fetch(file, { method: 'HEAD', cache: 'no-store' });
+    if (!r.ok) return null;
+    return r.headers.get('etag') || r.headers.get('last-modified') || r.headers.get('content-length');
+  }
+
+  function show() {
+    if (bar) return;
+    bar = document.createElement('div');
+    bar.id = 'updateBar';
+    bar.innerHTML = '<span>🔄 نسخة جديدة من النظام</span><button type="button">تحديث</button>';
+    const css = document.createElement('style');
+    css.textContent = `#updateBar{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:8000;display:flex;align-items:center;gap:12px;
+      background:#F37221;color:#fff;padding:8px 10px 8px 16px;border-radius:14px;box-shadow:0 6px 20px rgba(0,0,0,.35);font-size:14px;font-weight:700;white-space:nowrap}
+      #updateBar button{background:#fff;color:#c4520f;border:0;border-radius:10px;padding:7px 14px;font-weight:800;font-size:14px;cursor:pointer}`;
+    document.head.appendChild(css);
+    document.body.appendChild(bar);
+    bar.querySelector('button').addEventListener('click', () => location.reload());
+  }
+
+  async function check() {
+    lastCheck = Date.now();
+    try {
+      const now = await fingerprint();
+      if (!now) return;
+      if (first === null) first = now;
+      else if (now !== first) show();
+    } catch (e) { /* offline: try later */ }
+  }
+
+  /** @param {{file:string}} opts — the screen's own file, from the site root (e.g. '/screens/laptop.html'). */
+  function start(opts) {
+    file = opts.file;
+    check();
+    setInterval(check, EVERY_MS);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - lastCheck > 30000) check(); });
+  }
+
+  return { start, check };
+})();
+</script>
+<script>
 /* ---- src/shared/map.js ---- */
 /* ============================================================================
  * AZAWI · Main store — warehouse map (📍)
@@ -2714,6 +2773,7 @@ const WarehouseMap = (() => {
   function start() {
     Boot.start({ device: 'zebra', items: JSON.parse($('#items-data').textContent), photos: JSON.parse($('#photos-data').textContent) });
     WarehouseMap.start({ compact: true, preload: false });
+    UpdateNotice.start({ file: '/screens/zebra.html' });
     UI.enableZoom();
     Core.onChange(renderHeader);
 
