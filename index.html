@@ -12,7 +12,7 @@
   if (/[?&]menu\b/.test(location.search)) return;
   var zebra = /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
   try { var v = localStorage.getItem('azawi.view'); if (v === 'zebra' || v === 'laptop') zebra = v === 'zebra'; } catch (e) {}
-  var page = zebra ? 'zebra.html' : 'laptop.html';
+  var page = zebra ? 'screens/zebra.html' : 'screens/laptop.html';
   document.documentElement.style.visibility = 'hidden';
   fetch(page, { cache: 'no-cache' })
     .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
@@ -34,7 +34,7 @@
 </head>
 <body>
   <h1><b>AZAWI</b> · الرئيسي</h1>
-  <a href="zebra.html" onclick="try{localStorage.setItem('azawi.view','zebra')}catch(e){}">📱 الزيبرا<small>مدير المخزن: سحب، إرجاع، نقل من طيران</small></a>
-  <a href="laptop.html" onclick="try{localStorage.setItem('azawi.view','laptop')}catch(e){}">💻 اللابتوب<small>مكتب السحب، الجدول، النقل، دفترة</small></a>
+  <a href="./" onclick="try{localStorage.setItem('azawi.view','zebra')}catch(e){}">📱 الزيبرا<small>مدير المخزن: سحب، إرجاع، نقل من طيران</small></a>
+  <a href="./" onclick="try{localStorage.setItem('azawi.view','laptop')}catch(e){}">💻 اللابتوب<small>مكتب السحب، الجدول، النقل، دفترة</small></a>
 </body>
 </html>
