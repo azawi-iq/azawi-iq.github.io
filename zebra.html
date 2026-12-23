@@ -542,6 +542,8 @@ body.readonly .tabs [data-tab="withdraw"]::after { content: 'بحث'; font-size:
 .ppl .who { display: inline-block; font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 8px; white-space: nowrap; }
 #staffCodes .person { display: flex; gap: 6px; margin: 0 0 6px; }
 #staffCodes .person button { margin: 0; width: auto; padding: 9px 12px; font-size: 14px; background: var(--card2, var(--card)); color: var(--text); border: 1px solid var(--line); border-radius: 10px; }
+#staffCodes select { font: inherit; font-size: 15px; padding: 11px; border-radius: 10px; background: var(--card); color: var(--text); border: 1px solid var(--line); }
+#staffCodes select[hidden] { display: none; }
 #staffCodes input { font-family: inherit; font-size: 16px; letter-spacing: 0; }
 #staffCodes .pname { flex: 1; text-align: right; }
 #staffCodes .pname small { color: var(--muted); font-weight: 500; }
@@ -637,7 +639,7 @@ const CONFIG = Object.freeze({
 
   /* إضافة للرئيسي: admin only (needs the admin PIN). Recorded under this name, with one reason. */
   admin: {
-    name: 'الإدارة',
+    name: 'رسول',
     idleMs: 30 * 60 * 1000,     // admin mode closes by itself after 30 minutes without an add / count change
     reasons: { purchase: 'وارد / شراء', count: 'تصحيح جرد' },
   },
@@ -1523,7 +1525,7 @@ const Sync = (() => {
     m.className = 'sync-menu';
     m.style.top = (r.bottom + 8) + 'px';
     m.style.left = Math.max(10, Math.min(innerWidth - 250, r.left + r.width / 2 - 115)) + 'px';
-    m.innerHTML = `<div class="acct"><b>${isViewer() ? '👁 ' + UI.esc(server.viewer) + ' · مشاهدة بس' : server.staff ? '👤 ' + UI.esc(server.staff) : '● الرمز الكامل'}</b>
+    m.innerHTML = `<div class="acct"><b>${isViewer() ? '👁 ' + UI.esc(server.viewer) + ' · مشاهدة بس' : server.staff ? '👤 ' + UI.esc(server.staff) : '🔑 ' + UI.esc(CONFIG.admin.name) + ' · الإدارة'}</b>
         <small>${state === 'online' ? 'متصل' + (lastOk ? ' · آخر تحديث ' + UI.time(lastOk) : '') : 'غير متصل'}</small></div>
       ${n ? `<div class="warn">⚠ اكو ${n} حركة بعدها ما انرسلت للقاعدة. ما تكدر تطلع لحد ما يرجع الإنترنت وتنرسل.</div>` : ''}
       ${isViewer() ? '' : admin
@@ -1593,6 +1595,7 @@ const Sync = (() => {
       box.innerHTML = `<form autocomplete="off"><b>👥 رموز الموظفين</b><p>كل موظف يدخل برمزه، واسمه ينحفظ وحده على كل شي يسويه.</p>
         <div class="people"></div>
         <input name="person" type="text" maxlength="20" autocomplete="off" placeholder="اسم الموظف">
+        <select name="rights"><option value="set">كل الصلاحيات (بدون رموز الموظفين)</option><option value="set_view">مشاهدة بس</option></select>
         <input name="newcode" type="password" autocomplete="new-password" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="الرمز الجديد (6 أو أكثر)" dir="ltr">
         <input name="again" type="password" autocomplete="new-password" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="الرمز مرة ثانية" dir="ltr">
         <small class="err"></small><button type="submit">حفظ الرمز</button><button type="button" class="cancel" data-staff="close">إغلاق</button></form>`;
@@ -1601,12 +1604,12 @@ const Sync = (() => {
       f.addEventListener('submit', e => {
         e.preventDefault();
         if (f.newcode.value !== f.again.value) { box.querySelector('.err').textContent = 'الرمزين مو نفس الشي'; return; }
-        staffCall('set', f.person.value, f.newcode.value);
+        staffCall(f.rights.value, f.person.value, f.newcode.value);
       });
       box.addEventListener('click', e => {
         if (e.target === box || e.target.closest('[data-staff="close"]')) return box.classList.remove('on');
         const pick = e.target.closest('[data-pick]'), off = e.target.closest('[data-off]');
-        if (pick) { f.person.value = pick.dataset.pick; f.newcode.focus(); }
+        if (pick) { f.person.value = pick.dataset.pick; f.rights.hidden = true; f.newcode.focus(); }
         if (off) {
           if (off.dataset.sure) staffCall('remove', off.dataset.off, '');
           else { off.dataset.sure = '1'; off.textContent = 'متأكد؟ وقّفه'; }
@@ -1614,7 +1617,7 @@ const Sync = (() => {
       });
     }
     const f = box.querySelector('form');
-    f.reset();
+    f.reset(); f.rights.hidden = false;
     box.querySelector('.err').textContent = '';
     box.querySelector('.people').innerHTML = '';
     box.classList.add('on');
@@ -1628,8 +1631,8 @@ const Sync = (() => {
     try {
       const r = await rpc('store_staff_admin', { p_token: admin ? admin.token : '', p_action: action, p_name: name, p_new: value });
       if (!r.ok) { err.textContent = r.error || 'ما انحفظ'; return; }
-      box.querySelector('.people').innerHTML = r.people.map(p => `<div class="person"><button type="button" class="pname" data-pick="${UI.esc(p.name)}">${UI.esc(p.name)} <small>${p.view ? 'مشاهدة بس' : 'كل الصلاحيات'} · غيّر الرمز</small></button>${p.view ? '' : `<button type="button" class="poff" data-off="${UI.esc(p.name)}">توقيف</button>`}</div>`).join('');
-      if (action !== 'list') { box.querySelector('form').reset(); UI.toast(action === 'set' ? '✓ انحفظ الرمز' : '✓ توقف الرمز'); }
+      box.querySelector('.people').innerHTML = r.people.map(p => `<div class="person"><button type="button" class="pname" data-pick="${UI.esc(p.name)}">${UI.esc(p.name)} <small>${p.owner ? 'الإدارة' : p.view ? 'مشاهدة بس' : 'كل الصلاحيات'} · غيّر الرمز</small></button>${p.owner ? '' : `<button type="button" class="poff" data-off="${UI.esc(p.name)}">توقيف</button>`}</div>`).join('');
+      if (action !== 'list') { const f = box.querySelector('form'); f.reset(); f.rights.hidden = false; UI.toast(action === 'remove' ? '✓ توقف الرمز' : '✓ انحفظ الرمز'); }
     } catch (e) {
       err.textContent = 'ما وصل للسيرفر. تأكد من الإنترنت';
     } finally { btn.disabled = false; }
