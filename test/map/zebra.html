@@ -2153,8 +2153,8 @@ const WarehouseMap = (() => {
       : m.type === 'add' ? `إضافة · ${esc(CONFIG.admin.reasons[m.reason] || '')} · `
       : m.type === 'adjust' ? `تعديل ${esc(CONFIG.stores[m.field] || '')}: ${esc(m.from)} ← ${esc(m.to)} · ` : '';
     let button = '';
-    if (Core.canUndo(m)) button = `<button class="undo" data-action="undo" data-id="${m.id}">تراجع</button>`;
-    else if (withReturn && !RO() && m.type === 'out' && !m.undone && returned < m.qty) button = `<button class="return" data-action="returnFrom" data-id="${m.id}">إرجاع</button>`;
+    if (Core.canUndo(m)) button += `<button class="undo" data-action="undo" data-id="${m.id}">${state.undoSure === m.id ? 'متأكد؟' : 'تراجع'}</button>`;
+    if (withReturn && !RO() && m.type === 'out' && !m.undone && returned < m.qty) button += `<button class="return" data-action="returnFrom" data-id="${m.id}">إرجاع</button>`;
     return `<div class="move ${m.undone ? 'undone' : ''}">${photo(i)}
       <span class="n"><b>${esc(i.name)}</b><span class="pp">${UI.people(m)}</span><small>${what}${m.at < Core.startOfToday() ? UI.day(m.at) + ' ' : ''}${UI.time(m.at)}${m.slip ? ' · ' + m.slip : ''}${returned ? `<span class="tag blue">رجع ${returned}</span>` : ''}${withDaftra ? UI.daftraTag(m) : ''}</small></span>
       ${button}<span class="q ${cls}">${sign}${m.qty}</span></div>`;
@@ -2678,6 +2678,14 @@ const WarehouseMap = (() => {
   /* actions that work on every tab */
   const globalActions = {
     undo(d) {
+      // First tap asks «متأكد؟» (undo now works for a whole day), second tap within 4 s undoes.
+      if (state.undoSure !== d.id) {
+        state.undoSure = d.id;
+        clearTimeout(state.undoTimer);
+        state.undoTimer = setTimeout(() => { state.undoSure = null; views[state.tab].render(); }, 4000);
+        return views[state.tab].render();
+      }
+      state.undoSure = null;
       const res = Core.undo(d.id);
       UI.toast(res.ok ? '↶ انلغت الحركة ورجعت الأرصدة' : res.error, res.ok ? 'warn' : 'bad');
       views[state.tab].render();

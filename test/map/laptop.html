@@ -2492,7 +2492,7 @@ const Printout = (() => {
   function feedRow(m) {
     const i = Core.item(m.sku), { sign, cls } = UI.moveSign(m);
     const end = m.source === SOURCE && Core.canUndo(m)
-      ? `<button class="btn small" data-action="undo" data-id="${m.id}" style="color:var(--warn)">تراجع</button>`
+      ? `<button class="btn small ${state.undoSure === m.id ? 'red' : ''}" data-action="undo" data-id="${m.id}" style="${state.undoSure === m.id ? '' : 'color:var(--warn)'}">${state.undoSure === m.id ? 'متأكد؟' : 'تراجع'}</button>`
       : UI.daftraTag(m);
     return `<div class="feed-row ${m.undone ? 'undone' : ''}">${photo(i)}<span class="n" title="${esc(i.name)}">${esc(i.name)}</span>${UI.people(m)}<span class="st">${end}</span><span class="q ${cls}">${sign}${m.qty}</span><code>${m.at < Core.startOfToday() ? UI.day(m.at) + '<br>' : ''}${UI.time(m.at)}</code></div>`;
   }
@@ -3125,6 +3125,14 @@ const Printout = (() => {
 
   const globalActions = {
     undo: d => {
+      // First press asks «متأكد؟» (undo now works for a whole day), second press within 4 s undoes.
+      if (state.undoSure !== d.id) {
+        state.undoSure = d.id;
+        clearTimeout(state.undoTimer);
+        state.undoTimer = setTimeout(() => { state.undoSure = null; render(); }, 4000);
+        return render();
+      }
+      state.undoSure = null;
       const res = Core.undo(d.id);
       UI.toast(res.ok ? '↶ انلغت الحركة' : res.error, res.ok ? 'warn' : 'bad');
       render();
