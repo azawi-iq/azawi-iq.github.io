@@ -129,8 +129,11 @@ tr.detail td { background: #171210; color: var(--muted); font-size: 12.5px; }
 /* ---- desk (tab 1) ---- */
 .desk { display: grid; grid-template-columns: 1fr 430px; gap: 16px; align-items: start; }
 .products { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; padding: 14px; max-height: calc(100vh - 250px); overflow: auto; }
-.desk .panel-head .chips { max-height: 400px; overflow: hidden; transition: max-height .25s ease, opacity .2s ease, margin .25s ease, padding .25s ease; }
-.desk.folded .panel-head .chips { max-height: 0; opacity: 0; margin-top: 0 !important; padding-top: 0 !important; border-top-color: transparent !important; pointer-events: none; }
+/* products panel fills the window; the list takes whatever room the head leaves (no jumps) */
+.desk > .panel:first-child { display: flex; flex-direction: column; overflow: hidden; }
+.desk > .panel:first-child .products { flex: 1 1 auto; min-height: 0; max-height: none; }
+.desk .panel-head > .big-search + .chips { overflow: hidden; transition: max-height .18s ease-out, opacity .12s ease-out, margin .18s ease-out; }
+.desk.folded .panel-head > .big-search + .chips { max-height: 0 !important; opacity: 0; margin-top: 0 !important; pointer-events: none; }
 .product { content-visibility: auto; contain-intrinsic-size: 150px 230px; background: var(--card-2); border: 1px solid var(--line); border-radius: 14px; padding: 6px; text-align: right; display: flex; flex-direction: column; transition: transform .15s, border-color .15s; position: relative; }
 .product:hover { transform: translateY(-2px); border-color: var(--brand); }
 .product .th, .product .noph { width: 100%; aspect-ratio: 1; border-radius: 10px; font-size: 26px; cursor: pointer; }
@@ -368,8 +371,11 @@ tr.detail td { background: #ffffff; color: var(--muted); font-size: 12.5px; }
 /* ---- desk (tab 1) ---- */
 .desk { display: grid; grid-template-columns: 1fr 430px; gap: 16px; align-items: start; }
 .products { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; padding: 14px; max-height: calc(100vh - 250px); overflow: auto; }
-.desk .panel-head .chips { max-height: 400px; overflow: hidden; transition: max-height .25s ease, opacity .2s ease, margin .25s ease, padding .25s ease; }
-.desk.folded .panel-head .chips { max-height: 0; opacity: 0; margin-top: 0 !important; padding-top: 0 !important; border-top-color: transparent !important; pointer-events: none; }
+/* products panel fills the window; the list takes whatever room the head leaves (no jumps) */
+.desk > .panel:first-child { display: flex; flex-direction: column; overflow: hidden; }
+.desk > .panel:first-child .products { flex: 1 1 auto; min-height: 0; max-height: none; }
+.desk .panel-head > .big-search + .chips { overflow: hidden; transition: max-height .18s ease-out, opacity .12s ease-out, margin .18s ease-out; }
+.desk.folded .panel-head > .big-search + .chips { max-height: 0 !important; opacity: 0; margin-top: 0 !important; pointer-events: none; }
 .product { content-visibility: auto; contain-intrinsic-size: 150px 230px; background: var(--card-2); border: 1px solid var(--line); border-radius: 14px; padding: 6px; text-align: right; display: flex; flex-direction: column; transition: transform .15s, border-color .15s; position: relative; }
 .product:hover { transform: translateY(-2px); border-color: var(--brand); }
 .product .th, .product .noph { width: 100%; aspect-ratio: 1; border-radius: 10px; font-size: 26px; cursor: pointer; }
@@ -2975,34 +2981,39 @@ const Printout = (() => {
 
   /* ======================= 4. wiring ==================================== */
 
-  /* Section chips fold away while scrolling down the products (more room for items),
-     and come back when the list is scrolled back to the top.
-     The list is sized to end at the bottom of the window, so the page itself never
-     scrolls (whatever the screen size or zoom) and the scroll always goes to the list. */
-  const FOLD_AT = 60, UNFOLD_AT = 8, FOLD_MS = 260;
-  function fitList(list) {
-    const r = list.getBoundingClientRect(), panel = list.closest('.panel');
-    const below = panel ? panel.getBoundingClientRect().bottom - r.bottom : 0;   // the panel's own bottom edge
-    const room = innerHeight - r.top - below - 12;
-    list.style.maxHeight = Math.max(220, Math.floor(room)) + 'px';
+  /* The sections row folds away once a section is picked (or the list is scrolled down),
+     so the items get the room. Scrolling up again at the top of the list brings it back.
+     The products panel is sized to end at the bottom of the window and the list fills it,
+     so the page itself never scrolls (any screen size or zoom) and the list grows smoothly
+     while the row folds. */
+  const FOLD_AT = 60;
+  let chipsFolded = false, foldNext = false;   // foldNext: a section was just picked → animate the fold
+  function fitDesk() {
+    const panel = $('.desk > .panel:first-child');
+    if (!panel) return;
+    const fit = () => { panel.style.height = Math.max(240, Math.floor(innerHeight - panel.getBoundingClientRect().top - 12)) + 'px'; };
+    fit();
+    const view = panel.closest('.view');
+    if (view) view.addEventListener('animationend', () => { if (panel.isConnected) fit(); }, { once: true });   // again once a tab's entrance animation ends
   }
   function bindChipFold() {
     const list = $('.desk .products'), desk = $('.desk');
     if (!list || !desk) return;
-    const setFolded = on => {
-      desk.classList.toggle('folded', on);
-      fitList(list);                                   // straight away…
-      setTimeout(() => { if (list.isConnected) fitList(list); }, FOLD_MS);   // …and after the chips finish moving
-    };
-    if (list.scrollTop > FOLD_AT) desk.classList.add('folded');
-    fitList(list);
-    list.addEventListener('scroll', () => {
-      const y = list.scrollTop, folded = desk.classList.contains('folded');
-      if (!folded && y > FOLD_AT) setFolded(true);
-      else if (folded && y < UNFOLD_AT) setFolded(false);
-    }, { passive: true });
+    const row = desk.querySelector('.panel-head > .big-search + .chips');
+    if (row) row.style.maxHeight = row.scrollHeight + 'px';     // exact height → the fold starts at once
+    if (foldNext) { foldNext = false; requestAnimationFrame(() => requestAnimationFrame(() => desk.classList.add('folded'))); }
+    else desk.classList.toggle('folded', chipsFolded);
+    fitDesk();
+    const setFolded = on => { if (chipsFolded !== on) { chipsFolded = on; desk.classList.toggle('folded', on); } };
+    // Picking a section folds the row (the app redraws right after; the state carries over).
+    desk.querySelector('.panel-head').addEventListener('click', e => {
+      if (e.target.closest('[data-action="section"]') && !chipsFolded) { chipsFolded = true; foldNext = true; }
+    });
+    list.addEventListener('scroll', () => { if (list.scrollTop > FOLD_AT) setFolded(true); }, { passive: true });
+    // Wheel up while already at the top of the list → the sections come back.
+    list.addEventListener('wheel', e => { if (e.deltaY < 0 && list.scrollTop <= 0) setFolded(false); }, { passive: true });
   }
-  addEventListener('resize', () => { const list = $('.desk .products'); if (list) fitList(list); });
+  addEventListener('resize', fitDesk);
 
   /** Redraw the current tab, keeping scroll positions and (optionally) focus. */
   function render({ focus } = {}) {
@@ -3013,8 +3024,8 @@ const Printout = (() => {
     main.querySelector('.view').style.animation = 'none';
     views[state.tab].bind();
     scrollTo(0, pageY);
+    bindChipFold();                              // sizes the product list first, so its scroll can be put back
     $$(scrollers).forEach((e, k) => { if (inner[k] != null) e.scrollTop = inner[k]; });
-    bindChipFold();
     if (focus) { const el = $(focus); if (el) { el.focus(); el.setSelectionRange?.(el.value.length, el.value.length); } }
     state.table.flash = null;
   }
@@ -3046,6 +3057,7 @@ const Printout = (() => {
     $('#main').innerHTML = views[tab].html();     // first draw of a tab animates in
     views[tab].bind();
     scrollTo(0, 0);
+    bindChipFold();
   }
 
   const globalActions = {
