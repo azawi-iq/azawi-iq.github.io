@@ -134,6 +134,17 @@ tr.detail td { background: #171210; color: var(--muted); font-size: 12.5px; }
 .products { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; padding: 14px; max-height: calc(100vh - 250px); overflow: auto; }
 /* products panel fills the window; the list takes whatever room the head leaves (no jumps) */
 .desk > .panel:first-child { display: flex; flex-direction: column; overflow: hidden; }
+@media (min-width: 1101px) {
+  .desk { margin-bottom: -28px; }                       /* main's bottom padding would make the page scroll */
+  .desk > .slip { position: static; display: flex; flex-direction: column; min-height: 0; }
+  .desk > .slip > .panel { min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+  .desk > .slip > .panel:first-child { flex: 0 1 auto; }
+  .desk > .slip > .panel:first-child .slip-body { overflow: auto; min-height: 0; }
+  .desk > .slip > .panel:last-child { flex: 1 1 0; min-height: 44px; }   /* a full slip gets the room first; this keeps its title */
+  .desk > .slip .feed { flex: 1 1 0; min-height: 0; max-height: none; }
+  .desk > .slip .lines { flex-shrink: 1; }
+  .desk > .slip .lines:has(> :nth-child(2)) { min-height: 104px; }   /* very short window: two items stay visible, the slip scrolls */
+}
 .desk > .panel:first-child .products { align-content: start; flex: 1 1 auto; min-height: 0; max-height: none; }
 .desk .panel-head > .big-search + .chips { overflow: hidden; transition: max-height .12s ease-out, opacity .08s ease-out, margin .12s ease-out; }
 .desk.folded .panel-head > .big-search + .chips { max-height: 0 !important; opacity: 0; margin-top: 0 !important; pointer-events: none; }
@@ -379,6 +390,17 @@ tr.detail td { background: #ffffff; color: var(--muted); font-size: 12.5px; }
 .products { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; padding: 14px; max-height: calc(100vh - 250px); overflow: auto; }
 /* products panel fills the window; the list takes whatever room the head leaves (no jumps) */
 .desk > .panel:first-child { display: flex; flex-direction: column; overflow: hidden; }
+@media (min-width: 1101px) {
+  .desk { margin-bottom: -28px; }                       /* main's bottom padding would make the page scroll */
+  .desk > .slip { position: static; display: flex; flex-direction: column; min-height: 0; }
+  .desk > .slip > .panel { min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+  .desk > .slip > .panel:first-child { flex: 0 1 auto; }
+  .desk > .slip > .panel:first-child .slip-body { overflow: auto; min-height: 0; }
+  .desk > .slip > .panel:last-child { flex: 1 1 0; min-height: 44px; }   /* a full slip gets the room first; this keeps its title */
+  .desk > .slip .feed { flex: 1 1 0; min-height: 0; max-height: none; }
+  .desk > .slip .lines { flex-shrink: 1; }
+  .desk > .slip .lines:has(> :nth-child(2)) { min-height: 104px; }   /* very short window: two items stay visible, the slip scrolls */
+}
 .desk > .panel:first-child .products { align-content: start; flex: 1 1 auto; min-height: 0; max-height: none; }
 .desk .panel-head > .big-search + .chips { overflow: hidden; transition: max-height .12s ease-out, opacity .08s ease-out, margin .12s ease-out; }
 .desk.folded .panel-head > .big-search + .chips { max-height: 0 !important; opacity: 0; margin-top: 0 !important; pointer-events: none; }
@@ -3148,9 +3170,14 @@ const Printout = (() => {
   const FOLD_AT = 60;
   let chipsFolded = false;
   function fitDesk() {
-    const panel = $('.desk > .panel:first-child');
+    const panel = $('.desk > .panel:first-child'), side = $('.desk > .slip');
     if (!panel) return;
-    const fit = () => { panel.style.height = Math.max(240, Math.floor(innerHeight - panel.getBoundingClientRect().top - 12)) + 'px'; };
+    // Both columns get the same height, so they end on one line. (scrollY: measure from the page, not the window.)
+    const fit = () => {
+      const h = Math.max(240, Math.floor(innerHeight - panel.getBoundingClientRect().top - scrollY - 12)) + 'px';
+      panel.style.height = h;
+      if (side) side.style.height = matchMedia('(max-width: 1100px)').matches ? '' : h;   // narrow window: one column, own height
+    };
     fit();
     const view = panel.closest('.view');
     if (view) view.addEventListener('animationend', () => { if (panel.isConnected) fit(); }, { once: true });   // again once a tab's entrance animation ends
