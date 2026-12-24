@@ -1966,11 +1966,14 @@ const UpdateNotice = (() => {
   const EVERY_MS = 3 * 60 * 1000;
   let file = '', first = null, bar = null, lastCheck = 0;
 
-  /** The file's fingerprint as the site reports it (changes on every publish). */
-  async function fingerprint() {
+  /** When the site says the screen's file was last published (Last-Modified), as a number.
+      Only the date is used: the CDN's other headers (ETag…) can differ between its servers
+      for the same file, which made the bar show with nothing new. */
+  async function publishedAt() {
     const r = await fetch(file, { method: 'HEAD', cache: 'no-store' });
     if (!r.ok) return null;
-    return r.headers.get('etag') || r.headers.get('last-modified') || r.headers.get('content-length');
+    const t = Date.parse(r.headers.get('last-modified') || '');
+    return isNaN(t) ? null : t;
   }
 
   function show() {
@@ -1987,13 +1990,16 @@ const UpdateNotice = (() => {
     bar.querySelector('button').addEventListener('click', () => location.reload());
   }
 
+  /* The bar shows only when the file is NEWER than when this screen opened, seen on two checks in a row. */
+  let newerSeen = 0;
   async function check() {
     lastCheck = Date.now();
     try {
-      const now = await fingerprint();
-      if (!now) return;
-      if (first === null) first = now;
-      else if (now !== first) show();
+      const t = await publishedAt();
+      if (t === null) return;
+      if (first === null || (t < first && !newerSeen)) { first = Math.max(first || 0, t); return; }
+      if (t > first) { if (++newerSeen >= 2) show(); }
+      else newerSeen = 0;
     } catch (e) { /* offline: try later */ }
   }
 
