@@ -651,7 +651,7 @@ const CONFIG = Object.freeze({
     out: { title: 'إذن صرف من الرئيسي', from: 'الرئيسي', to: 'المحل', file: 'اذن_صرف_الرئيسي' },
     in: { title: 'إذن تحويل: طيران ← الرئيسي', from: 'طيران', to: 'الرئيسي', file: 'اذن_تحويل_طيران' },
     return: { title: 'إذن إرجاع للرئيسي', from: 'المحل', to: 'الرئيسي', file: 'اذن_ارجاع_الرئيسي' },
-    add: { title: 'إذن إضافة للرئيسي', from: 'وارد / جرد', to: 'الرئيسي', file: 'اذن_اضافة_الرئيسي' },
+    add: { title: 'إذن إضافة (الرئيسي / طيران)', from: 'وارد / جرد', to: 'الرئيسي', file: 'اذن_اضافة' },   // a طيران row says «طيران» in its row
     adjust: { title: 'تسوية جرد (تعديل عدد)', from: 'جرد', to: 'الرئيسي / طيران', file: 'تسوية_جرد' },
   },
   /* Warehouse map (📍) — see src/shared/map.js. map.html sits next to the screens. */
@@ -977,16 +977,18 @@ const Core = (() => {
   }
 
   /** إضافة — admin only: الرئيسي + qty, with a reason (new goods / count fix). */
-  function addStock({ sku, qty, reason, source, token }, fixed = {}) {
+  /** store: 'main' (default) or 'tayaran'. */
+  function addStock({ sku, qty, reason, source, token, store = 'main' }, fixed = {}) {
     const ro = refuseIfReadOnly(); if (ro) return ro;
     if (!replaying && !canAdd()) return fail('الإضافة للإدارة بس');
     const i = bySku[sku];
     if (!i) return fail('مادة مو معروفة');
     if (!CONFIG.admin.reasons[reason]) return fail('اختار سبب الإضافة');
     if (!isWhole(qty)) return fail('العدد لازم رقم صحيح أكبر من صفر');
-    i.main += qty;
-    const m = record({ type: 'add', sku, qty, who: adminName(), source, reason }, fixed);
-    announce({ op: 'add', id: m.id, at: m.at, sku, qty, reason, source, token: token || adminToken });
+    const toT = store === 'tayaran';
+    if (toT) i.tayaran += qty; else i.main += qty;
+    const m = record({ type: 'add', sku, qty, who: adminName(), source, reason, ...(toT ? { field: 'tayaran' } : {}) }, fixed);
+    announce({ op: 'add', id: m.id, at: m.at, sku, qty, reason, source, store: toT ? 'tayaran' : 'main', token: token || adminToken });
     changed();
     return { ok: true, move: m };
   }
@@ -1048,7 +1050,7 @@ const Core = (() => {
     if (m.daftra) return 'هاي الحركة نازلة بدفترة، ما يصير تتراجع';
     if (m.type === 'out' && returnedQty(m.id)) return 'هاي السحبة رجع منها شي. تراجع عن الإرجاع أول';
     if (m.type === 'in' && bySku[m.sku].main < m.qty) return 'انسحب من هاي الكمية بعد النقل';
-    if (m.type === 'add' && bySku[m.sku].main < m.qty) return 'انسحب من هاي الكمية بعد الإضافة';
+    if (m.type === 'add' && bySku[m.sku][m.field === 'tayaran' ? 'tayaran' : 'main'] < m.qty) return 'انسحب من هاي الكمية بعد الإضافة';
     return null;
   }
   /** Same as canUndo but with no time window: for moves still waiting for Daftra. */
@@ -1066,7 +1068,8 @@ const Core = (() => {
     if (!ignoreWindow && !late && Date.now() - m.at >= CONFIG.rules.undoWindowMs) return fail('فات وقت التراجع');
     const i = bySku[m.sku];
     if (m.type === 'out') i.main += m.qty;
-    if (m.type === 'return' || m.type === 'add') i.main -= m.qty;
+    if (m.type === 'return') i.main -= m.qty;
+    if (m.type === 'add') i[m.field === 'tayaran' ? 'tayaran' : 'main'] -= m.qty;
     if (m.type === 'in') { i.main -= m.qty; i.tayaran += m.qty; }
     if (m.type === 'adjust') i[m.field] -= adjustDelta(m);
     m.undone = true;
@@ -1085,10 +1088,10 @@ const Core = (() => {
       const list = moves.filter(m => m.type === kind && !m.undone && !m.daftra);
       const rows = {};
       list.forEach(m => {
-        const key = kind === 'adjust' ? m.sku + '|' + m.field : m.sku;
+        const key = kind === 'adjust' || (kind === 'add' && m.field) ? m.sku + '|' + m.field : m.sku;
         const r = rows[key] || (rows[key] = { sku: m.sku, qty: 0, count: 0, who: new Set(), reasons: new Set(), ids: [] });
         r.qty += kind === 'adjust' ? adjustDelta(m) : m.qty; r.count++; r.who.add(m.who); r.ids.push(m.id);
-        if (kind === 'adjust') { r.field = m.field; r.reasons.add(CONFIG.stores[m.field]); }
+        if (kind === 'adjust' || (kind === 'add' && m.field === 'tayaran')) { r.field = m.field; r.reasons.add(CONFIG.stores[m.field]); }
         if (m.reason) r.reasons.add(CONFIG.admin.reasons[m.reason] || m.reason);
       });
       return { kind, moves: list, rows: Object.values(rows).sort((a, b) => Math.abs(b.qty) - Math.abs(a.qty)) };
@@ -2347,11 +2350,11 @@ const Exports = (() => {
   function moveRow(m) {
     const i = Core.item(m.sku);
     const effect = m.undone || m.type === 'edit' ? 0 : m.type === 'out' ? -m.qty
-      : m.type === 'adjust' ? (m.field === 'main' ? Core.adjustDelta(m) : 0) : m.qty;
+      : m.type === 'adjust' ? (m.field === 'main' ? Core.adjustDelta(m) : 0) : m.type === 'add' && m.field === 'tayaran' ? 0 : m.qty;
     const note = m.undone ? 'متراجع عنها'
       : m.type === 'edit' ? `${m.field === 'min' ? 'الحد الأدنى' : 'المكان'}: ${m.from || '—'} ← ${m.to}`
       : m.type === 'out' && Core.returnedQty(m.id) ? `رجع منها ${Core.returnedQty(m.id)}`
-      : m.type === 'add' ? (CONFIG.admin.reasons[m.reason] || '')
+      : m.type === 'add' ? (CONFIG.admin.reasons[m.reason] || '') + (m.field === 'tayaran' ? ' · لطيران' : '')
       : m.type === 'adjust' ? `${CONFIG.stores[m.field]}: ${m.from} ← ${m.to}`
       : '';
     return [
@@ -2411,7 +2414,7 @@ const Exports = (() => {
         name: v.title.replace('إذن تحويل: طيران ← الرئيسي', 'إذن تحويل طيران للرئيسي'),
         columns: [{ header: 'SKU', width: 10 }, { header: 'اسم المادة', width: 30 }, { header: 'الكمية', width: 9 },
           { header: 'من مخزن', width: 10 }, { header: 'إلى مخزن', width: 10 }, { header: 'عدد الحركات', width: 12 }, { header: 'العمال', width: 18 }],
-        rows: g.rows.map(r => [r.sku, Core.item(r.sku).name, r.qty, v.from, v.to, r.count, [...r.who, ...r.reasons].join('، ')]),
+        rows: g.rows.map(r => [r.sku, Core.item(r.sku).name, r.qty, v.from, g.kind === 'add' && r.field === 'tayaran' ? CONFIG.stores.tayaran : v.to, r.count, [...r.who, ...r.reasons].join('، ')]),
       };
     };
     const details = groups.flatMap(g => g.moves).sort((a, b) => b.at - a.at);
@@ -2550,7 +2553,7 @@ const Printout = (() => {
 
   const state = {
     tab: 'desk',
-    desk: { mode: 'out', worker: null, reason: null, cart: [], query: '', section: 'الكل', group: '', lowOnly: false, returnSku: null, confirmShort: false },
+    desk: { mode: 'out', worker: null, reason: null, addStore: 'main', cart: [], query: '', section: 'الكل', group: '', lowOnly: false, returnSku: null, confirmShort: false },
     table: { query: '', filter: 'all', section: 'الكل', worker: WORKERS[0], show: 40, flash: null, confirmSku: null },
     transfer: { query: '', worker: null, qty: {}, excluded: new Set() },
     daftra: { excluded: { out: new Set(), in: new Set(), return: new Set(), add: new Set(), adjust: new Set() }, voucher: '', q: '', open: null, menu: false, vopen: null, sure: null },
@@ -2652,11 +2655,14 @@ const Printout = (() => {
     /** Admin: add to الرئيسي, with one reason for the whole slip. */
     addHtml(total) {
       const s = this.s, reasons = CONFIG.admin.reasons;
-      return `<div><div class="slip-label">سبب الإضافة؟ <small style="color:var(--muted)">تنسجل باسم ${esc(Core.adminName())}</small></div>
+      const store = s.addStore || 'main';
+      return `<div><div class="slip-label">لوين تنضاف؟</div>
+          <div class="workers reasons">${[['main', 'الرئيسي'], ['tayaran', 'طيران']].map(([k, t]) => `<button class="${k === store ? 'on' : ''}" data-action="addStore" data-store="${k}">${t}</button>`).join('')}</div></div>
+        <div><div class="slip-label">سبب الإضافة؟ <small style="color:var(--muted)">تنسجل باسم ${esc(Core.adminName())}</small></div>
           <div class="workers reasons">${Object.entries(reasons).map(([k, t]) => `<button class="${k === s.reason ? 'on' : ''}" data-action="reason" data-reason="${k}">${esc(t)}</button>`).join('')}</div></div>
         <div class="lines">${s.cart.length ? s.cart.map((l, k) => {
           const i = Core.item(l.sku);
-          return `<div class="line">${photo(i)}<div class="n"><b>${esc(i.name)}</b><small>${i.sku} · الرئيسي ${i.main} ← ${i.main + l.qty}</small></div>
+          return `<div class="line">${photo(i)}<div class="n"><b>${esc(i.name)}</b><small>${i.sku} · ${store === 'tayaran' ? `طيران ${i.tayaran} ← ${i.tayaran + l.qty}` : `الرئيسي ${i.main} ← ${i.main + l.qty}`}</small></div>
             <input class="field qty" type="number" min="1" data-change="cartQty" data-k="${k}" value="${l.qty}"><button class="remove" data-action="remove" data-k="${k}">✕</button></div>`;
         }).join('') : '<div class="empty">اضغط على أي مادة، أو امسحها، واكتب العدد.<br>تنضاف للرئيسي وتطلع بدفترة «إذن إضافة».</div>'}</div>
         ${s.cart.length ? `<div class="total"><span>${s.cart.length} مادة</span><span>${total} قطعة</span></div>
@@ -2704,9 +2710,9 @@ const Printout = (() => {
         UI.toast(`✓ انحفظ ${res.slip} لـ${s.worker}`);
       } else if (s.mode === 'add') {
         if (!s.reason) return UI.toast('اختار سبب الإضافة', 'bad');
-        const done = s.cart.map(l => Core.addStock({ sku: l.sku, qty: l.qty, reason: s.reason, source: SOURCE })).filter(r => r.ok).length;
+        const done = s.cart.map(l => Core.addStock({ sku: l.sku, qty: l.qty, reason: s.reason, source: SOURCE, store: s.addStore || 'main' })).filter(r => r.ok).length;
         if (!done) return UI.toast('الإضافة للإدارة بس', 'bad');
-        UI.toast(`✓ انضاف للرئيسي ${done} مادة (${CONFIG.admin.reasons[s.reason]})`);
+        UI.toast(`✓ انضاف ${(s.addStore || 'main') === 'tayaran' ? 'لطيران' : 'للرئيسي'} ${done} مادة (${CONFIG.admin.reasons[s.reason]})`);
       } else {
         const over = s.cart.filter(l => l.qty > Core.tayaranCap(Core.item(l.sku)));
         if (over.length) return UI.toast(`⚠ ${over.length} مادة أكثر من اللي بطيران. صلّح العدد`, 'bad');
@@ -2749,6 +2755,7 @@ const Printout = (() => {
       mode: d => { desk.s.mode = d.mode; desk.s.cart = []; desk.s.reason = null; render(); },
       worker: d => { desk.s.worker = d.worker; desk.syncQuantities(); render(); },
       reason: d => { desk.s.reason = d.reason; desk.syncQuantities(); render(); },
+      addStore: d => { desk.s.addStore = d.store; render(); },
       remove: d => { desk.syncQuantities(); desk.s.cart.splice(d.k, 1); render(); },
       clear: () => { desk.s.cart = []; render(); },
       save: () => desk.save(),

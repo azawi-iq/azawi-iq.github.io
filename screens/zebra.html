@@ -649,7 +649,7 @@ const CONFIG = Object.freeze({
     out: { title: 'إذن صرف من الرئيسي', from: 'الرئيسي', to: 'المحل', file: 'اذن_صرف_الرئيسي' },
     in: { title: 'إذن تحويل: طيران ← الرئيسي', from: 'طيران', to: 'الرئيسي', file: 'اذن_تحويل_طيران' },
     return: { title: 'إذن إرجاع للرئيسي', from: 'المحل', to: 'الرئيسي', file: 'اذن_ارجاع_الرئيسي' },
-    add: { title: 'إذن إضافة للرئيسي', from: 'وارد / جرد', to: 'الرئيسي', file: 'اذن_اضافة_الرئيسي' },
+    add: { title: 'إذن إضافة (الرئيسي / طيران)', from: 'وارد / جرد', to: 'الرئيسي', file: 'اذن_اضافة' },   // a طيران row says «طيران» in its row
     adjust: { title: 'تسوية جرد (تعديل عدد)', from: 'جرد', to: 'الرئيسي / طيران', file: 'تسوية_جرد' },
   },
   /* Warehouse map (📍) — see src/shared/map.js. map.html sits next to the screens. */
@@ -975,16 +975,18 @@ const Core = (() => {
   }
 
   /** إضافة — admin only: الرئيسي + qty, with a reason (new goods / count fix). */
-  function addStock({ sku, qty, reason, source, token }, fixed = {}) {
+  /** store: 'main' (default) or 'tayaran'. */
+  function addStock({ sku, qty, reason, source, token, store = 'main' }, fixed = {}) {
     const ro = refuseIfReadOnly(); if (ro) return ro;
     if (!replaying && !canAdd()) return fail('الإضافة للإدارة بس');
     const i = bySku[sku];
     if (!i) return fail('مادة مو معروفة');
     if (!CONFIG.admin.reasons[reason]) return fail('اختار سبب الإضافة');
     if (!isWhole(qty)) return fail('العدد لازم رقم صحيح أكبر من صفر');
-    i.main += qty;
-    const m = record({ type: 'add', sku, qty, who: adminName(), source, reason }, fixed);
-    announce({ op: 'add', id: m.id, at: m.at, sku, qty, reason, source, token: token || adminToken });
+    const toT = store === 'tayaran';
+    if (toT) i.tayaran += qty; else i.main += qty;
+    const m = record({ type: 'add', sku, qty, who: adminName(), source, reason, ...(toT ? { field: 'tayaran' } : {}) }, fixed);
+    announce({ op: 'add', id: m.id, at: m.at, sku, qty, reason, source, store: toT ? 'tayaran' : 'main', token: token || adminToken });
     changed();
     return { ok: true, move: m };
   }
@@ -1046,7 +1048,7 @@ const Core = (() => {
     if (m.daftra) return 'هاي الحركة نازلة بدفترة، ما يصير تتراجع';
     if (m.type === 'out' && returnedQty(m.id)) return 'هاي السحبة رجع منها شي. تراجع عن الإرجاع أول';
     if (m.type === 'in' && bySku[m.sku].main < m.qty) return 'انسحب من هاي الكمية بعد النقل';
-    if (m.type === 'add' && bySku[m.sku].main < m.qty) return 'انسحب من هاي الكمية بعد الإضافة';
+    if (m.type === 'add' && bySku[m.sku][m.field === 'tayaran' ? 'tayaran' : 'main'] < m.qty) return 'انسحب من هاي الكمية بعد الإضافة';
     return null;
   }
   /** Same as canUndo but with no time window: for moves still waiting for Daftra. */
@@ -1064,7 +1066,8 @@ const Core = (() => {
     if (!ignoreWindow && !late && Date.now() - m.at >= CONFIG.rules.undoWindowMs) return fail('فات وقت التراجع');
     const i = bySku[m.sku];
     if (m.type === 'out') i.main += m.qty;
-    if (m.type === 'return' || m.type === 'add') i.main -= m.qty;
+    if (m.type === 'return') i.main -= m.qty;
+    if (m.type === 'add') i[m.field === 'tayaran' ? 'tayaran' : 'main'] -= m.qty;
     if (m.type === 'in') { i.main -= m.qty; i.tayaran += m.qty; }
     if (m.type === 'adjust') i[m.field] -= adjustDelta(m);
     m.undone = true;
@@ -1083,10 +1086,10 @@ const Core = (() => {
       const list = moves.filter(m => m.type === kind && !m.undone && !m.daftra);
       const rows = {};
       list.forEach(m => {
-        const key = kind === 'adjust' ? m.sku + '|' + m.field : m.sku;
+        const key = kind === 'adjust' || (kind === 'add' && m.field) ? m.sku + '|' + m.field : m.sku;
         const r = rows[key] || (rows[key] = { sku: m.sku, qty: 0, count: 0, who: new Set(), reasons: new Set(), ids: [] });
         r.qty += kind === 'adjust' ? adjustDelta(m) : m.qty; r.count++; r.who.add(m.who); r.ids.push(m.id);
-        if (kind === 'adjust') { r.field = m.field; r.reasons.add(CONFIG.stores[m.field]); }
+        if (kind === 'adjust' || (kind === 'add' && m.field === 'tayaran')) { r.field = m.field; r.reasons.add(CONFIG.stores[m.field]); }
         if (m.reason) r.reasons.add(CONFIG.admin.reasons[m.reason] || m.reason);
       });
       return { kind, moves: list, rows: Object.values(rows).sort((a, b) => Math.abs(b.qty) - Math.abs(a.qty)) };
