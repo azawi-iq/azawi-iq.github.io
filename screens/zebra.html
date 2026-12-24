@@ -1087,7 +1087,7 @@ const Core = (() => {
       const rows = {};
       list.forEach(m => {
         const key = kind === 'adjust' || (kind === 'add' && m.field) ? m.sku + '|' + m.field : m.sku;
-        const r = rows[key] || (rows[key] = { sku: m.sku, qty: 0, count: 0, who: new Set(), reasons: new Set(), ids: [] });
+        const r = rows[key] || (rows[key] = { key, sku: m.sku, qty: 0, count: 0, who: new Set(), reasons: new Set(), ids: [] });
         r.qty += kind === 'adjust' ? adjustDelta(m) : m.qty; r.count++; r.who.add(m.who); r.ids.push(m.id);
         if (kind === 'adjust' || (kind === 'add' && m.field === 'tayaran')) { r.field = m.field; r.reasons.add(CONFIG.stores[m.field]); }
         if (m.reason) r.reasons.add(CONFIG.admin.reasons[m.reason] || m.reason);
@@ -1097,13 +1097,14 @@ const Core = (() => {
   }
 
   /** Mark the chosen rows of one kind as entered under a Daftra voucher number. */
-  function markEnteredInDaftra({ kind, voucher, excludeSkus = [] }) {
+  /** exclude: row keys (daftraPending().rows[].key) to leave waiting. */
+  function markEnteredInDaftra({ kind, voucher, exclude = [] }) {
     const ro = refuseIfReadOnly(); if (ro) return ro;
     const no = String(voucher || '').trim();
     if (!no) return fail('اكتب رقم الإذن اللي طلع بدفترة');
     const group = daftraPending().find(g => g.kind === kind);
-    const skip = new Set(excludeSkus);
-    return markIds({ kind, voucher: no, ids: group.rows.filter(r => !skip.has(r.sku)).flatMap(r => r.ids) });
+    const skip = new Set(exclude);
+    return markIds({ kind, voucher: no, ids: group.rows.filter(r => !skip.has(r.key)).flatMap(r => r.ids) });
   }
   /** Mark exactly these moves (still pending, of this kind) under one voucher. */
   function markIds({ kind, voucher, ids, at = Date.now() }) {
@@ -2245,7 +2246,7 @@ window.WarehouseMap = WarehouseMap;   // map.html (same site) reads the items th
     const { sign, cls } = UI.moveSign(m);
     const returned = m.type === 'out' ? Core.returnedQty(m.id) : 0;
     const what = m.type === 'in' ? 'من طيران · ' : m.type === 'return' ? 'رجّع · '
-      : m.type === 'add' ? `إضافة · ${esc(CONFIG.admin.reasons[m.reason] || '')} · `
+      : m.type === 'add' ? `إضافة${m.field === 'tayaran' ? ' لطيران' : ''} · ${esc(CONFIG.admin.reasons[m.reason] || '')} · `
       : m.type === 'adjust' ? `تعديل ${esc(CONFIG.stores[m.field] || '')}: ${esc(m.from)} ← ${esc(m.to)} · ` : '';
     let button = '';
     if (Core.canUndo(m)) button += `<button class="undo" data-action="undo" data-id="${m.id}">${state.undoSure === m.id ? 'متأكد؟' : 'تراجع'}</button>`;

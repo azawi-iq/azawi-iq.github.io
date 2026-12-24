@@ -134,7 +134,7 @@ tr.detail td { background: #171210; color: var(--muted); font-size: 12.5px; }
 .products { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; padding: 14px; max-height: calc(100vh - 250px); overflow: auto; }
 /* products panel fills the window; the list takes whatever room the head leaves (no jumps) */
 .desk > .panel:first-child { display: flex; flex-direction: column; overflow: hidden; }
-.desk > .panel:first-child .products { flex: 1 1 auto; min-height: 0; max-height: none; }
+.desk > .panel:first-child .products { align-content: start; flex: 1 1 auto; min-height: 0; max-height: none; }
 .desk .panel-head > .big-search + .chips { overflow: hidden; transition: max-height .12s ease-out, opacity .08s ease-out, margin .12s ease-out; }
 .desk.folded .panel-head > .big-search + .chips { max-height: 0 !important; opacity: 0; margin-top: 0 !important; pointer-events: none; }
 .product { content-visibility: auto; contain-intrinsic-size: 150px 230px; background: var(--card-2); border: 1px solid var(--line); border-radius: 14px; padding: 6px; text-align: right; display: flex; flex-direction: column; transition: transform .15s, border-color .15s; position: relative; }
@@ -379,7 +379,7 @@ tr.detail td { background: #ffffff; color: var(--muted); font-size: 12.5px; }
 .products { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; padding: 14px; max-height: calc(100vh - 250px); overflow: auto; }
 /* products panel fills the window; the list takes whatever room the head leaves (no jumps) */
 .desk > .panel:first-child { display: flex; flex-direction: column; overflow: hidden; }
-.desk > .panel:first-child .products { flex: 1 1 auto; min-height: 0; max-height: none; }
+.desk > .panel:first-child .products { align-content: start; flex: 1 1 auto; min-height: 0; max-height: none; }
 .desk .panel-head > .big-search + .chips { overflow: hidden; transition: max-height .12s ease-out, opacity .08s ease-out, margin .12s ease-out; }
 .desk.folded .panel-head > .big-search + .chips { max-height: 0 !important; opacity: 0; margin-top: 0 !important; pointer-events: none; }
 .product { content-visibility: auto; contain-intrinsic-size: 150px 230px; background: var(--card-2); border: 1px solid var(--line); border-radius: 14px; padding: 6px; text-align: right; display: flex; flex-direction: column; transition: transform .15s, border-color .15s; position: relative; }
@@ -1089,7 +1089,7 @@ const Core = (() => {
       const rows = {};
       list.forEach(m => {
         const key = kind === 'adjust' || (kind === 'add' && m.field) ? m.sku + '|' + m.field : m.sku;
-        const r = rows[key] || (rows[key] = { sku: m.sku, qty: 0, count: 0, who: new Set(), reasons: new Set(), ids: [] });
+        const r = rows[key] || (rows[key] = { key, sku: m.sku, qty: 0, count: 0, who: new Set(), reasons: new Set(), ids: [] });
         r.qty += kind === 'adjust' ? adjustDelta(m) : m.qty; r.count++; r.who.add(m.who); r.ids.push(m.id);
         if (kind === 'adjust' || (kind === 'add' && m.field === 'tayaran')) { r.field = m.field; r.reasons.add(CONFIG.stores[m.field]); }
         if (m.reason) r.reasons.add(CONFIG.admin.reasons[m.reason] || m.reason);
@@ -1099,13 +1099,14 @@ const Core = (() => {
   }
 
   /** Mark the chosen rows of one kind as entered under a Daftra voucher number. */
-  function markEnteredInDaftra({ kind, voucher, excludeSkus = [] }) {
+  /** exclude: row keys (daftraPending().rows[].key) to leave waiting. */
+  function markEnteredInDaftra({ kind, voucher, exclude = [] }) {
     const ro = refuseIfReadOnly(); if (ro) return ro;
     const no = String(voucher || '').trim();
     if (!no) return fail('اكتب رقم الإذن اللي طلع بدفترة');
     const group = daftraPending().find(g => g.kind === kind);
-    const skip = new Set(excludeSkus);
-    return markIds({ kind, voucher: no, ids: group.rows.filter(r => !skip.has(r.sku)).flatMap(r => r.ids) });
+    const skip = new Set(exclude);
+    return markIds({ kind, voucher: no, ids: group.rows.filter(r => !skip.has(r.key)).flatMap(r => r.ids) });
   }
   /** Mark exactly these moves (still pending, of this kind) under one voucher. */
   function markIds({ kind, voucher, ids, at = Date.now() }) {
@@ -2589,7 +2590,7 @@ const Printout = (() => {
     const end = m.source === SOURCE && Core.canUndo(m)
       ? `<button class="btn small ${state.undoSure === m.id ? 'red' : ''}" data-action="undo" data-id="${m.id}" style="${state.undoSure === m.id ? '' : 'color:var(--warn)'}">${state.undoSure === m.id ? 'متأكد؟' : 'تراجع'}</button>`
       : UI.daftraTag(m);
-    return `<div class="feed-row ${m.undone ? 'undone' : ''}">${photo(i)}<span class="n" title="${esc(i.name)}">${esc(i.name)}</span>${UI.people(m)}<span class="st">${end}</span><span class="q ${cls}">${sign}${m.qty}</span><code>${m.at < Core.startOfToday() ? UI.day(m.at) + '<br>' : ''}${UI.time(m.at)}</code></div>`;
+    return `<div class="feed-row ${m.undone ? 'undone' : ''}">${photo(i)}<span class="n" title="${esc(i.name)}">${esc(i.name)}${m.type === 'add' && m.field === 'tayaran' ? ' <small style="color:var(--muted)">· لطيران</small>' : ''}</span>${UI.people(m)}<span class="st">${end}</span><span class="q ${cls}">${sign}${m.qty}</span><code>${m.at < Core.startOfToday() ? UI.day(m.at) + '<br>' : ''}${UI.time(m.at)}</code></div>`;
   }
 
   /* ======================= 3. views ===================================== */
@@ -3009,15 +3010,15 @@ const Printout = (() => {
         ${doneKinds.length ? `<div class="panel daftra-done"><span class="tag ok">✓ كلشي نازل بدفترة</span>${doneKinds.map(g => `<span>${CONFIG.daftraVouchers[g.kind].title}</span>`).join('')}</div>` : ''}
         ${waiting.map(g => {
           const v = CONFIG.daftraVouchers[g.kind], ex = s.excluded[g.kind];
-          const chosen = g.rows.filter(r => !ex.has(r.sku));
+          const chosen = g.rows.filter(r => !ex.has(r.key));
           return `<div class="panel"><div class="panel-head"><h3>${v.title}</h3><span class="tag ${tagClass[g.kind]}">${g.rows.length} مادة · ${g.moves.reduce((a, m) => a + m.qty, 0)} قطعة · ${g.moves.length} حركة</span>
               <div class="end"><input class="field" style="width:150px" placeholder="رقم الإذن بدفترة" data-change="voucher" value="${esc(s.voucher)}" id="voucher-${g.kind}">
                 <button class="btn green" data-action="entered" data-kind="${g.kind}" ${chosen.length ? '' : 'disabled'}>✓ نزلت بدفترة (${chosen.length})</button></div></div>
             <div class="panel-note" style="border:0">${help[g.kind]}</div>
             <table><thead><tr><th><input type="checkbox" data-change="all" data-kind="${g.kind}" ${chosen.length === g.rows.length ? 'checked' : ''}></th><th>المادة</th><th>المكان</th><th>الكمية للإذن</th><th>من كم حركة</th><th>منو</th><th></th></tr></thead>
             <tbody>${g.rows.map(r => {
-              const i = Core.item(r.sku), key = g.kind + r.sku;
-              return `<tr><td><input type="checkbox" data-change="pick" data-kind="${g.kind}" data-sku="${r.sku}" ${ex.has(r.sku) ? '' : 'checked'}></td>
+              const i = Core.item(r.sku), key = g.kind + r.key;
+              return `<tr><td><input type="checkbox" data-change="pick" data-kind="${g.kind}" data-row="${r.key}" ${ex.has(r.key) ? '' : 'checked'}></td>
                 <td>${itemCell(i)}</td><td>${locTag(i)}</td><td style="font-size:18px;font-weight:800;color:${colour[g.kind]}">${g.kind === 'adjust' && r.qty > 0 ? '+' : ''}${r.qty}</td><td>${r.count}</td><td>${[...r.who].map(UI.worker).join(' ')}${r.reasons.size ? ' <small style="color:var(--muted)">' + [...r.reasons].map(esc).join('، ') + '</small>' : ''}</td>
                 <td class="row-btns">${r.ids.every(id => Core.canUndoLate(Core.moveById(id))) ? daftra.undoButton(key, r.ids.length) : ''}<button class="btn small" data-action="details" data-key="${key}">${s.open === key ? 'إخفاء' : 'التفاصيل'}</button></td></tr>
                 ${s.open === key ? r.ids.map(id => { const m = Core.moveById(id); return `<tr class="detail"><td></td><td colspan="2">${UI.day(m.at)} ${UI.time(m.at)} · ${m.slip || ''}</td><td>${m.qty}</td><td></td><td>${UI.worker(m.who)}${UI.by(m)} <span class="src">${esc(m.source)}</span></td><td></td></tr>`; }).join('') : ''}`;
@@ -3098,7 +3099,7 @@ const Printout = (() => {
         const s = daftra.s;
         if (s.undoSure !== d.key) { s.undoSure = d.key; return render(); }
         s.undoSure = null;
-        const row = Core.daftraPending().flatMap(g => g.rows.map(r => ({ key: g.kind + r.sku, ids: r.ids }))).find(r => r.key === d.key);
+        const row = Core.daftraPending().flatMap(g => g.rows.map(r => ({ key: g.kind + r.key, ids: r.ids }))).find(r => r.key === d.key);
         if (!row) return render();
         const fails = row.ids.map(id => Core.undo(id, { late: true })).filter(x => !x.ok);
         UI.toast(fails.length ? fails[0].error : `↶ انلغت ${row.ids.length === 1 ? 'الحركة' : row.ids.length + ' حركات'}`, fails.length ? 'bad' : 'warn');
@@ -3121,7 +3122,7 @@ const Printout = (() => {
       entered: d => {
         const s = daftra.s;
         s.voucher = $('#voucher-' + d.kind).value;
-        const res = Core.markEnteredInDaftra({ kind: d.kind, voucher: s.voucher, excludeSkus: [...s.excluded[d.kind]] });
+        const res = Core.markEnteredInDaftra({ kind: d.kind, voucher: s.voucher, exclude: [...s.excluded[d.kind]] });
         if (!res.ok) { $('#voucher-' + d.kind).focus(); return UI.toast(res.error, 'bad'); }
         s.excluded[d.kind] = new Set(); s.voucher = '';
         UI.toast(`✓ ${res.count} حركة تعلّمت: نزلت بدفترة بالإذن #${res.count && Core.daftraVouchers()[0].voucher}`);
@@ -3130,8 +3131,8 @@ const Printout = (() => {
     },
     changes: {
       voucher: (d, el) => { daftra.s.voucher = el.value; },
-      pick: (d, el) => { const ex = daftra.s.excluded[d.kind]; el.checked ? ex.delete(d.sku) : ex.add(d.sku); render(); },
-      all: (d, el) => { const g = Core.daftraPending().find(x => x.kind === d.kind); daftra.s.excluded[d.kind] = new Set(el.checked ? [] : g.rows.map(r => r.sku)); render(); },
+      pick: (d, el) => { const ex = daftra.s.excluded[d.kind]; el.checked ? ex.delete(d.row) : ex.add(d.row); render(); },
+      all: (d, el) => { const g = Core.daftraPending().find(x => x.kind === d.kind); daftra.s.excluded[d.kind] = new Set(el.checked ? [] : g.rows.map(r => r.key)); render(); },
     },
   };
 
