@@ -842,6 +842,10 @@ const Core = (() => {
   /** Admin mode: sync.js sets the server's token after the admin PIN; null = closed. */
   function setAdmin(token) { adminToken = token || null; }
   const isAdmin = () => !!adminToken && !readOnly;
+  /** إضافة: admin mode, or a device opened with a full employee's own code (محمد، كرار). The server checks the same. */
+  const canAdd = () => !readOnly && (isAdmin() || !!staff);
+  /** Who may undo add / adjust: add → canAdd, adjust → admin only. */
+  const adminOk = m => m.type === 'adjust' ? isAdmin() : m.type === 'add' ? canAdd() : true;
   /** Employee of this device's code; add / adjust are recorded under his name instead of الإدارة. */
   function setStaff(name) { staff = name || ''; }
   const adminName = () => staff || CONFIG.admin.name;
@@ -975,7 +979,7 @@ const Core = (() => {
   /** إضافة — admin only: الرئيسي + qty, with a reason (new goods / count fix). */
   function addStock({ sku, qty, reason, source, token }, fixed = {}) {
     const ro = refuseIfReadOnly(); if (ro) return ro;
-    if (!replaying && !isAdmin()) return fail('الإضافة للإدارة بس');
+    if (!replaying && !canAdd()) return fail('الإضافة للإدارة بس');
     const i = bySku[sku];
     if (!i) return fail('مادة مو معروفة');
     if (!CONFIG.admin.reasons[reason]) return fail('اختار سبب الإضافة');
@@ -1048,8 +1052,8 @@ const Core = (() => {
     return null;
   }
   /** Same as canUndo but with no time window: for moves still waiting for Daftra. */
-  const canUndoLate = m => !readOnly && !undoBlocker(m) && (!['add', 'adjust'].includes(m.type) || isAdmin());
-  const canUndo = m => { const age = Date.now() - m.at; return !readOnly && !undoBlocker(m) && (!['add', 'adjust'].includes(m.type) || isAdmin()) && age >= 0 && age < CONFIG.rules.undoWindowMs; };
+  const canUndoLate = m => !readOnly && !undoBlocker(m) && adminOk(m);
+  const canUndo = m => { const age = Date.now() - m.at; return !readOnly && !undoBlocker(m) && adminOk(m) && age >= 0 && age < CONFIG.rules.undoWindowMs; };
 
   /** Reverse a move's effect and keep it in the log as undone. */
   /** late: from the Daftra tab — any age, as long as the move is not in Daftra yet (the server checks too). */
@@ -1058,7 +1062,7 @@ const Core = (() => {
     const m = moveById(id);
     const why = undoBlocker(m);
     if (why) return fail(why);
-    if (['add', 'adjust'].includes(m.type) && !replaying && !isAdmin()) return fail('التراجع عن هاي الحركة للإدارة بس');
+    if (!replaying && !adminOk(m)) return fail('التراجع عن هاي الحركة للإدارة بس');
     if (!ignoreWindow && !late && Date.now() - m.at >= CONFIG.rules.undoWindowMs) return fail('فات وقت التراجع');
     const i = bySku[m.sku];
     if (m.type === 'out') i.main += m.qty;
@@ -1240,7 +1244,7 @@ const Core = (() => {
 
   return {
     DAY, load, importHistory, onChange, onAction, refresh: changed, replay, setDevice, slipCounter, startOfToday,
-    setReadOnly, isReadOnly, setAdmin, isAdmin, setStaff, adminName, setSectionScope, visibleSections, setNegativeTayaran, negativeTayaran, tayaranCap,
+    setReadOnly, isReadOnly, setAdmin, isAdmin, canAdd, setStaff, adminName, setSectionScope, visibleSections, setNegativeTayaran, negativeTayaran, tayaranCap,
     item, allItems, photo, photoUrl, allMoves, moveById, peekSlip,
     returnedQty, remaining, openWithdrawals,
     weeklyOut, daysOfCover, isLow, needsTransfer, needsPurchase, suggestedTransfer,
@@ -2602,9 +2606,9 @@ const Printout = (() => {
 
     html() {
       const s = this.s;
-      if (s.mode === 'add' && !Core.isAdmin()) { s.mode = 'out'; s.cart = []; }
+      if (s.mode === 'add' && !Core.canAdd()) { s.mode = 'out'; s.cart = []; }
       const list = this.products();
-      const modes = [['out', 'سحب'], ['in', 'من طيران'], ['return', 'إرجاع'], ...(Core.isAdmin() ? [['add', '➕ إضافة']] : [])];
+      const modes = [['out', 'سحب'], ['in', 'من طيران'], ['return', 'إرجاع'], ...(Core.canAdd() ? [['add', '➕ إضافة']] : [])];
       const emptyText = s.section !== 'الكل' && !Core.allItems().some(i => i.section === s.section)
         ? `ماكو مواد بقسم «${esc(s.section)}» بعد. ابعثلي ملفه من دفترة بصوره وأضيفه.` : 'ماكو نتيجة';
       return `<div class="view desk">
