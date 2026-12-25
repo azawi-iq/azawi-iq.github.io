@@ -2396,7 +2396,7 @@ const JardTab = (() => {
   const send = m => made && f.contentWindow.postMessage(m, '*');
   const hello = () => { send({ type: 'azawi-theme', mode: document.documentElement.dataset.theme }); send({ type: 'azawi-user', name: who }); };
   function show(on) {
-    if (on && !made) { made = true; f.addEventListener('load', hello); f.src = '/screens/jard-phone.html?v=5c7ad834'; }
+    if (on && !made) { made = true; f.addEventListener('load', hello); f.src = '/screens/jard-phone.html?v=377af057'; }
     document.body.classList.toggle('jard-on', on);
     if (!on) document.body.classList.remove('jard-full');
     f.hidden = !on;
