@@ -2,6 +2,9 @@ package iq.azawi.zebra;
 
 import android.Manifest;
 import android.app.Activity;
+import android.content.BroadcastReceiver;
+import android.content.Context;
+import android.content.IntentFilter;
 import android.content.ContentValues;
 import android.content.Intent;
 import android.content.pm.PackageManager;
@@ -43,6 +46,7 @@ import androidx.webkit.WebViewFeature;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.OutputStream;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.text.SimpleDateFormat;
 import java.util.Date;
@@ -60,6 +64,7 @@ public class MainActivity extends Activity {
 
     private static final String START_URL = "https://azawi-iq.github.io/";
     private static final String HOST = "azawi-iq.github.io";
+    private static final String SCAN_ACTION = "iq.azawi.zebra.SCAN";
     private static final int REQ_CAMERA = 1, REQ_FILE = 2, REQ_CAMERA_FOR_PHOTO = 3;
 
     private WebView web;
@@ -85,7 +90,84 @@ public class MainActivity extends Activity {
         "    AzawiApp.saveFile(n||'file',b.type||'application/octet-stream',d.substring(d.indexOf(',')+1));};" +
         "   f.readAsDataURL(b);});" +
         "  return;}" +
-        " return click.apply(this,arguments);};})();";
+        " return click.apply(this,arguments);};})();" +
+        /* A scan from DataWedge (sent to the app, not typed): fed to the page the way a
+           keyboard scanner types it, so the page's own scan handling does the rest. */
+        "window.__azawiScan=function(code){var a=document.activeElement;" +
+        " var key=function(t,k){t.dispatchEvent(new KeyboardEvent('keydown',{key:k,bubbles:true,cancelable:true}));};" +
+        " if(a&&a.matches&&a.matches('input[type=search],input[type=text],input:not([type]),textarea')){" +
+        "  a.value=code;a.dispatchEvent(new Event('input',{bubbles:true}));key(a,'Enter');return;}" +
+        " var t=(a&&a!==document.body)?a:document;for(var i=0;i<code.length;i++)key(t,code[i]);key(t,'Enter');};" +
+        /* Back key: close what is open, then go back to سحب; only then leave the app. */
+        "window.__azawiBack=function(){" +
+        " var on=function(id){var e=document.getElementById(id);return e&&e.classList.contains('on')?e:null;};" +
+        " var o=on('lightbox')||on('qtyOverlay')||on('doneOverlay');" +
+        " if(o){o.dispatchEvent(new MouseEvent('click',{bubbles:true}));return 'h';}" +
+        " var t=document.querySelector('#tabs button.on'),w=document.querySelector('#tabs button[data-tab=withdraw]');" +
+        " if(t&&w&&t!==w){w.click();return 'h';}return 'x';};";
+
+    /** Scans from DataWedge arrive here (profile «AZAWI», intent output) and go to the page. */
+    private final BroadcastReceiver scans = new BroadcastReceiver() {
+        @Override public void onReceive(Context c, Intent i) {
+            String code = i.getStringExtra("com.symbol.datawedge.data_string");
+            if (code == null) return;
+            code = code.trim();
+            log("scan " + code);
+            String safe = code.replaceAll("[^0-9A-Za-z\\-_.]", "");
+            if (!safe.isEmpty()) web.evaluateJavascript("window.__azawiScan&&window.__azawiScan('" + safe + "')", null);
+        }
+    };
+
+    /**
+     * Make a DataWedge profile for this app: the scanner on, keystrokes off, and every
+     * scan sent to the app as a broadcast. Works whether or not a keyboard field is focused.
+     */
+    private void setUpDataWedge() {
+        try {
+            Bundle profile = new Bundle();
+            profile.putString("PROFILE_NAME", "AZAWI");
+            profile.putString("PROFILE_ENABLED", "true");
+            profile.putString("CONFIG_MODE", "CREATE_IF_NOT_EXIST");
+
+            Bundle app = new Bundle();
+            app.putString("PACKAGE_NAME", getPackageName());
+            app.putStringArray("ACTIVITY_LIST", new String[]{"*"});
+            profile.putParcelableArray("APP_LIST", new Bundle[]{app});
+
+            Bundle barcode = new Bundle();
+            barcode.putString("PLUGIN_NAME", "BARCODE");
+            barcode.putString("RESET_CONFIG", "true");
+            Bundle bp = new Bundle();
+            bp.putString("scanner_selection", "auto");
+            bp.putString("scanner_input_enabled", "true");
+            barcode.putBundle("PARAM_LIST", bp);
+
+            Bundle intent = new Bundle();
+            intent.putString("PLUGIN_NAME", "INTENT");
+            intent.putString("RESET_CONFIG", "true");
+            Bundle ip = new Bundle();
+            ip.putString("intent_output_enabled", "true");
+            ip.putString("intent_action", SCAN_ACTION);
+            ip.putString("intent_delivery", "2");          // broadcast
+            intent.putBundle("PARAM_LIST", ip);
+
+            Bundle keys = new Bundle();
+            keys.putString("PLUGIN_NAME", "KEYSTROKE");
+            keys.putString("RESET_CONFIG", "true");
+            Bundle kp = new Bundle();
+            kp.putString("keystroke_output_enabled", "false");
+            keys.putBundle("PARAM_LIST", kp);
+
+            ArrayList<Bundle> plugins = new ArrayList<>();
+            plugins.add(barcode); plugins.add(intent); plugins.add(keys);
+            profile.putParcelableArrayList("PLUGIN_CONFIG", plugins);
+
+            Intent i = new Intent("com.symbol.datawedge.api.ACTION");
+            i.putExtra("com.symbol.datawedge.api.SET_CONFIG", profile);
+            sendBroadcast(i);
+            log("DataWedge profile sent");
+        } catch (Exception e) { log("DataWedge setup failed: " + e); }
+    }
 
     @Override
     protected void onCreate(Bundle state) {
@@ -103,6 +185,7 @@ public class MainActivity extends Activity {
         web.setFocusableInTouchMode(true);
         web.requestFocus(View.FOCUS_DOWN);
         startLog();
+        setUpDataWedge();
 
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
@@ -113,7 +196,7 @@ public class MainActivity extends Activity {
         s.setAllowContentAccess(true);
         s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         s.setCacheMode(WebSettings.LOAD_DEFAULT);
-        s.setUserAgentString(s.getUserAgentString() + " AzawiZebraApp/4.0");   // still "Android": the site opens the Zebra screen
+        s.setUserAgentString(s.getUserAgentString() + " AzawiZebraApp/5.0");   // still "Android": the site opens the Zebra screen
 
         /* Older WebViews add "X-Requested-With: <app id>" to every request; the database
            server does not allow that header, so requests to it could fail. Send it nowhere. */
@@ -300,7 +383,7 @@ public class MainActivity extends Activity {
             cv.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
             logUri = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, cv);
         } catch (Exception e) { logUri = null; }
-        log("app 4 started");
+        log("app 5 started");
     }
 
     private int logged = 0;
@@ -391,8 +474,12 @@ public class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {
-        if (web.canGoBack()) web.goBack();
-        else moveTaskToBack(true);              // keep the app (and anything still sending) alive
+        /* The page decides first: close an open sheet, or go back to the سحب tab. */
+        web.evaluateJavascript("window.__azawiBack?window.__azawiBack():'x'", r -> {
+            if ("\"h\"".equals(r)) return;
+            if (web.canGoBack()) web.goBack();
+            else moveTaskToBack(true);          // keep the app (and anything still sending) alive
+        });
     }
 
     @Override
@@ -401,6 +488,18 @@ public class MainActivity extends Activity {
         web.saveState(out);
     }
 
-    @Override protected void onResume() { super.onResume(); web.onResume(); web.requestFocus(View.FOCUS_DOWN); }
-    @Override protected void onPause() { web.onPause(); super.onPause(); }
+    @Override protected void onResume() {
+        super.onResume();
+        web.onResume();
+        web.requestFocus(View.FOCUS_DOWN);
+        IntentFilter f = new IntentFilter(SCAN_ACTION);
+        f.addCategory(Intent.CATEGORY_DEFAULT);
+        if (Build.VERSION.SDK_INT >= 33) registerReceiver(scans, f, Context.RECEIVER_EXPORTED);   // DataWedge is another app
+        else registerReceiver(scans, f);
+    }
+    @Override protected void onPause() {
+        try { unregisterReceiver(scans); } catch (Exception e) { /* not registered */ }
+        web.onPause();
+        super.onPause();
+    }
 }
