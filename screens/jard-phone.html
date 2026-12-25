@@ -1011,7 +1011,7 @@ const sameProduct = g => items.filter(o => o.g == g),
       (o.size.trim() || sameProduct(o.g).length < 2) &&
       +o.qty > 0 &&
       o.st &&
-      (o.st == 'tay' || placeDone(o.place)) &&
+      (o.st == 'tay' || !o.place.trim() || placeDone(o.place)) &&   // المكان مو لازم، بس إذا انكتب لازم يكمل
       exact(o)
     ),
   inView = () => items.filter(o => o.st == ST && o.kd == KD),
