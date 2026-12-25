@@ -101,6 +101,10 @@ public class MainActivity extends Activity {
         /* Back key: close what is open, then go back to سحب; only then leave the app. */
         "window.__azawiBack=function(){" +
         " var on=function(id){var e=document.getElementById(id);return e&&e.classList.contains('on')?e:null;};" +
+        /* الجرد runs in its own frame: close its photo / open item first, with its own back. */
+        " try{var f=document.getElementById('jardFrame');if(f&&!f.hidden&&f.contentWindow){var w=f.contentWindow,d=w.document;" +
+        "  var vw=d.querySelector('.vw');if(vw){vw.remove();return 'h';}" +
+        "  var it=d.getElementById('d');if(it&&!it.hidden&&typeof w.closeItem==='function'){w.closeItem();return 'h';}}}catch(e){}" +
         " var o=on('lightbox')||on('qtyOverlay')||on('doneOverlay');" +
         " if(o){o.dispatchEvent(new MouseEvent('click',{bubbles:true}));return 'h';}" +
         " var t=document.querySelector('#tabs button.on'),w=document.querySelector('#tabs button[data-tab=withdraw]');" +
@@ -196,7 +200,7 @@ public class MainActivity extends Activity {
         s.setAllowContentAccess(true);
         s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         s.setCacheMode(WebSettings.LOAD_DEFAULT);
-        s.setUserAgentString(s.getUserAgentString() + " AzawiZebraApp/5.0");   // still "Android": the site opens the Zebra screen
+        s.setUserAgentString(s.getUserAgentString() + " AzawiZebraApp/6.0");   // still "Android": the site opens the Zebra screen
 
         /* Older WebViews add "X-Requested-With: <app id>" to every request; the database
            server does not allow that header, so requests to it could fail. Send it nowhere. */
@@ -383,7 +387,7 @@ public class MainActivity extends Activity {
             cv.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
             logUri = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, cv);
         } catch (Exception e) { logUri = null; }
-        log("app 5 started");
+        log("app 6 started");
     }
 
     private int logged = 0;

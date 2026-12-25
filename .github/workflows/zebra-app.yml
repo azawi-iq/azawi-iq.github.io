@@ -30,4 +30,4 @@ jobs:
         with: { name: AZAWI-Zebra, path: AZAWI-Zebra.apk }
       - name: Release
         env: { GH_TOKEN: '${{ github.token }}' }
-        run: gh release create "zebra-app-${{ github.run_number }}" AZAWI-Zebra.apk --target "${{ github.sha }}" --title "تطبيق الزيبرا ${{ github.run_number }}" --notes "AZAWI · الرئيسي — تطبيق الزيبرا (APK)" --prerelease
+        run: gh release create "zebra-app-${{ github.run_number }}" AZAWI-Zebra.apk --target "${{ github.sha }}" --title "تطبيق الزيبرا ${{ github.run_number }}" --notes "AZAWI · الرئيسي — تطبيق الزيبرا (APK)" --latest
