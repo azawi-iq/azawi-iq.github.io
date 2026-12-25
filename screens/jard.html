@@ -1835,7 +1835,7 @@ const elsewhereNote = r => {
 };
 const infoLine = r => {
   const i = r.sku && item(r.sku);
-  return `${esc(r.w)} · ${L(r.ds.map(dayMonth).join(' + ') + ' ' + r.t)}${r.p ? ' · ' + L(r.p) : ''}${i && i.loc && r.p && r.s == 'main' && !r.p.split(' + ').includes(i.loc) ? ` <span class="warn">(بالنظام ${L(i.loc)})</span>` : ''}`;
+  return `${esc(r.w)} · ${L(r.ds.map(dayMonth).join(' + ') + ' ' + r.t)}${r.p ? ' · ' + L(r.p) : r.s == 'main' ? ' · <span class="warn np">⚠ بدون مكان</span>' : ''}${i && i.loc && r.p && r.s == 'main' && !r.p.split(' + ').includes(i.loc) ? ` <span class="warn">(بالنظام ${L(i.loc)})</span>` : ''}`;
 };
 /* نفس المادة ونفس المكان بيومين: الثانية إعادة عد، فما تنجمع */
 const newest = r => {
