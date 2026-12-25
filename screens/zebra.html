@@ -2378,7 +2378,19 @@ const JardSync = (() => {
   return { start, pull, call, request, photo, setPhoto, sendPhoto, kept, newId, onChange: fn => { listeners.push(fn); return () => listeners.splice(listeners.indexOf(fn), 1); },
     counts: () => [...counts.values()], count: id => counts.get(id), requests: () => [...requests.values()], sysOf: id => sys[id], online: () => online, ready: () => since > 0 };
 })();
-window.JardSync = JardSync; window.Core = Core; window.Sync = Sync;   // same-site frames read these through window.parent
+window.JardSync = JardSync; window.Core = Core; window.Sync = Sync;
+/* Back key in the Zebra app: the app asks the page first (window.azawiOnBack → 'h' handled).
+   الجرد: close the photo, then the open item, then go back to «منو يشتغل؟», and only then leave. */
+window.azawiOnBack = () => {
+  try {
+    const f = document.getElementById('jardFrame');
+    if (!f || f.hidden) return;
+    const w = f.contentWindow, d = w.document, vw = d.querySelector('.vw'), it = d.getElementById('d');
+    if (vw) { vw.remove(); return 'h'; }
+    if (it && !it.hidden && typeof w.closeItem === 'function') { w.closeItem(); return 'h'; }
+    if (!d.querySelector('#w .whos') && typeof w.ask === 'function') { w.ask(); return 'h'; }
+  } catch { /* الجرد مو مفتوح */ }
+};   // same-site frames read these through window.parent
 </script>
 <script>
 /* ---- src/zebra/jard-tab.js ---- */
