@@ -31,3 +31,9 @@ jobs:
       - name: Release
         env: { GH_TOKEN: '${{ github.token }}' }
         run: gh release create "zebra-app-${{ github.run_number }}" AZAWI-Zebra.apk --target "${{ github.sha }}" --title "تطبيق الزيبرا ${{ github.run_number }}" --notes "AZAWI · الرئيسي — تطبيق الزيبرا (APK)" --latest
+      - name: Keep only the newest app release
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          gh release list --limit 100 --json tagName --jq '.[].tagName' | grep '^zebra-app-' | grep -vx "zebra-app-${{ github.run_number }}" | while read t; do
+            gh release delete "$t" --yes --cleanup-tag
+          done
