@@ -97,6 +97,11 @@ public class MainActivity extends Activity {
         splash = makeSplash();
         root.addView(splash, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         setContentView(root);
+        /* The scanner (DataWedge) types into whatever has keyboard focus: keep it on the page,
+           so a scan works on سحب / إرجاع without tapping the search box first. */
+        web.setFocusable(true);
+        web.setFocusableInTouchMode(true);
+        web.requestFocus(View.FOCUS_DOWN);
         startLog();
 
         WebSettings s = web.getSettings();
@@ -108,7 +113,7 @@ public class MainActivity extends Activity {
         s.setAllowContentAccess(true);
         s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         s.setCacheMode(WebSettings.LOAD_DEFAULT);
-        s.setUserAgentString(s.getUserAgentString() + " AzawiZebraApp/3.0");   // still "Android": the site opens the Zebra screen
+        s.setUserAgentString(s.getUserAgentString() + " AzawiZebraApp/4.0");   // still "Android": the site opens the Zebra screen
 
         /* Older WebViews add "X-Requested-With: <app id>" to every request; the database
            server does not allow that header, so requests to it could fail. Send it nowhere. */
@@ -279,6 +284,7 @@ public class MainActivity extends Activity {
 
     private void hideSplash() {
         if (splash != null) splash.setVisibility(View.GONE);
+        web.requestFocus(View.FOCUS_DOWN);
     }
 
     /* ---------- a small log file (Download/AZAWI-log.txt) to find problems ---------- */
@@ -294,7 +300,7 @@ public class MainActivity extends Activity {
             cv.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
             logUri = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, cv);
         } catch (Exception e) { logUri = null; }
-        log("app 3 started");
+        log("app 4 started");
     }
 
     private int logged = 0;
@@ -395,6 +401,6 @@ public class MainActivity extends Activity {
         web.saveState(out);
     }
 
-    @Override protected void onResume() { super.onResume(); web.onResume(); }
+    @Override protected void onResume() { super.onResume(); web.onResume(); web.requestFocus(View.FOCUS_DOWN); }
     @Override protected void onPause() { web.onPause(); super.onPause(); }
 }
