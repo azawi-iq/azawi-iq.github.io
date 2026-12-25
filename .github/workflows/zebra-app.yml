@@ -17,11 +17,19 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '8.7' }
       - name: Signing key
+        env:
+          KEYSTORE_B64: ${{ secrets.ZEBRA_KEYSTORE }}
+          KEY_PASS: ${{ secrets.ZEBRA_KEY_PASSWORD }}
         run: |
-          echo "KS_PASS=$(openssl rand -hex 16)" >> $GITHUB_ENV
           echo "KS_PATH=$RUNNER_TEMP/azawi.jks" >> $GITHUB_ENV
-      - name: Make key
-        run: keytool -genkeypair -keystore "$KS_PATH" -storepass "$KS_PASS" -keypass "$KS_PASS" -alias azawi -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=AZAWI, O=AZAWI, C=IQ"
+          if [ -n "$KEYSTORE_B64" ] && [ -n "$KEY_PASS" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/azawi.jks"   # the fixed key: updates install over the old app
+            echo "KS_PASS=$KEY_PASS" >> $GITHUB_ENV
+          else
+            echo "::warning::No ZEBRA_KEYSTORE secret: using a one-time key (the app must be uninstalled before updating)"
+            P=$(openssl rand -hex 16); echo "::add-mask::$P"; echo "KS_PASS=$P" >> $GITHUB_ENV
+            keytool -genkeypair -keystore "$RUNNER_TEMP/azawi.jks" -storepass "$P" -keypass "$P" -alias azawi -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=AZAWI, O=AZAWI, C=IQ"
+          fi
       - name: Build
         run: gradle :app:assembleRelease --no-daemon
       - name: Rename
