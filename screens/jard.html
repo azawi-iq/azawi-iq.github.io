@@ -1,0 +1,2728 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta name="robots" content="noindex, nofollow"><script>if(parent===window)location.replace('/');</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>مراجعة الجرد - AZAWI</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet"><style>:root {
+  --bg: #120e0b;
+  --card: #1d1612;
+  --k: #271e18;
+  --line: #372b23;
+  --fld: #0f0b09;
+  --tx: #f6eee7;
+  --mut: #a3968a;
+  --or: #f37221;
+  --ok: #37c98b;
+  --okb: #37c98b;
+  --oki: #04261a;
+  --bad: #ff5b52;
+  --badt: #ff8079;
+  --warn: #f2b64a;
+  --blue: #5aa9ff;
+  color-scheme: dark;
+}
+[data-theme='light'] {
+  --bg: #fff;
+  --card: #f4f6f8;
+  --k: #e9edf1;
+  --line: #d3d9e0;
+  --fld: #fff;
+  --tx: #0f1419;
+  --mut: #5f6b77;
+  --ok: #147547;
+  --okb: #1d9e63;
+  --oki: #fff;
+  --bad: #d93a31;
+  --badt: #c22e25;
+  --warn: #8a5d00;
+  --blue: #2565ad;
+  color-scheme: light;
+}
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+[hidden] {
+  display: none !important;
+}
+html,
+body {
+  height: 100%;
+  font:
+    16px/1.45 Cairo,
+    'Segoe UI',
+    system-ui,
+    sans-serif;
+}
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+button {
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+:focus-visible {
+  outline: 2px solid var(--or);
+  outline-offset: 2px;
+}
+.app {
+  height: 100%;
+  background: var(--bg);
+  color: var(--tx);
+  font:
+    16px/1.45 Cairo,
+    'Segoe UI',
+    system-ui,
+    sans-serif;
+  display: flex;
+  flex-direction: column;
+}
+.in {
+  width: 100%;
+  max-width: 1480px;
+  margin: 0 auto;
+  padding: 18px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  flex: 1;
+  min-height: 0;
+}
+.hd {
+  display: flex;
+  align-items: center;
+  gap: 26px;
+  white-space: nowrap;
+}
+h1 {
+  font-size: 23px;
+}
+.sg {
+  display: flex;
+  gap: 18px;
+}
+.sg button {
+  padding: 6px 2px;
+  color: var(--mut);
+  font-weight: 700;
+  font-size: 17px;
+  border-bottom: 3px solid transparent;
+}
+.sg .on {
+  color: var(--tx);
+  border-color: var(--or);
+}
+.hd input {
+  margin-inline-start: auto;
+  width: 230px;
+  height: 42px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  padding: 0 14px;
+}
+.y {
+  background: var(--okb);
+  color: var(--oki);
+  font-weight: 800;
+  border-radius: 11px;
+  height: 46px;
+  padding: 0 22px;
+  white-space: nowrap;
+}
+.g {
+  background: var(--k);
+  border-radius: 11px;
+  height: 46px;
+  padding: 0 18px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.y:hover,
+.g:hover {
+  filter: brightness(1.12);
+}
+.l {
+  color: var(--mut);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  height: 44px;
+  padding: 0 6px;
+}
+.ls {
+  flex: 1;
+  overflow: auto;
+  min-height: 0;
+}
+.n {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  direction: ltr;
+  text-align: center;
+}
+.neg {
+  color: var(--badt);
+}
+.pos {
+  color: var(--warn);
+}
+.zero {
+  color: var(--ok);
+}
+.warn {
+  color: var(--warn);
+}
+small {
+  color: var(--mut);
+}
+.e {
+  color: var(--mut);
+  text-align: center;
+  padding: 70px 20px;
+  font-size: 19px;
+}
+/* 1: سطور نظيفة تنفتح */
+.bt {
+  display: flex;
+  gap: 8px;
+}
+.ph {
+  display: flex;
+  gap: 10px;
+  cursor: zoom-in;
+}
+.ph figure {
+  width: 170px;
+}
+.ph img {
+  width: 170px;
+  height: 200px;
+  object-fit: contain;
+  background: #0b0908;
+  border-radius: 11px;
+  display: block;
+}
+.ph figure + figure img {
+  background: #fff;
+}
+.ph figcaption {
+  color: var(--mut);
+  font-size: 13px;
+  text-align: center;
+  margin-top: 3px;
+}
+.o {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  text-align: start;
+  background: var(--k);
+  border-radius: 11px;
+  min-height: 48px;
+  padding: 6px 16px;
+  margin-bottom: 7px;
+  font-weight: 600;
+}
+.o:hover {
+  outline: 2px solid var(--or);
+}
+.o small {
+  font-weight: 400;
+}
+.pq {
+  width: 100%;
+  height: 44px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  padding: 0 14px;
+  margin-bottom: 8px;
+}
+/* 2: قائمة وتفاصيل */
+.dt {
+  background: var(--card);
+  border-radius: 18px;
+  padding: 22px 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.dt .ph {
+  flex: 1 1 0;
+  min-height: 130px;
+  max-height: 400px;
+}
+.dt .ph figure {
+  flex: 1;
+  width: auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.dt .ph img {
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+  height: 0;
+}
+.dt > :not(.ph) {
+  flex: none;
+}
+.dt h2 {
+  font-size: 26px;
+  line-height: 1.3;
+}
+.dt .big {
+  font-size: 22px;
+  font-weight: 800;
+}
+.dt .bt .y,
+.dt .bt .g {
+  height: 56px;
+  font-size: 19px;
+  flex: 1;
+}
+/* 1: معرض */
+.gl {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(232px, 1fr));
+  gap: 16px;
+  padding: 2px 2px 20px;
+}
+.cd {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.cd .im {
+  position: relative;
+  height: 215px;
+  width: 100%;
+  background: var(--k);
+  cursor: pointer;
+  display: block;
+}
+.cd .im > img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.cd .im i {
+  position: absolute;
+  bottom: 9px;
+  left: 9px;
+  width: 66px;
+  height: 66px;
+  border-radius: 11px;
+  overflow: hidden;
+  border: 2px solid #fff;
+  background: #fff;
+}
+.cd .im i img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+.cd .im u {
+  position: absolute;
+  top: 9px;
+  right: 9px;
+  border-radius: 99px;
+  background: var(--card);
+  padding: 3px 13px;
+  font-weight: 800;
+  text-decoration: none;
+  font-size: 15px;
+}
+.cd .tx {
+  padding: 11px 14px 4px;
+  flex: 1;
+}
+.cd h3 {
+  font-size: 17px;
+  line-height: 1.35;
+}
+.cd .n {
+  direction: rtl;
+  text-align: start;
+  font-weight: 400;
+  color: var(--mut);
+  margin-top: 4px;
+}
+.cd .n b {
+  color: var(--tx);
+  font-size: 21px;
+}
+.cd .bt {
+  padding: 10px 12px 12px;
+}
+.cd .y,
+.cd .g {
+  flex: 1;
+  padding: 0 4px;
+  height: 44px;
+  font-size: 15px;
+}
+/* نافذة التفاصيل */
+.md {
+  position: fixed;
+  inset: 0;
+  background: #000b;
+  z-index: 7;
+  display: grid;
+  place-items: center;
+  padding: 22px;
+}
+.md .dt {
+  width: min(900px, 100%);
+  height: min(560px, 100%);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 26px;
+  padding: 18px;
+  color: var(--tx);
+  overflow: hidden;
+}
+.md .ph {
+  max-height: none;
+  min-height: 0;
+  height: 100%;
+  display: flex;
+  gap: 8px;
+  order: 2;
+  background: #0b0908;
+  border-radius: 14px;
+  overflow: hidden;
+}
+.md .ph img {
+  flex: 1;
+  min-width: 0;
+  width: 0;
+  height: 100%;
+  object-fit: contain;
+  background: none;
+  border-radius: 0;
+}
+.sd {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow: auto;
+  min-height: 0;
+  padding: 2px;
+}
+.md .x {
+  position: static;
+  align-self: flex-start;
+  flex: none;
+}
+.nb {
+  display: flex;
+  gap: 40px;
+}
+.nb b {
+  display: block;
+  font-size: 44px;
+  line-height: 1.1;
+}
+.sd .bt {
+  margin-top: auto;
+}
+.sd .l {
+  align-self: flex-start;
+}
+.md .dt .bt .y,
+.md .dt .bt .g {
+  padding: 0 6px;
+}
+.toast {
+  position: fixed;
+  bottom: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--tx);
+  color: var(--bg);
+  border-radius: 12px;
+  padding: 12px 18px;
+  font-weight: 600;
+  z-index: 8;
+  display: flex;
+  gap: 16px;
+  box-shadow: 0 8px 30px #0006;
+}
+.toast button {
+  text-decoration: underline;
+  font-weight: 800;
+  color: inherit;
+}
+.big2 {
+  position: fixed;
+  inset: 0;
+  background: #000e;
+  z-index: 9;
+  display: grid;
+  gap: 20px;
+  padding: 30px;
+  cursor: zoom-out;
+}
+.big2 img {
+  width: 100%;
+  height: calc(100vh - 60px);
+  object-fit: contain;
+}
+.lk {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.ph.fx {
+  background: #fff !important;
+}
+.up {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.up input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+  font-size: 0;
+}
+.od {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.od > button {
+  width: 104px;
+  text-align: center;
+  cursor: zoom-in;
+}
+.od img {
+  width: 104px;
+  height: 104px;
+  object-fit: contain;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  display: block;
+}
+.od small {
+  display: block;
+}
+.od .l {
+  display: block;
+  padding: 0;
+}
+.md .sd {
+  gap: 10px;
+}
+.md .dt {
+  height: min(600px, 100%);
+}
+@media (max-height: 640px) {
+  .md {
+    padding: 10px;
+  }
+  .nb b {
+    font-size: 32px;
+  }
+  .od img {
+    width: 74px;
+    height: 74px;
+  }
+  .od > button {
+    width: 84px;
+  }
+  .md .dt h2 {
+    font-size: 21px;
+  }
+  .md .dt .bt .y,
+  .md .dt .bt .g {
+    height: 46px;
+  }
+  .md .sd {
+    gap: 6px;
+  }
+}
+/* صور أصغر */
+.gl {
+  grid-template-columns: repeat(auto-fill, minmax(216px, 1fr));
+  gap: 12px;
+}
+.cd .im {
+  height: 118px;
+}
+.cd .im u {
+  top: 7px;
+  right: 7px;
+  font-size: 14px;
+  padding: 2px 11px;
+}
+.cd .tx {
+  padding: 9px 12px 2px;
+}
+.cd .bt {
+  padding: 8px 10px 10px;
+}
+.md .dt {
+  width: min(740px, 100%);
+  grid-template-columns: minmax(0, 1fr) 230px;
+}
+.md .dt .ph {
+  height: 307px;
+  align-self: start;
+}
+.od > button {
+  width: 84px;
+}
+.od img {
+  width: 80px;
+  height: 80px;
+  margin: auto;
+}
+@media (max-height: 640px) {
+  .od img {
+    width: 66px;
+    height: 66px;
+  }
+}
+.tx small bdi,
+.sd small bdi {
+  white-space: nowrap;
+}
+.co {
+  display: grid;
+  grid-template-columns: 1fr 1.3fr;
+  gap: 10px;
+}
+.co label {
+  font-size: 14px;
+  color: var(--mut);
+}
+.co input {
+  display: block;
+  width: 100%;
+  height: 42px;
+  border-radius: 10px;
+  border: 1.5px solid var(--line);
+  background: var(--bg);
+  color: var(--tx);
+  padding: 0 12px;
+  font-size: 17px;
+  text-align: left;
+}
+.co small.neg {
+  color: var(--badt);
+  font-weight: 600;
+}
+.dd {
+  background: var(--card);
+  color: var(--tx);
+  border-radius: 18px;
+  padding: 22px 24px;
+  width: min(520px, 100%);
+  max-height: 100%;
+  overflow: auto;
+  display: grid;
+  gap: 14px;
+}
+.dd .y {
+  width: 100%;
+}
+.dd .y:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.dd small {
+  display: block;
+  margin-top: 4px;
+}
+.wn {
+  background: color-mix(in srgb, var(--warn) 16%, var(--card));
+  border-radius: 12px;
+  padding: 10px 14px;
+}
+.wn b {
+  display: block;
+  color: var(--warn);
+}
+.wn .l {
+  height: 34px;
+}
+@media (max-width: 1120px) {
+  .hd {
+    gap: 14px;
+  }
+  .hd input {
+    width: 150px;
+  }
+}
+.hot:not(.md),
+.md.hot .dt {
+  outline: 4px dashed var(--or);
+  outline-offset: -4px;
+}
+.hot:not(.md)::after,
+.md.hot .ph::after {
+  content: 'فلتها هنا';
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #f37221e6;
+  color: #1b120c;
+  font-weight: 800;
+  font-size: 22px;
+  pointer-events: none;
+}
+.cd,
+.md .ph {
+  position: relative;
+}
+.sp2 {
+  font-weight: 800;
+  font-size: 19px;
+  color: var(--or);
+}
+.dd table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 15px;
+}
+.dd th {
+  text-align: start;
+  color: var(--mut);
+  font-weight: 600;
+  font-size: 14px;
+}
+.dd td,
+.dd th {
+  padding: 7px 4px;
+  border-bottom: 1px solid var(--line);
+}
+.dd td:nth-child(2) {
+  white-space: nowrap;
+}
+.pw {
+  order: 2;
+  position: relative;
+  align-self: start;
+  display: grid;
+  gap: 8px;
+}
+.md .pw .ph {
+  width: 100%;
+  order: 0;
+}
+.cp {
+  cursor: pointer;
+  font-weight: 700;
+  gap: 8px;
+}
+.cp i {
+  font-style: normal;
+  font-size: 19px;
+  line-height: 1;
+}
+.cp:hover {
+  filter: brightness(1.1);
+}
+.cp:focus-within {
+  outline: 2px solid var(--or);
+  outline-offset: 2px;
+}
+.dh {
+  text-align: center;
+}
+.pw .cp {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 259px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #000a;
+  color: #fff;
+  border-radius: 0 0 14px 14px;
+}
+.vb {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 10px 14px;
+  margin: 2px 2px 12px;
+}
+.vb:empty {
+  display: none;
+}
+.vb label {
+  font-weight: 700;
+}
+.vb input {
+  width: 160px;
+  height: 42px;
+  border-radius: 10px;
+  border: 1.5px solid var(--line);
+  background: var(--bg);
+  padding: 0 12px;
+  font-size: 17px;
+}
+.vb .y {
+  height: 42px;
+}
+.wn.ls2 {
+  background: color-mix(in srgb, var(--bad) 15%, var(--card));
+}
+.wn.ls2 > b {
+  color: var(--badt);
+}
+.ls2 div {
+  display: flex;
+  justify-content: space-between;
+  padding: 3px 0;
+}
+.ls2 div b {
+  color: var(--badt);
+}
+.inf {
+  color: var(--blue);
+}
+.co:empty {
+  display: none;
+}
+.co.c3 {
+  grid-template-columns: 1fr 1.45fr 1fr;
+}
+.co.c3 input {
+  padding: 0 9px;
+  font-size: 16px;
+}
+.md .dt {
+  height: min(650px, 100%);
+}
+@media (max-height: 560px) {
+  .od > button {
+    width: auto;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .od img {
+    width: 40px;
+    height: 40px;
+  }
+  .md .co input {
+    height: 38px;
+  }
+  .md .dt {
+    padding: 12px;
+  }
+}
+#sg {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  padding: 4px;
+  gap: 4px;
+}
+#sg button {
+  border: 0;
+  border-radius: 99px;
+  padding: 6px 18px;
+  font-size: 16px;
+}
+#sg .on {
+  background: var(--or);
+  color: #fff;
+}
+.co input,
+.vb input,
+.hd input,
+.cd .im > img {
+  background: none;
+}
+.md .dt,
+.dd {
+  border: 1px solid var(--line);
+}
+.gl {
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
+  padding: 2px 2px 14px;
+}
+.cd {
+  background: var(--k);
+  border-radius: 14px;
+  padding: 6px;
+  overflow: visible;
+}
+.cd .im {
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #fff;
+  padding: 0;
+}
+.cd .im > img {
+  object-fit: cover;
+  display: block;
+}
+.cd .im u {
+  top: 6px;
+  right: 6px;
+  font-size: 13px;
+  padding: 1px 9px;
+}
+.cd .tx {
+  padding: 0 2px;
+  display: flex;
+  flex-direction: column;
+}
+.cd h3 {
+  font-size: 15px;
+  line-height: 1.35;
+  margin-top: 6px;
+  min-height: 2.7em;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.cd .pr {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 6px;
+  font-size: 13px;
+  line-height: 1.3;
+  color: var(--mut);
+  margin: 5px 0 3px;
+}
+.cd .pr span:only-child {
+  grid-column: 1/-1;
+}
+.cd .pr b {
+  display: block;
+  font-size: 20px;
+  color: var(--tx);
+  font-variant-numeric: tabular-nums;
+}
+.cd .tx small {
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+.cd .bt {
+  flex-direction: column;
+  gap: 5px;
+  padding: 7px 0 0;
+}
+.cd .bt .y,
+.cd .bt .g {
+  flex: none;
+  width: 100%;
+  height: 40px;
+}
+.cd .bt .y + .g {
+  height: 34px;
+  font-size: 14px;
+  background: var(--card);
+  border: 1px solid var(--line);
+}
+.cd .bt .g:only-child {
+  background: var(--card);
+  border: 1px solid var(--line);
+}
+/* كل الكارت يبين بدون سحب على شاشة اللابتوب */
+.in {
+  padding: 12px 24px;
+  gap: 12px;
+}
+.gl {
+  grid-template-columns: repeat(auto-fill, minmax(142px, 1fr));
+}
+.cd .im {
+  aspect-ratio: auto;
+  height: 122px;
+}
+.cd h3 {
+  font-size: 14px;
+  line-height: 1.3;
+  min-height: 2.6em;
+  display: block;
+  overflow: visible;
+  margin-top: 5px;
+}
+.cd .pr {
+  margin: 3px 0 1px;
+  font-size: 12px;
+  line-height: 1.2;
+}
+.cd .pr b {
+  font-size: 18px;
+  line-height: 1.25;
+}
+.cd .tx small {
+  font-size: 12px;
+  line-height: 1.35;
+}
+.cd .bt {
+  flex-direction: row;
+  padding-top: 6px;
+}
+.cd .bt .y,
+.cd .bt .y + .g,
+.cd .bt .g:only-child {
+  height: 34px;
+  font-size: 14px;
+  padding: 0 4px;
+}
+.cd .bt .y {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+}
+.cd .bt .y + .g {
+  flex: none;
+  width: auto;
+  padding: 0 9px;
+}
+.vb {
+  padding: 7px 14px;
+  margin-bottom: 9px;
+}
+.vb input,
+.vb .y {
+  height: 36px;
+}
+.vc {
+  border: 1px solid currentColor;
+  border-radius: 99px;
+  padding: 3px 12px;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.vb .vc {
+  font-weight: 700;
+}
+.vb > :first-child:nth-last-child(1) {
+  margin: 0;
+}
+.gl {
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  grid-auto-rows: 1fr;
+}
+.cd .tx small {
+  height: 2.7em;
+  overflow: hidden;
+  display: block;
+}
+.cd .tx small.lw bdi:last-of-type {
+  color: var(--warn);
+  font-weight: 700;
+}
+.dy {
+  position: relative;
+  flex: none;
+}
+.dy button {
+  color: var(--tx);
+}
+.dy svg {
+  width: 19px;
+  height: 19px;
+  display: block;
+  flex: none;
+}
+.dy i {
+  font-style: normal;
+  font-size: 12px;
+  font-weight: 800;
+  min-width: 20px;
+  height: 20px;
+  border-radius: 99px;
+  background: var(--or);
+  color: #fff;
+  display: inline-grid;
+  place-items: center;
+  padding: 0 5px;
+  line-height: 1;
+}
+.dy i.z {
+  background: none;
+  color: var(--ok);
+  padding: 0;
+  min-width: 14px;
+}
+.dy button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.d2 {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+.d2 button {
+  position: relative;
+  width: 46px;
+  height: 48px;
+  border-radius: 13px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  line-height: 1.15;
+}
+.d2 small {
+  font-size: 10.5px;
+  font-weight: 600;
+}
+.d2 b {
+  font-size: 17px;
+}
+.d2 i {
+  position: absolute;
+  top: -7px;
+  left: -5px;
+  min-width: 18px;
+  height: 18px;
+  font-size: 11px;
+  border: 2px solid var(--bg);
+  box-sizing: content-box;
+  padding: 0 3px;
+}
+.d2 i.z {
+  background: var(--okb);
+  color: #fff;
+  min-width: 12px;
+}
+.d2 .no {
+  opacity: 0.5;
+}
+.d2 .on {
+  background: var(--or);
+  border-color: var(--or);
+  color: #fff;
+  opacity: 1;
+}
+.d2 .on small {
+  color: #fff;
+}
+.d2 .c {
+  width: 40px;
+}
+.pp {
+  position: absolute;
+  top: calc(100% + 9px);
+  right: 0;
+  z-index: 6;
+  width: 322px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 13px;
+  box-shadow: 0 18px 44px #0007;
+}
+.pq2 {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr 1fr;
+  gap: 6px;
+}
+.pq2 button {
+  height: 36px;
+  border-radius: 10px;
+  background: var(--k);
+  font-weight: 700;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.pp .on {
+  background: var(--or) !important;
+  color: #fff;
+}
+.pp .on i {
+  background: #fff;
+  color: #a34708;
+}
+.mh {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 9px 0 5px;
+}
+.mh button {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--k);
+}
+.mg {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 3px;
+  text-align: center;
+}
+.mg small {
+  font-size: 11.5px;
+  padding-bottom: 2px;
+}
+.mg button {
+  position: relative;
+  height: 36px;
+  border-radius: 10px;
+  font-weight: 600;
+  font-size: 15px;
+  color: var(--mut);
+}
+.mg .h {
+  background: var(--k);
+  color: var(--tx);
+  font-weight: 800;
+}
+.mg .td {
+  box-shadow: inset 0 0 0 2px var(--or);
+}
+.mg button:not(:disabled):hover {
+  background: var(--k);
+}
+.mg i {
+  position: absolute;
+  top: -5px;
+  left: -3px;
+  min-width: 16px;
+  height: 16px;
+  font-size: 10px;
+  padding: 0 3px;
+}
+.mg i.z {
+  background: var(--okb);
+  color: #fff;
+  min-width: 10px;
+}
+.hd {
+  gap: 16px;
+}
+.hd input {
+  width: 190px;
+  min-width: 90px;
+  flex: 0 1 190px;
+}
+#tb {
+  gap: 14px;
+}
+.pp .on,
+.d2 .on {
+  color: #fff !important;
+}
+.d2 button {
+  width: 54px;
+}
+.d2 .a {
+  width: 44px;
+}
+.d2 button > div {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+.d2 i,
+.d2 i.z {
+  position: static;
+  border: 0;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 3px;
+}
+.d2 .on i {
+  background: #fff;
+  color: #a34708;
+}
+.vh {
+  font-size: 17px;
+  margin: 14px 2px 8px;
+}
+.vh small {
+  background: var(--k);
+  border-radius: 99px;
+  padding: 1px 10px;
+  font-size: 14px;
+}
+.vg {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  margin: 0 2px 8px;
+  overflow: hidden;
+}
+.vg.on {
+  border-color: var(--or);
+}
+.vt_ {
+  display: grid;
+  grid-template-columns: 170px minmax(0, 1fr) auto 24px;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  padding: 9px 16px;
+  text-align: start;
+}
+.vt_:hover {
+  background: var(--k);
+}
+.vt_ small {
+  display: block;
+  font-size: 12.5px;
+  line-height: 1.35;
+}
+.vt_ .no b {
+  font-size: 21px;
+  color: var(--or);
+  font-variant-numeric: tabular-nums;
+}
+.vt_ .no {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1.25;
+}
+.vt_ .nf b {
+  font-size: 16px;
+}
+.vt_ .nf {
+  white-space: nowrap;
+}
+.vt_ svg {
+  width: 22px;
+  height: 22px;
+  transition: transform 0.15s;
+}
+.vg.on .vt_ svg {
+  transform: rotate(180deg);
+}
+.ths {
+  display: flex;
+  gap: 5px;
+  overflow: hidden;
+}
+.ths img,
+.ths em {
+  width: 44px;
+  height: 44px;
+  border-radius: 9px;
+  object-fit: cover;
+  border: 1px solid var(--line);
+  flex: none;
+}
+.ths em {
+  display: grid;
+  place-items: center;
+  font-style: normal;
+  font-weight: 800;
+  background: var(--k);
+  font-size: 14px;
+}
+.vb_ {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 6px 16px 10px;
+  font-weight: 600;
+  font-size: 15px;
+}
+.vb_ input {
+  width: 150px;
+  height: 36px;
+  border-radius: 10px;
+  border: 1.5px solid var(--line);
+  background: var(--fld);
+  color: var(--tx);
+  padding: 0 11px;
+  font-size: 16px;
+  margin-inline-start: 6px;
+}
+.vg .gl {
+  padding: 0 12px 12px;
+}
+@media (max-width: 1130px) {
+  .d2 button:nth-child(5),
+  .d2 button:nth-child(6) {
+    display: none;
+  }
+  .hd {
+    gap: 10px;
+  }
+  .hd .g {
+    padding: 0 11px;
+  }
+}
+.qe {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: text;
+}
+.qe input {
+  height: 54px;
+  min-width: 2ch;
+  font: inherit;
+  font-size: 36px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--tx);
+  background: var(--fld);
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+  padding: 0 8px;
+  box-sizing: content-box;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.qe input:focus {
+  border-color: var(--or);
+  outline: 0;
+}
+.qe svg {
+  width: 19px;
+  color: var(--mut);
+}
+#qn {
+  font-weight: 700;
+}
+#qn:empty {
+  display: none;
+}
+@media (max-height: 640px) {
+  .qe input {
+    height: 40px;
+    font-size: 27px;
+  }
+}
+.pw .od {
+  gap: 10px;
+}
+.pw .od > button {
+  width: 64px;
+  flex: none;
+}
+.pw .od img {
+  width: 58px;
+  height: 58px;
+}
+.pw .od small {
+  font-size: 12px;
+  line-height: 1.35;
+}
+@media (max-height: 560px) {
+  .pw .od > button {
+    display: block;
+    width: 60px;
+  }
+  .pw .od img {
+    width: 46px;
+    height: 46px;
+  }
+}
+
+.dl2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 6px 0;
+}
+
+#net { position: fixed; inset-inline: 0; top: 0; z-index: 60; padding: 8px; text-align: center; font-weight: 700; background: #f2b134; color: #221500; }
+#net[hidden] { display: none; }
+</style></head><body><div class="app" id="app"><div class="in"><header class="hd"><div class="sg" id="sg" role="group" aria-label="المخزن"></div><div class="dy" id="dy" role="group" aria-label="التاريخ"></div><input id="q" placeholder="دوّر..." aria-label="بحث" oninput="V.q=this.value;draw()"><div class="sg" id="tb"></div><button class="g" id="xl" onclick="excel()">⬇ Excel بالصور</button><button class="g" id="df" onclick="openDaftra()">⬆ إذن دفترة</button></header>
+<main class="ls" id="ls"></main></div></div><div id="md"></div><div id="ov"></div><div id="ts" aria-live="polite"></div><script>/* كل شي يتغير بالمستقبل موجود هنا: الأسماء، المخازن، الغرف، الحدود. الشاشتين يقرون منه.
+   ملاحظة: الرموز ما تنكتب هنا أبداً. الرمز ينفحص بالسيرفر بس. */
+const SETTINGS = {
+  manager: 'محمد',
+  employees: ['حسين', 'عبد الرحمان'],
+  stores: { main: 'الرئيسي', tay: 'طيران' },
+  kinds: { cnt: 'جرد الموجود', new: 'بضاعة جديدة' },
+  rooms: ['M1', 'R3', 'R4', 'R5', 'R6', 'WC'], // أزرار الغرف بالتلفون
+  placePattern: /^(M|R)\d{1,2}(-(ZONE|BIN|[A-Z]\d{0,2}))?$|^WC(-ZONE)?$/, // مثل R5-C5
+  skuPattern: /^[a-z]+-\d{2,}$/i, // مثل FT-172
+  photoPx: 400, // قياس صورة المادة بالنظام
+  daysInStrip: 5, // عدد الأيام بالشريط
+  undoSteps: 50,
+  doubleTapMs: 450, // دوستين سريعة تنحسب دوسة وحدة على أزرار القرار
+  daftraMax: 500, // أكثر عدد مواد تقبله دفترة بالإذن الواحد
+};
+
+/* شاشة محمد ويا القاعدة. نفس شكل demo/laptop-demo.js.
+   كل تغيير بالشاشة ينحفظ وحده. إذا ماكو نت يبقى وينرسل من يرجع، وإذا السيرفر رفض ترجع المادة مثل ما بالقاعدة ويطلع السبب */
+const DATA = (() => {
+  const S = parent.JardSync, C = parent.Core, BLANK = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 3 4"%3E%3Crect width="3" height="4" fill="%23888" opacity=".25"/%3E%3C/svg%3E';
+  const base = new Map(), local = new Map();          // base: رقم الشاشة ← آخر نسخة من القاعدة ، local: رقم القاعدة ← رقم الشاشة
+  let next = 1, busy = false, again = false, failed = false, timer = null;
+  const items = () => C.allItems().map(i => ({ sku: i.sku, name: i.name, loc: i.location, main: i.main, tay: i.tayaran, bar: i.barcode }));
+  const photo = id => S.photo(id) || BLANK;
+  /* صف القاعدة ← مادة بالشاشة */
+  function row(c) {
+    if (!local.has(c.id)) local.set(c.id, next++);
+    const im = (c.photos || []).map(photo);
+    return { ...c, sid: c.id, id: local.get(c.id), st: c.st || null, img: im[0] || BLANK, im: im.length > 1 ? im : undefined, fix: c.fixId ? photo(c.fixId) : '',
+      sku: c.sku || null, n: c.n || '', sys: c.vn ? c.sysv : (S.sysOf(c.id) ?? null) };
+  }
+  const CTRL = ['sid', 'id', 'rev', 'sku', 'added', 'sysv', 'sys', 'vt', 'at', 'kd', 'n', 'size', 'img', 'by', 'bd', 'bt'];
+  const dirty = r => { const b = base.get(r.id); return !b || !!b.gone || !same_(r, b); };
+  /* للتراجع: المعلومات من الخطوة القديمة، وأرقام القاعدة من هسه */
+  function keep(now, old) { const b = now || base.get(old.id) || old, x = { ...old }; for (const k of CTRL) x[k] = b[k]; if (x.st) for (const k of ['by', 'bd', 'bt']) x[k] = old[k]; return x; }
+
+  /* وصل شي من القاعدة: اللي محمد دا يغيره يبقى، والباقي يتحدث */
+  function load() {
+    IT = items();
+    const now = new Map(R.map(r => [r.id, r])), out = [];
+    for (const c of S.counts().sort((a, b) => a.at - b.at || (a.id < b.id ? -1 : 1))) {
+      const n = row(c), r = now.get(n.id), edited = r ? base.has(n.id) && dirty(r) : base.has(n.id) && !base.get(n.id).gone && !c.gone;   // محذوفة هنا وبعدها ما انحفظت
+      base.set(n.id, n);
+      if (r && edited && !c.gone) out.push(keep(n, r)); else if (!c.gone && !(edited && !r)) out.push({ ...n });   // نسخة، حتى base يبقى مثل القاعدة
+    }
+    const s = JSON.stringify(R.map(x => [x, x.sys])) != JSON.stringify(out.map(x => [x, x.sys]));
+    R = out;
+    return s;
+  }
+  const square = async src => { const i = new Image(); i.src = src; await i.decode(); const c = document.createElement('canvas'), n = (c.width = c.height = SETTINGS.photoPx), g = c.getContext('2d'), k = n / Math.max(i.width, i.height); g.fillStyle = '#fff'; g.fillRect(0, 0, n, n); g.imageSmoothingQuality = 'high'; g.drawImage(i, (n - i.width * k) / 2, (n - i.height * k) / 2, i.width * k, i.height * k); return c.toDataURL('image/jpeg', 0.88); };
+  const uploads = new Map();                          // صور بعدها ما انرفعت
+  function addPhoto(data) { const id = S.newId('fx'); uploads.set(id, data); S.setPhoto(id, data).catch(() => {}); return id; }
+  const changes = () => [...R.filter(dirty).map(r => ({ r, gone: false })), ...[...base.values()].filter(b => !b.gone && !R.some(r => r.id == b.id)).map(r => ({ r, gone: true }))];
+
+  function save() { clearTimeout(timer); timer = setTimeout(send, typing() ? 700 : 0); }
+  async function send() {
+    if (busy) return void (again = true);
+    const l = changes();
+    if (!l.length) return show(false);
+    busy = true;
+    try {
+      for (const [id, data] of uploads) { await S.sendPhoto(id, data); uploads.delete(id); }
+      const rows = [];
+      for (const { r, gone } of l) {
+        const b = base.get(r.id), x = { id: r.sid, rev: b.rev, ...payload(r), gone };
+        if (x.vn && !b.vn && !gone) { x.add = add(r); if (!r.sku && !r.fixId) { x.sqId = 'sq' + r.sid; await S.sendPhoto(x.sqId, await square(r.img)); } }
+        rows.push(x);
+      }
+      const rep = await S.call('store_jard_save', { p_rows: rows });
+      if (!rep.ok) {
+        for (const { r } of l) { const c = S.count(r.sid); if (c) base.set(r.id, row(c)); R = R.filter(x => x.id != r.id); if (c && !c.gone) R.push(row(c)); }
+        H = []; V.cur = R.some(r => r.id == V.cur) ? V.cur : 0;
+        S.pull(); load(); draw();
+        say('⚠ ما انحفظ: ' + ({ conflict: 'المادة تغيرت من جهاز ثاني. شوفها وقرر مرة ثانية', changed: 'العدد بالنظام تغير. راجع الزيادة الجديدة واكتب الرقم مرة ثانية' }[rep.error] || esc(rep.error)));
+      } else if (load()) refresh();
+      show(false);
+    } catch (e) {
+      if (e.kind == 'refused') { say('⚠ ما انحفظ: ' + esc(e.message)); uploads.clear(); H = []; R = []; base.clear(); load(); draw(); show(false); }
+      else { show(true); clearTimeout(timer); timer = setTimeout(send, 5000); }
+    } finally { busy = false; if (again) { again = false; send(); } }
+  }
+  function show(on) {
+    failed = on;
+    let e = $('#net');
+    if (!e && on) { document.body.insertAdjacentHTML('beforeend', '<div id="net" role="status">⚠ ماكو اتصال. شغلك باقي وينحفظ وحده من يرجع النت، لا تسد الصفحة</div>'); e = $('#net'); }
+    if (e) e.hidden = !on;
+  }
+  function start() {
+    S.onChange(() => { if (busy) return; if (load()) refresh(); });
+    addEventListener('beforeunload', e => { if (busy || failed || changes().length) e.preventDefault(); });
+    load(); draw(); S.pull();
+  }
+  return { items: [], counts: [], me: () => C.adminName(), save, keep, addPhoto, start,
+    itemPhoto: r => (r.sku && C.item(r.sku) && C.photoUrl(C.item(r.sku))) || BLANK };
+})();
+
+
+/* اللون: يتبع نظام الرئيسي */
+/* اللون: نفس مفتاح نظام الرئيسي (azawi.theme)، فالاختيار واحد بكل الشاشات */
+let TH = 'dark';
+try {
+  if (localStorage.getItem('azawi.theme') == 'light') TH = 'light';
+} catch {}
+const setT = () => {
+  document.documentElement.dataset.theme = TH;
+  const m = document.querySelector('meta[name=theme-color]');
+  if (m) m.content = TH == 'light' ? '#ffffff' : '#120e0b';
+};
+setT();
+addEventListener('message', e => {
+  if (e.source == parent && e.data && e.data.type == 'azawi-theme') {
+    TH = e.data.mode == 'light' ? 'light' : 'dark';
+    setT();
+  }
+});
+
+/* البيانات الحالية، وأدوات صغيرة. دليل الأسماء المختصرة بملف README */
+/* DATA: من demo/laptop-demo.js بالتجربة، ومن live/laptop-live.js بالنظام الحقيقي */
+let IT = DATA.items;
+const $ = q => document.querySelector(q),
+  esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';'),
+  L = s => `<bdi dir="ltr">${esc(s)}</bdi>`,
+  nm = s => esc(s).replace(/\d+(?:[*\/.]\d+)+/g, '<bdi dir="ltr">$&</bdi>');
+const stamp = r => {
+    r.by = DATA.me();
+    r.bd = iso();
+    r.bt = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+  };
+const SN = SETTINGS.stores;
+const num = s => String(s).match(/\d+(?:[*\/.]\d+)*/g) || [],
+  item = s => IT.find(i => i.sku == s);
+/* التواريخ: كل عدّة بيومها */
+const iso = (n = 0) => {
+    const d = new Date();
+    d.setDate(d.getDate() - n);
+    return d.toLocaleDateString('en-CA');
+  },
+  dayMonth = d => +d.slice(8) + '/' + +d.slice(5, 7),
+  dayName = d =>
+    d == iso() ? 'اليوم' : d == iso(1) ? 'أمس' : new Date(d + 'T12:00').toLocaleDateString('ar-IQ', { weekday: 'long' }),
+  union = (a, b) => [...new Set([...a, ...b])].sort();
+let R = DATA.counts,
+  H = [],
+  V = { vo: '', pop: false, rg: null, cm: '', store: 'main', tab: 'todo', q: '', cur: 0, a: '', b: '' };
+
+/* الشي اللي ينحفظ من كل مادة. أي فرق بيه يعني اكو تغيير لازم ينحفظ */
+const payload = r => ({
+  s: r.s, qty: r.qty, q: r.q || null, q0: r.q0 ?? null, p: r.p || '', w: r.w, ds: r.ds, photos: r.photos || [],
+  st: r.st || null, isNew: !!r.isNew, nsku: r.nsku || null, nbar: r.nbar || null, fixId: r.fixId || null, vn: r.vn || null,
+});
+const same_ = (a, b) => JSON.stringify(payload(a)) == JSON.stringify(payload(b));
+
+/* قواعد الجرد: المتوقع، الزايد، الناقص، التكرار */
+/* نفس قواعد القاعدة (server/jard.sql: store_count_add). إذا تغيرت هنا، تتغير هناك هم.
+   عدد النظام = وقت العد. واللي انعرف قبل العد وبعده ما داخل للنظام (بضاعة جديدة، أو زيادة معتمدة) ينحسب موجود، حتى ما ينضاف مرتين */
+const systemQty = r => ((r.vn || r.kd != 'new') && r.sys != null ? r.sys : (item(r.sku)?.[r.s] ?? 0)),
+  pendingNew = r =>
+    r.kd == 'new'
+      ? 0
+      : R.filter(
+          o =>
+            o != r &&
+            o.sku == r.sku &&
+            o.s == r.s &&
+            o.at < r.at &&
+            (!o.vn || (o.vt && o.vt > r.at)) &&
+            (o.kd == 'new' ? o.st != 'back' : o.st == 'ok'),
+        ).reduce((s, o) => s + (o.vn && o.added != null ? o.added : o.kd == 'new' ? o.qty : Math.max(0, difference(o))), 0),
+  difference = r => (r.vn && r.added != null ? r.added : r.qty - systemQty(r) - pendingNew(r)),
+  expected = r => r.qty - difference(r),
+  twins = r =>
+    r.sku && !r.st
+      ? R.filter(
+          o =>
+            o != r &&
+            !o.st &&
+            o.sku == r.sku &&
+            o.s == r.s &&
+            o.kd == r.kd &&
+            (r.kd != 'new' || o.ds.some(d => r.ds.includes(d))),
+        )
+      : [];
+const category = r =>
+  r.st == 'ok'
+    ? 'ok'
+    : r.st
+      ? 'back'
+      : twins(r).length
+        ? 'pick'
+        : r.sku
+          ? r.kd == 'new'
+            ? 'add'
+            : difference(r)
+              ? 'diff'
+              : 'same'
+          : 'new';
+const ord = { pick: 0, new: 1, add: 1, diff: 2, same: 3, back: 4, ok: 5 },
+  name = r => (r.sku ? item(r.sku).name : r.n + ' ' + r.size),
+  get = i => R.find(r => r.id == i);
+const inDates = r => r.ds.some(d => (!V.a || d >= V.a) && (!V.b || d <= V.b)),
+  inView = () => R.filter(r => r.s == V.store && inDates(r)),
+  hit = r =>
+    !V.q ||
+    (name(r) + ' ' + (r.sku || '') + ' ' + r.p + ' ' + r.w + ' ' + (r.vn || '')).toLowerCase().includes(V.q.trim().toLowerCase());
+const doneRank = r => (r.st != 'ok' ? 0 : r.vn ? 2 : add(r) > 0 ? 0 : add(r) < 0 ? 1 : 3);
+const isLead = r => !twins(r).some(o => o.id < r.id && inDates(o)),
+  same = () => inView().filter(r => category(r) == 'same'),
+  done = () => inView().filter(r => r.st),
+  todo = () => inView().filter(r => !r.st && category(r) != 'same' && isLead(r));
+const list = () =>
+  (V.tab == 'done' ? done() : [...todo(), ...same()])
+    .filter(hit)
+    .sort((a, b) => ord[category(a)] - ord[category(b)] || doneRank(a) - doneRank(b) || a.id - b.id);
+
+/* القرارات: اعتمد، يعدّه، انقل، اجمع، تراجع */
+/* التراجع: كل خطوة تحفظ المواد اللي تغيرت بيها بس، فما يمس شي وصل من التلفون بعدها */
+function remember() {
+  H.push({ all: R.map(r => ({ ...r })), rows: new Map() });
+  if (H.length > SETTINGS.undoSteps) H.shift();
+}
+/* بعد كل تغيير: يسجل شنو تغير للتراجع، ويحفظ */
+function commit() {
+  const h = H.at(-1);
+  if (h?.all) for (const o of h.all) if (!h.rows.has(o.id)) { const r = get(o.id); if (!r || !same_(r, o)) h.rows.set(o.id, o); }
+  DATA.save();
+}
+function act(t, fn) {
+  editing = 0;
+  remember();
+  const l = list(),
+    k = l.findIndex(r => r.id == V.cur);
+  fn();
+  commit();
+  H.at(-1).all = null;
+  if (!list().some(r => r.id == V.cur)) {
+    const n = list();
+    V.cur = (n[Math.min(k, n.length - 1)] || {}).id || 0;
+  }
+  draw();
+  toast(t);
+}
+function undo() {
+  if (!H.length) return;
+  for (const [id, old] of H.pop().rows) {
+    const now = get(id);
+    if (now) Object.assign(now, DATA.keep(now, old));
+    else R.push(DATA.keep(null, old));
+  }
+  editing = 0;
+  $('#ts').innerHTML = '';
+  DATA.save();
+  draw();
+}
+let editing = 0; // المادة اللي دا ينعدل عددها هسه (التراجع يرجع الكتابة كلها بخطوة وحدة)
+let tm;
+function toast(t) {
+  clearTimeout(tm);
+  $('#ts').innerHTML = `<div class="toast">${t}<button onclick="undo()">تراجع</button></div>`;
+  tm = setTimeout(() => ($('#ts').innerHTML = ''), 6000);
+}
+const approve = i =>
+    act('انعتمد', () => {
+      const r = get(i);
+      r.st = 'ok';
+      stamp(r);
+    }),
+  recount = i =>
+    act('رجع للموظف يعدّه من جديد', () => {
+      const r = get(i);
+      r.st = 'back';
+      stamp(r);
+    }),
+  approveNew = i =>
+    act('انحفظت كمادة جديدة، تنضاف بدفترة', () => {
+      const r = get(i);
+      r.st = 'ok';
+      r.isNew = true;
+      stamp(r);
+    });
+const moveStore = i =>
+    act('انتقل للمخزن الثاني', () => {
+      const r = get(i);
+      r.s = r.s == 'main' ? 'tay' : 'main';
+    }),
+  reopen = i =>
+    get(i).vn
+      ? say('هاي نازلة بإذن ' + L(get(i).vn) + '. امسح رقم الإذن أول')
+      : act('رجع للمراجعة', () => {
+          const r = get(i);
+          r.st = null;
+          r.isNew = false;
+          r.by = '';
+        });
+const mergeCounts = i =>
+    act('انجمعوا', () => {
+      const r = get(i),
+        t = twins(r),
+        edited = [r, ...t].find(x => x.q0 != null);
+      if (edited) {
+        r.q0 = [r, ...t].reduce((s, x) => s + (x.q0 ?? x.qty), 0);
+        r.qe = edited.qe;
+        r.qt = edited.qt;
+      }
+      r.q = [r, ...t].map(x => x.q || x.qty).join(' + ');
+      for (const o of t) {
+        r.qty += o.qty;
+        r.im = [...(r.im || [r.img]), ...(o.im || [o.img])];
+        r.photos = [...(r.photos || []), ...(o.photos || [])];
+        r.ds = union(r.ds, o.ds);
+        if (!r.w.includes(o.w)) r.w += ' + ' + o.w;
+        if (!r.p.includes(o.p)) r.p += ' + ' + o.p;
+      }
+      R = R.filter(x => !t.includes(x));
+      if (category(r) == 'same') {
+        r.st = 'ok';
+        stamp(r);
+      }
+    }),
+  keepOne = i =>
+    act('انحفظ عد واحد', () => {
+      const t = twins(get(i));
+      V.cur = i;
+      R = R.filter(x => !t.includes(x));
+    });
+
+/* المواد تصعد بعد الاعتماد، فالدوسة الثانية السريعة چانت توگع على المادة اللي بعدها */
+let lastDecision = 0;
+document.addEventListener(
+  'click',
+  e => {
+    if (!e.target.closest?.('.bt button')) return;
+    if (e.timeStamp - lastDecision < SETTINGS.doubleTapMs) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+    } else lastDecision = e.timeStamp;
+  },
+  true,
+);
+
+/* كلام المادة وأزرارها وكارتها */
+function setStore(k) {
+  V.store = k;
+  V.cur = 0;
+  V.tab = 'todo';
+  draw();
+}
+function big(i) {
+  const r = get(i),
+    m = r.fix ? [r.fix] : r.im || [r.img];
+  $('#ov').innerHTML =
+    `<div class="big2" style="grid-template-columns:repeat(${m.length},1fr)" onclick="$('#ov').innerHTML=''">${m.map(x => `<img src="${x}" alt="صورة الموظف">`).join('')}</div>`;
+}
+const ready = r => r.sku || (r.nsku && r.nbar && !codeError(r, 'nsku') && !codeError(r, 'nbar'));
+/* كل مادة بجملة وحدة */
+function verdict(r) {
+  if (r.st == 'back') return ['رجع للموظف يعدّه', ''];
+  if (r.st)
+    return r.isNew && !ready(r)
+      ? ['ينقصها SKU أو باركود', 'warn']
+      : [(r.isNew ? 'جديدة · ' : '') + 'اعتمده ' + r.by + ' ' + L(dayMonth(r.bd) + ' ' + r.bt), 'zero'];
+  const t = twins(r);
+  if (t.length) return [newest(r) ? 'انعدّت بيومين' : t.every(o => o.p != r.p) ? 'معدودة بمكانين' : 'انعدّت مرتين بنفس المكان', 'warn'];
+  const c = category(r);
+  if (c == 'new') return ['مادة جديدة', 'warn'];
+  if (c == 'add') return ['بضاعة جديدة', 'inf'];
+  const d = difference(r);
+  return d < 0 ? ['ناقص ' + -d, 'neg'] : d ? ['زايد ' + d, 'pos'] : ['✓ مطابق', 'zero'];
+}
+/* انعدّت قبل بمكان ثاني وانعتمدت: لازم ينجمعون قبل المقارنة، حتى ما يطلع نقص مو صحيح */
+const elsewhere = r =>
+  r.st || !r.sku || r.kd == 'new' ? null : R.find(o => o.st == 'ok' && !o.vn && o.kd != 'new' && o.sku == r.sku && o.s == r.s && o.p != r.p);
+const elsewhereNote = r => {
+  const o = elsewhere(r);
+  return o ? `<small class="warn">انعدّت قبل بـ ${L(o.p || 'مكان ثاني')}: ${o.qty}. إذا هاي باقي الكمية، رجّع ذيچ للمراجعة حتى ينجمعون.</small>` : '';
+};
+const infoLine = r => {
+  const i = r.sku && item(r.sku);
+  return `${esc(r.w)} · ${L(r.ds.map(dayMonth).join(' + ') + ' ' + r.t)}${r.p ? ' · ' + L(r.p) : ''}${i && i.loc && r.p && r.s == 'main' && !r.p.split(' + ').includes(i.loc) ? ` <span class="warn">(بالنظام ${L(i.loc)})</span>` : ''}`;
+};
+/* نفس المادة ونفس المكان بيومين: الثانية إعادة عد، فما تنجمع */
+const newest = r => {
+  const a = [r, ...twins(r)].sort((x, y) => (x.ds.at(-1) < y.ds.at(-1) ? 1 : -1));
+  return a[1] && a[0].ds.at(-1) > a[1].ds.at(-1) ? a[0] : null;
+};
+function mainButtons(r) {
+  const t = twins(r),
+    c = category(r);
+  if (r.st) return `<button class="g" onclick="event.stopPropagation();reopen(${r.id})">رجّعه للمراجعة</button>`;
+  const nw_ = t.length && newest(r);
+  const y = nw_
+    ? `<button class="y" onclick="event.stopPropagation();keepOne(${nw_.id})">خذ الأحدث: ${nw_.qty}</button>`
+    : t.length
+      ? `<button class="y" onclick="event.stopPropagation();mergeCounts(${r.id})">اجمعهم: ${r.qty + t.reduce((s, x) => s + x.qty, 0)}</button>`
+      : c == 'new'
+        ? `<button class="y" onclick="event.stopPropagation();approveNew(${r.id})">اعتمد ${r.qty}</button>`
+        : r.sku
+          ? `<button class="y" onclick="event.stopPropagation();approve(${r.id})">اعتمد ${r.qty}</button>`
+          : '';
+  return y + `<button class="g" onclick="event.stopPropagation();recount(${r.id})">يعدّه من جديد</button>`;
+}
+function chooseCount(r) {
+  const t = twins(r);
+  if (!r.st && t.length)
+    return [r, ...t]
+      .map(
+        x =>
+          `<button class="o" onclick="keepOne(${x.id})"><span>خذ عد ${esc(x.w)} بس: ${x.qty}</span><small>${L(dayMonth(x.ds.at(-1)) + ' ' + x.t)}</small></button>`,
+      )
+      .join('');
+  return '';
+}
+const moveLink = r =>
+  r.st ? '' : `<button class="l" onclick="moveStore(${r.id})">هاي بمخزن ${SN[r.s == 'main' ? 'tay' : 'main']}</button>`;
+const pics = r =>
+  `<div class="ph ${r.fix ? 'fx' : ''}" onclick="big(${r.id})">${(r.fix ? [r.fix] : r.im || [r.img]).map(x => `<img src="${x}" alt="صورة الموظف">`).join('')}</div>`;
+const pic = r => r.fix || r.img;
+const open1 = i => `onclick="V.cur=${i};draw()"`;
+/* الكارت بنفس أبعاد كارت تبويبة الرئيسي: صورة مربعة، ورقمين جنب بعض */
+const cardNumbers = r => {
+  const t = twins(r),
+    c = (k, v) => `<span>${k} <b>${v}</b></span>`;
+  return t.length
+    ? c('عد', [r, ...t].map(x => x.qty).join(' و '))
+    : r.kd == 'new'
+      ? c(r.q0 == null ? 'إجت' : '✎ إجت', r.qty) + (r.sku ? c('يصير', systemQty(r) + r.qty) : '')
+      : c(r.q0 == null ? 'عد' : '✎ عد', r.qty) + (r.sku ? c('بالنظام', expected(r)) : '');
+};
+const cards = l =>
+  `<div class="gl">${l
+    .map(r => {
+      const [w, c] = verdict(r);
+      return `<div class="cd" data-id="${r.id}"><button class="im" ${open1(r.id)} aria-label="افتح ${esc(name(r))}"><img src="${pic(r)}" alt=""><u class="${r.st == 'ok' ? voucherChip(r)[1] : c}">${r.st == 'ok' ? voucherChip(r)[0] : w.replace(' أو باركود', '')}</u></button><div class="tx"><h3>${nm(name(r))}</h3><div class="pr">${cardNumbers(r)}</div><small${/class="warn"/.test(infoLine(r)) ? ' class="lw" title="المكان غير اللي بالنظام"' : ''}>${infoLine(r).replace(/ <span class="warn">.*<\/span>/, '')}</small></div><div class="bt">${mainButtons(r).replace('>يعدّه من جديد<', ' title="يعدّه من جديد" aria-label="يعدّه من جديد">يعدّه<').replace('>رجّعه للمراجعة<', ' title="رجّعه للمراجعة">رجّعه<')}</div></div>`;
+    })
+    .join('')}</div>`;
+
+/* SKU والباركود والمكان */
+/* SKU والباركود: الموجود من دفترة ينعرض بس، والمادة الجديدة تنكتب */
+const clean = v =>
+    String(v || '')
+      .replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))
+      .replace(/\s/g, ''),
+  lo = v => String(v || '').toLowerCase();
+const validBarcode = b =>
+  b.length != 13 || (10 - ([...b.slice(0, 12)].reduce((s, d, i) => s + d * (i % 2 ? 3 : 1), 0) % 10)) % 10 == +b[12];
+function codeError(r, k) {
+  const v = r[k],
+    o = x => x != r && !x.sku && lo(x[k]) == lo(v) && (k != 'nsku' || name(x) != name(r)) && (k != 'nbar' || name(x) != name(r));
+  if (!v) return '';
+  if (k == 'nsku') {
+    const i = IT.find(i => lo(i.sku) == lo(v));
+    return !SETTINGS.skuPattern.test(v)
+      ? 'اكتبه مثل FT-172'
+      : i
+        ? 'هذا SKU مال: ' + i.name
+        : R.some(o)
+          ? 'هذا SKU كتبته لمادة جديدة ثانية'
+          : '';
+  }
+  const i = IT.find(i => i.bar == v);
+  return !/^\d{6,14}$/.test(v)
+    ? 'الباركود أرقام بس'
+    : !validBarcode(v)
+      ? 'رقم من الباركود غلط، اسحبه من جديد'
+      : i
+        ? 'هذا الباركود مال: ' + i.name
+        : R.some(o)
+          ? 'هذا الباركود لمادة جديدة ثانية'
+          : '';
+}
+function setCode(i, k, e) {
+  const r = get(i),
+    v = clean(e.value);
+  if (v == (r[k] || '')) return;
+  remember();
+  r[k] = k == 'nsku' ? v.toUpperCase() : v;
+  e.value = r[k];
+  commit();
+  $('#x_' + k).textContent = codeError(r, k);
+  const [w, c] = verdict(r),
+    g = $('.sd .big');
+  g.innerHTML = w;
+  g.className = 'big ' + c;
+}
+const inp = (r, k, l, p) =>
+  `<label>${l}<input id="i_${k}" dir="ltr" value="${esc(r[k] || '')}" placeholder="${p}" autocomplete="off" onchange="setCode(${r.id},'${k}',this)" onkeydown="if(event.key=='Enter'){event.preventDefault();${k == 'nsku' ? "$('#i_nbar').focus()" : 'this.blur()'}}"><small class="neg" id="x_${k}" role="alert">${esc(codeError(r, k))}</small></label>`;
+/* المكان: محمد يضيفه أو يعدله. غرفة، حرف، رقم. وأكثر من مكان بـ + */
+const validPlace = v => v.split(' + ').every(x => SETTINGS.placePattern.test(x)),
+  fixPlace = v =>
+    String(v)
+      .replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))
+      .toUpperCase()
+      .split('+')
+      .map(x =>
+        x
+          .trim()
+          .replace(/[\s_]+/g, '-')
+          .replace(/^([MR]\d{1,2})([A-Z])/, '$1-$2')
+          .replace(/-+/g, '-'),
+      )
+      .filter(Boolean)
+      .join(' + ');
+function setPlace(i, e) {
+  const r = get(i),
+    v = fixPlace(e.value),
+    x = $('#x_p');
+  if (v && r.s == 'main' && !validPlace(v)) {
+    x.textContent = 'اكتبه مثل R5-C5';
+    return;
+  }
+  x.textContent = '';
+  e.value = v;
+  if (v == r.p) return;
+  remember();
+  r.p = v;
+  r.pe = DATA.me();
+  commit();
+  $('#lnx').innerHTML = infoLine(r);
+}
+const placeField = r =>
+    r.st == 'back' || r.vn
+      ? ''
+      : `<label>المكان<input id="i_p" dir="ltr" list="locs" value="${esc(r.p)}" placeholder="R5-C5" autocomplete="off" onchange="setPlace(${r.id},this)" onkeydown="if(event.key=='Enter'){event.preventDefault();this.blur()}"><small class="neg" id="x_p" role="alert"></small></label>`,
+  locs = `<datalist id="locs">${[...new Set(IT.map(i => i.loc).filter(Boolean))]
+    .sort()
+    .map(l => `<option value="${esc(l)}">`)
+    .join('')}</datalist>`;
+const codes = r => {
+  const i = r.sku && item(r.sku);
+  return i
+    ? `<small>${L('SKU ' + i.sku)} · باركود ${L(i.bar)}</small><div class="co">${placeField(r)}<span id="vf">${voucherField(r)}</span></div>`
+    : r.st == 'back'
+      ? ''
+      : `<div class="co c3">${inp(r, 'nsku', 'SKU', 'FT-172')}${inp(r, 'nbar', 'الباركود', 'اسحبه بالقارئ')}${placeField(r)}</div><div class="co" id="vf">${voucherField(r)}</div>`;
+};
+
+/* رقم إذن الإضافة وتجميع المواد عليه */
+/* الإذن إضافة بس: الزايد والجديد ينضاف، والناقص تنبيه بس وما يتغير عدده */
+/* رقم الإذن المخزني: ينكتب مرة لكل اللي نزلن سوا، أو لمادة وحدة */
+const validVoucher = v => /^[\w\/-]{1,20}$/.test(v),
+  add = r => (r.sku && r.kd != 'new' ? difference(r) : r.qty),
+  awaitingVoucher = () => list().filter(r => r.st == 'ok' && !r.vn && ready(r) && add(r) > 0),
+  putVoucher = (r, v) => {
+    r.vn = v;
+    r.vd = v ? iso() : '';
+  };
+const many = n => (n == 1 ? 'مادة وحدة' : n == 2 ? 'مادتين' : n + (n < 11 ? ' مواد' : ' مادة'));
+const voucherBar = () => {
+  const n = awaitingVoucher().length,
+    D = done().filter(r => r.st == 'ok'),
+    m = D.filter(r => !ready(r)).length,
+    k = D.filter(r => r.sku && add(r) < 0).length;
+  return `<div class="vb">${n ? `<label for="vn">رقم إذن الإضافة</label><input id="vn" dir="ltr" placeholder="000123" autocomplete="off" onkeydown="if(event.key=='Enter')voucherForAll(this.value)"><button class="y" onclick="voucherForAll($('#vn').value)">احفظه لـ ${many(n)} تنضاف</button>` : m ? '' : `<b class="zero">${D.some(r => r.vn) ? '✓ كل الزيادة نزلت بإذن' : V.a && V.a == V.b ? 'هذا اليوم ما بيه زيادة، ما يحتاج إذن دفترة' : 'ماكو زيادة، ما تحتاج إذن دفترة'}</b>`}${m ? `<button class="warn vc" onclick="V.cur=${D.find(r => !ready(r))?.id};draw()">بدون SKU أو باركود: ${m} · اكتبهن</button>` : ''}${k ? `<b class="neg vc">عددها ناقص: ${k}</b>` : ''}</div>`;
+};
+function voucherForAll(x) {
+  const v = clean(x),
+    a = awaitingVoucher();
+  if (!validVoucher(v)) {
+    $('#vn').focus();
+    return say(v ? 'الرقم مو صحيح، حروف إنگليزية وأرقام بس' : 'اكتب رقم الإذن أول');
+  }
+  act('انحفظ إذن ' + L(v), () => a.forEach(r => putVoucher(r, v)));
+}
+function voucherForOne(i, e) {
+  const v = clean(e.value),
+    r = get(i);
+  if (v == (r.vn || '')) return;
+  if (v && !validVoucher(v)) {
+    e.value = r.vn || '';
+    return say('الرقم مو صحيح، حروف إنگليزية وأرقام بس');
+  }
+  act(v ? 'انحفظ إذن ' + L(v) : 'انمسح رقم الإذن', () => putVoucher(r, v));
+}
+const voucherField = r =>
+  r.st != 'ok' || !ready(r) || add(r) < 1
+    ? ''
+    : `<label>رقم إذن الإضافة (${L('+' + add(r))})<input dir="ltr" value="${esc(r.vn || '')}" placeholder="000123" autocomplete="off" onchange="voucherForOne(${r.id},this)" onkeydown="if(event.key=='Enter')this.blur()"></label>`;
+const voucherChip = r => {
+  if (r.isNew && !ready(r)) return ['ينقصها SKU', 'warn'];
+  const a = add(r);
+  return a < 0
+    ? [`ناقص ${-a}`, 'neg']
+    : !a
+      ? ['✓ مطابق', 'zero']
+      : r.vn
+        ? [`✓ ${L('+' + a)}`, 'zero']
+        : [`${L('+' + a)} · بدون رقم`, 'warn'];
+};
+/* كل إذن سطر واحد: الرقم برة، ومواده تنفتح جوة */
+const voucherGroups = l => {
+  const G = new Map();
+  for (const r of l) if (r.st == 'ok' && r.vn) G.has(r.vn) ? G.get(r.vn).push(r) : G.set(r.vn, [r]);
+  return [...G].sort((a, b) => b[1][0].vd.localeCompare(a[1][0].vd) || b[0].localeCompare(a[0], 'en', { numeric: true }));
+};
+function toggleVoucher(v) {
+  V.vo = V.vo == v ? '' : v;
+  draw();
+}
+function renameVoucher(o, e) {
+  const v = clean(e.value);
+  if (v == o) return;
+  if (!validVoucher(v)) {
+    e.value = o;
+    return say('الرقم مو صحيح، حروف إنگليزية وأرقام بس');
+  }
+  V.vo = v;
+  act('تغير الرقم إلى ' + L(v), () =>
+    R.forEach(r => {
+      if (r.vn == o && r.s == V.store) r.vn = v;
+    }),
+  );
+}
+const listHtml = l => {
+  if (V.tab != 'done') return cards(l);
+  const g = voucherGroups(l),
+    rest = l.filter(r => !(r.st == 'ok' && r.vn));
+  const q0 = rest.filter(r => r.st == 'ok' && !doneRank(r)),
+    q1 = rest.filter(r => !q0.includes(r));
+  return (
+    (q0.length ? cards(q0) : '') +
+    (g.length ? `<h2 class="vh">الأذون المخزنية <small>${g.length}</small></h2>` : '') +
+    g
+      .map(([v, m]) => {
+        const o = V.vo == v || !!V.q,
+          n = m.reduce((s, r) => s + add(r), 0);
+        return `<section class="vg ${o ? 'on' : ''}"><button class="vt_" aria-expanded="${o}" onclick="toggleVoucher('${esc(v)}')"><span class="no"><small>إذن إضافة</small><b dir="ltr">${esc(v)}</b></span><span class="ths">${m
+          .slice(0, 6)
+          .map(r => `<img src="${pic(r)}" alt="">`)
+          .join(
+            '',
+          )}${m.length > 6 ? `<em>+${m.length - 6}</em>` : ''}</span><span class="nf"><b>${many(m.length)}</b><small>${L('+' + n)} قطعة · ${L(dayMonth(m[0].vd))}</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>${o ? `<div class="vb_"><label>رقم الإذن <input dir="ltr" value="${esc(v)}" autocomplete="off" onchange="renameVoucher('${esc(v)}',this)" onkeydown="if(event.key=='Enter')this.blur()"></label><small>إذا غيّرته هنا، يتغير لكل مواد هذا الإذن</small></div>${cards(m)}` : ''}</section>`;
+      })
+      .join('') +
+    (q1.length ? `${g.length || q0.length ? `<h2 class="vh">ما تحتاج إذن <small>${q1.length}</small></h2>` : ''}${cards(q1)}` : '')
+  );
+};
+
+/* نافذة المادة: الصور والعدد */
+/* الصورة القديمة تبقى مبينة، والجديدة ما تنزل إلا إذا انحفظت */
+const photoCompare = r => {
+  const a = [];
+  if (r.sku) a.push([DATA.itemPhoto(r), 'القديمة بالنظام']);
+  if (r.fix) a.push([r.img, 'صورة الموظف']);
+  return `<div class="od">${a.map(([u, t]) => `<button onclick="zoom('${u}')" aria-label="كبّر ${t}"><img src="${u}" alt=""><small>${t}</small></button>`).join('')}<div>${r.fix ? `<b class="zero">✓ الجديدة تنزل للنظام</b>${r.st ? '' : `<button class="l" onclick="act('رجعت القديمة',()=>Object.assign(get(${r.id}),{fix:'',fixId:null}))">رجّع القديمة</button>`}` : r.sku ? '<small>تبقى القديمة إذا ما تغيّرها</small>' : '<small>مادة جديدة، ما إلها صورة بالنظام.</small>'}</div></div>`;
+};
+const zoom = u => ($('#ov').innerHTML = `<div class="big2" onclick="$('#ov').innerHTML=''"><img src="${u}" alt="الصورة"></div>`);
+/* محمد يگدر يعدل العدد، وعدد الموظف الأصلي يبقى محفوظ ومبين */
+const canEditQty = r => r.st != 'back' && !r.vn && !twins(r).length,
+  editNote = r => (r.q0 == null ? '' : `عدها ${esc(r.w)}: ${r.q0} · عدلها ${esc(r.qe)}: ${r.qty}`);
+function setQty(i, e) {
+  const r = get(i),
+    t = clean(e.value).replace(/\D/g, '').slice(0, 6);
+  if (e.value !== t) e.value = t;
+  e.style.width = Math.max(2, t.length + 1) + 'ch';
+  const v = t === '' || (+t < 1 && r.kd == 'new') ? null : +t;
+  if (v === null || v === r.qty) return;
+  if (editing != i) {
+    remember();
+    editing = i;
+  }
+  if (r.q0 == null) r.q0 = r.qty;
+  r.qty = v;
+  r.qe = DATA.me();
+  r.qt = iso();
+  if (r.qty == r.q0) {
+    delete r.q0;
+    delete r.qe;
+    delete r.qt;
+  }
+  commit();
+  const [w, c] = verdict(r),
+    g = $('.sd .big');
+  g.innerHTML = w;
+  g.className = 'big ' + c;
+  $('#qn').innerHTML = editNote(r);
+  if ($('#bec')) $('#bec').textContent = systemQty(r) + r.qty;
+  if ($('#vf')) $('#vf').innerHTML = voucherField(r);
+  $('.md .bt').innerHTML = mainButtons(r);
+}
+function modal() {
+  const r = get(V.cur);
+  if (!r) return '';
+  const [w, c] = verdict(r);
+  return (
+    locs +
+    `<div class="md" data-id="${r.id}" onclick="if(event.target==this)closeItem()"><div class="dt" role="dialog" aria-label="تفاصيل المادة"><div class="pw">${pics(r)}${r.st ? '' : `<label class="up cp" title="غيّر الصورة"><i>⇄</i><span>غيّر الصورة</span><input type="file" accept="image/*" aria-label="غيّر الصورة" onchange="swapPhoto(${r.id},this.files[0])"></label><small class="dh">أو اسحب صورة وفلتها هنا</small>`}${photoCompare(r)}</div><div class="sd"><button class="x" aria-label="إغلاق" onclick="closeItem()">✕</button><h2>${nm(name(r))}</h2><small><span id="lnx">${infoLine(r)}</span><br>${r.pack ? 'تعبئة ' + esc(r.pack) : 'بدون تعبئة'}</small><div class="big ${c}">${w}</div><div class="nb"><div><small>${r.kd == 'new' ? 'إجت' : 'الجرد'}</small>${canEditQty(r) ? `<label class="qe" title="عدّل العدد"><input id="i_q" inputmode="numeric" dir="ltr" value="${r.qty}" style="width:${String(r.qty).length + 1}ch" aria-label="العدد" autocomplete="off" onfocus="this.select()" oninput="setQty(${r.id},this)" onblur="this.value=get(${r.id})?.qty??''" onkeydown="if(event.key=='Enter')this.blur()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4.5L16 4.500l3.500 3.500L8.500 19z"/></svg></label>` : `<b>${r.qty}</b>`}</div>${r.sku ? `<div><small>بالنظام${pendingNew(r) ? ` وياه ${pendingNew(r)} جديدة` : ''}</small><b>${expected(r)}</b></div>${r.kd == 'new' ? `<div><small>يصير</small><b class="zero" id="bec">${systemQty(r) + r.qty}</b></div>` : ''}` : ''}</div><small id="qn" class="warn">${editNote(r)}</small>${elsewhereNote(r)}${codes(r)}${chooseCount(r)}<div class="bt">${mainButtons(r)}</div><div class="lk">${moveLink(r)}</div></div></div></div>`
+  );
+}
+
+/* تغيير الصورة: اختيار أو سحب */
+/* الصورة الجديدة تنزل كاملة بمربع 400×400 أبيض، نفس قياس صور النظام */
+const say = t => {
+  $('#ts').innerHTML = `<div class="toast">${t}</div>`;
+  clearTimeout(tm);
+  tm = setTimeout(() => ($('#ts').innerHTML = ''), 6000);
+};
+/* سحب صورة من الحاسبة وفلتها على المادة، بالقائمة أو بالنافذة */
+let dz = null;
+const hot = e => {
+    const n = $('#ov').innerHTML ? null : e && e.target.closest?.('[data-id]');
+    if (n != dz) {
+      dz?.classList.remove('hot');
+      dz = n;
+      dz?.classList.add('hot');
+    }
+    return n;
+  },
+  own = () => document.documentElement.dataset.own;
+addEventListener('dragstart', () => (document.documentElement.dataset.own = 1));
+addEventListener('dragend', () => {
+  delete document.documentElement.dataset.own;
+  hot();
+});
+addEventListener('dragover', e => {
+  e.preventDefault();
+  e.dataTransfer.dropEffect = !own() && hot(e) ? 'copy' : 'none';
+});
+addEventListener('dragleave', e => {
+  if (!e.relatedTarget) hot();
+});
+addEventListener('drop', e => {
+  e.preventDefault();
+  const n = hot(e);
+  hot();
+  if (own() || !n) return;
+  const r = get(+n.dataset.id),
+    f = [...e.dataTransfer.files].find(f => f.type.startsWith('image/'));
+  if (r.st) return say('هاي خلصت. رجّعها للمراجعة وبعدها غيّر صورتها');
+  if (!f) return say('هذا مو ملف صورة. نزّل الصورة على الحاسبة واسحبها');
+  swapPhoto(r.id, f);
+});
+function swapPhoto(id, f) {
+  if (!f) return;
+  const u = URL.createObjectURL(f),
+    i = new Image();
+  i.onerror = () => {
+    URL.revokeObjectURL(u);
+    say('الصورة ما انفتحت، جرّب غيرها');
+  };
+  i.onload = () => {
+    const c = document.createElement('canvas');
+    c.width = c.height = SETTINGS.photoPx;
+    const g = c.getContext('2d'),
+      k = SETTINGS.photoPx / Math.max(i.width, i.height),
+      w = i.width * k,
+      h = i.height * k;
+    g.fillStyle = '#fff';
+    g.fillRect(0, 0, c.width, c.height);
+    g.imageSmoothingQuality = 'high';
+    g.drawImage(i, (c.width - w) / 2, (c.height - h) / 2, w, h);
+    URL.revokeObjectURL(u);
+    const d = c.toDataURL('image/jpeg', 0.88);
+    act('تغيرت الصورة', () => {
+      const r = get(id);
+      if (r) Object.assign(r, { fix: d, fixId: DATA.addPhoto(d) });
+    });
+  };
+  i.src = u;
+}
+
+/* شريط الأيام والروزنامة */
+function closeItem() {
+  editing = 0;
+  V.cur = 0;
+  draw();
+}
+function day(a, b = a) {
+  V.a = a;
+  V.b = b;
+  V.cur = 0;
+  draw();
+}
+const CAL =
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.500" y="5" width="17" height="15.500" rx="3"/><path d="M3.500 10h17M8 3v4M16 3v4"/></svg>',
+  AR = x =>
+    `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${x > 0 ? 'M9 5l7 7-7 7' : 'M15 5l-7 7 7 7'}"/></svg>`;
+const countsOf = d => R.filter(r => r.s == V.store && (!d || r.ds.includes(d))),
+  countOn = d => countsOf(d).filter(r => (V.tab == 'done' ? r.st : !r.st)).length,
+  addDays = (d, n) => {
+    const x = new Date(d + 'T12:00');
+    x.setDate(x.getDate() + n);
+    return x.toLocaleDateString('en-CA');
+  },
+  loc = (d, o) => new Date(d + 'T12:00').toLocaleDateString('ar-IQ-u-nu-latn', o);
+
+const word = () => (V.tab == 'done' ? 'خلص' : 'باقي'),
+  dayBadge = n => (n ? `<i>${n}</i>` : V.tab == 'done' ? '' : '<i class="z">✓</i>');
+
+function pop(x) {
+  V.pop = x === undefined ? !V.pop : x;
+  V.rg = null;
+  V.cm = (V.b || V.a || iso()).slice(0, 7);
+  draw();
+}
+function month(n) {
+  const d = new Date(V.cm + '-15T12:00');
+  d.setMonth(d.getMonth() + n);
+  V.cm = d.toLocaleDateString('en-CA').slice(0, 7);
+  draw();
+}
+function pickDay(d) {
+  if (V.rg === null) {
+    V.pop = false;
+    return day(d);
+  }
+  if (!V.rg) {
+    V.rg = d;
+    return draw();
+  }
+  const [a, b] = [V.rg, d].sort();
+  V.pop = false;
+  V.rg = null;
+  day(a, b);
+}
+function cal() {
+  const f = V.cm + '-01',
+    s0 = (new Date(f + 'T12:00').getDay() + 1) % 7,
+    n = new Date(+V.cm.slice(0, 4), +V.cm.slice(5), 0).getDate(),
+    t = iso(),
+    C = [];
+  for (let i = 0; i < s0; i++) C.push('<b></b>');
+  for (let i = 1; i <= n; i++) {
+    const d = V.cm + '-' + String(i).padStart(2, '0'),
+      k = countOn(d),
+      h = countsOf(d).length,
+      on = V.rg ? d == V.rg : (V.a || V.b) && d >= (V.a || '') && d <= (V.b || t);
+    C.push(
+      `<button class="${on ? 'on' : ''} ${d == t ? 'td' : ''} ${h ? 'h' : ''}" ${d > t ? 'disabled' : ''} onclick="pickDay('${d}')" aria-label="${loc(d, { day: 'numeric', month: 'long' })}${h ? '، ' + word() + ' ' + k : ''}">${i}${h ? dayBadge(k) : ''}</button>`,
+    );
+  }
+  return `<div class="pp" role="dialog" aria-label="اختار التاريخ"><div class="pq2"><button class="${!V.a && !V.b ? 'on' : ''}" onclick="V.pop=false;day('')">كل الأيام ${dayBadge(countOn())}</button><button class="${V.a == t && V.b == t ? 'on' : ''}" onclick="V.pop=false;day('${t}')">اليوم ${dayBadge(countOn(t))}</button><button class="${V.rg !== null ? 'on' : ''}" onclick="V.rg=V.rg===null?'':null;draw()">من - إلى</button></div>
+ <div class="mh"><button onclick="month(-1)" aria-label="الشهر السابق">${AR(1)}</button><b>${V.rg === null ? loc(f, { month: 'long', year: 'numeric' }) : V.rg ? 'اختار آخر يوم' : 'اختار أول يوم'}</b><button onclick="month(1)" ${V.cm >= t.slice(0, 7) ? 'disabled' : ''} aria-label="الشهر الجاي">${AR(-1)}</button></div>
+ <div class="mg">${['سبت', 'أحد', 'اثن', 'ثلث', 'أرب', 'خمس', 'جمع'].map(x => `<small>${x}</small>`).join('')}${C.join('')}</div></div>`;
+}
+function days() {
+  const t = iso(),
+    one = V.a && V.a == V.b;
+  let h = '';
+  {
+    const w = Array.from({ length: SETTINGS.daysInStrip }, (_, n) => addDays(t, -n));
+    h = `<div class="d2"><button class="a ${!V.a && !V.b ? 'on' : ''}" onclick="day('')"><small>الكل</small><b>${countOn() || (V.tab == 'done' ? 0 : '✓')}</b></button>${w
+      .map(d => {
+        const k = countOn(d),
+          H = countsOf(d).length;
+        return `<button class="${one && V.a == d ? 'on' : ''} ${H ? '' : 'no'}" onclick="day('${d}')" aria-label="${dayName(d)} ${dayMonth(d)}"><small>${d == t ? 'اليوم' : loc(d, { weekday: 'long' }).replace('ال', '')}</small><div><b>${+d.slice(8)}</b>${H ? dayBadge(k) : ''}</div></button>`;
+      })
+      .join(
+        '',
+      )}<button class="c ${(!one && (V.a || V.b)) || (one && !w.includes(V.a)) ? 'on' : ''}" onclick="pop()" aria-label="الروزنامة" aria-expanded="${!!V.pop}">${CAL}</button></div>`;
+  }
+  $('#dy').innerHTML = h + (V.pop ? cal() : '');
+}
+document.addEventListener(
+  'pointerdown',
+  e => {
+    if (V.pop && !e.target.closest('#dy')) pop(false);
+  },
+  true,
+);
+
+/* رسم الشاشة */
+const tellSystem = () => {
+  if (parent != window) parent.postMessage({ type: 'azawi-jard', left: R.filter(r => !r.st).length }, '*');
+};
+function draw() {
+  tellSystem();
+  days();
+  const l = list(),
+    n = same().length;
+  $('#sg').innerHTML = ['main', 'tay']
+    .map(
+      k => `<button class="${V.store == k ? 'on' : ''}" aria-pressed="${V.store == k}" onclick="setStore('${k}')">${SN[k]}</button>`,
+    )
+    .join('');
+  $('#tb').innerHTML = [
+    ['todo', 'باقي ' + (todo().length + n)],
+    ['done', 'خلص ' + done().length],
+  ]
+    .map(
+      ([k, x]) =>
+        `<button class="${V.tab == k ? 'on' : ''}" aria-pressed="${V.tab == k}" onclick="V.tab='${k}';V.cur=0;draw()">${x}</button>`,
+    )
+    .join('');
+
+  const sc = () => [$('#ls'), ...document.querySelectorAll('#ls>div>*')],
+    s0 = sc().map(e => e.scrollTop);
+  $('#ls').innerHTML =
+    (V.tab == 'done' && done().some(r => r.st == 'ok') ? voucherBar() : '') +
+    (l.length
+      ? listHtml(l)
+      : `<div class="e">${V.q ? 'ماكو نتيجة' : V.tab == 'done' ? 'بعد ماكو شي خلص' : !inView().length ? 'ماكو جرد بهذا التاريخ' : n ? 'ماكو شي يحتاج قرارك. باقي بس المطابق.' : '✓ خلصت مراجعة مخزن ' + SN[V.store]}</div>`);
+  sc().forEach((e, i) => (e.scrollTop = s0[i] || 0));
+  $('#md').innerHTML = modal();
+}
+addEventListener('keydown', e => {
+  if (e.key == 'Escape') {
+    if (V.pop) return pop(false);
+    if ($('#ov').innerHTML) $('#ov').innerHTML = '';
+    else if (V.cur) closeItem();
+  }
+  if ((e.ctrlKey || e.metaKey) && e.code == 'KeyZ' && !/INPUT|SELECT/.test(e.target.tagName)) {
+    e.preventDefault();
+    undo();
+  }
+});
+
+/* وصل شي جديد من التلفون: ارسم، إلا إذا محمد دا يكتب بخانة. ينرسم أول ما يطلع منها */
+let waiting = false;
+const typing = () => { const a = document.activeElement; return a && a.tagName == 'INPUT' && a.id != 'q' && a.type != 'file'; };
+function refresh() {
+  if (typing() || document.documentElement.dataset.own) return void (waiting = true);
+  waiting = false;
+  draw();
+}
+addEventListener('focusout', () => setTimeout(() => waiting && refresh(), 60));
+
+/* إكسل بالصور */
+/* إكسل بالصور: ورقتين، المعتمد والباقي. من اليسار لليمين */
+const CRC = Array.from({ length: 256 }, (_, n) => {
+  let c = n;
+  for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+  return c >>> 0;
+});
+function zip(en) {
+  const T = new TextEncoder(),
+    ps = [],
+    ce = [];
+  let off = 0;
+  const a = v => [v & 255, (v >>> 8) & 255],
+    b = v => [v & 255, (v >>> 8) & 255, (v >>> 16) & 255, (v >>> 24) & 255];
+  for (const [n, x] of Object.entries(en)) {
+    const nb = T.encode(n),
+      d = typeof x == 'string' ? T.encode(x) : x;
+    let c = 0xffffffff;
+    for (const z of d) c = CRC[(c ^ z) & 255] ^ (c >>> 8);
+    c = (c ^ 0xffffffff) >>> 0;
+    const m = [
+        ...a(20),
+        ...a(0x800),
+        ...a(0),
+        ...a(0),
+        ...a(0x21),
+        ...b(c),
+        ...b(d.length),
+        ...b(d.length),
+        ...a(nb.length),
+        ...a(0),
+      ],
+      lo = new Uint8Array([...b(0x04034b50), ...m, ...nb]);
+    ps.push(lo, d);
+    ce.push(new Uint8Array([...b(0x02014b50), ...a(20), ...m, ...a(0), ...a(0), ...a(0), ...b(0), ...b(off), ...nb]));
+    off += lo.length + d.length;
+  }
+  const z = ce.reduce((s, c) => s + c.length, 0);
+  return new Blob(
+    [
+      ...ps,
+      ...ce,
+      new Uint8Array([...b(0x06054b50), ...a(0), ...a(0), ...a(ce.length), ...a(ce.length), ...b(z), ...b(off), ...a(0)]),
+    ],
+    { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' },
+  );
+}
+const small = src =>
+  new Promise(ok => {
+    const i = new Image();
+    i.onload = () => {
+      const k = Math.min(1, 320 / Math.max(i.width, i.height)),
+        c = document.createElement('canvas');
+      c.width = Math.round(i.width * k);
+      c.height = Math.round(i.height * k);
+      c.getContext('2d').drawImage(i, 0, 0, c.width, c.height);
+      const s = atob(c.toDataURL('image/jpeg', 0.8).split(',')[1]);
+      ok({ b: Uint8Array.from(s, x => x.charCodeAt(0)), w: c.width, h: c.height });
+    };
+    i.onerror = () => ok(null);
+    i.src = src;
+  });
+const COL = [
+  ['Photo', 13],
+  ['Name', 40],
+  ['Size', 14],
+  ['Counted', 11],
+  ['System', 11],
+  ['Difference', 12],
+  ['SKU', 13],
+  ['Barcode', 18],
+  ['Packing', 10],
+  ['Location', 16],
+  ['Employee', 22],
+  ['Count date', 15],
+  ['Status', 15],
+  ['Approved by', 14],
+  ['Approved date', 15],
+  ['Added', 10],
+  ['Voucher No.', 14],
+  ['Type', 12],
+  ['First count', 12],
+  ['Count edited by', 16],
+];
+const ser = d => Date.UTC(+d.slice(0, 4), d.slice(5, 7) - 1, +d.slice(8)) / 864e5 + 25569,
+  excelRow = r => {
+    const i = r.sku && item(r.sku),
+      t = twins(r).length;
+    return [
+      '',
+      name(r),
+      i && !num(i.name).includes(r.size) ? num(i.name).pop() || '' : r.size,
+      r.qty,
+      i ? expected(r) : '',
+      i && !t && r.kd != 'new' ? difference(r) : '',
+      i ? i.sku : r.nsku || '',
+      i ? i.bar : r.nbar || '',
+      +r.pack || '',
+      r.p,
+      r.w,
+      r.ds.length > 1 ? r.ds.join(' + ') : ser(r.ds[0]),
+      r.isNew
+        ? 'New item'
+        : r.st == 'ok'
+          ? 'Approved'
+          : r.st == 'back'
+            ? 'Recount'
+            : t
+              ? 'Counted twice'
+              : i
+                ? r.kd == 'new'
+                  ? 'New goods'
+                  : difference(r)
+                    ? 'Difference'
+                    : 'Match'
+                : 'New size',
+      r.st == 'ok' ? r.by : '',
+      r.st == 'ok' ? ser(r.bd) : '',
+      r.st == 'ok' && ready(r) && add(r) > 0 ? add(r) : '',
+      r.vn || '',
+      r.kd == 'new' ? 'New goods' : 'Count',
+      r.q0 ?? '',
+      r.qe || '',
+    ];
+  };
+async function photoWorkbook() {
+  const X = v => String(v ?? '').replace(/[&<>"]/g, c => '&#' + c.charCodeAt(0) + ';'),
+    A = 'ABCDEFGHIJKLMNOPQRST',
+    H = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n',
+    O = 'http://schemas.openxmlformats.org/',
+    F = {},
+    sh = [
+      ['Approved', inView().filter(r => r.st == 'ok')],
+      ['Not approved', inView().filter(r => r.st != 'ok')],
+    ];
+  let m = 0;
+  const cell = (v, q, s) =>
+      typeof v == 'number'
+        ? `<c r="${q}" s="${s}"><v>${v}</v></c>`
+        : `<c r="${q}" s="${s}" t="inlineStr"><is><t xml:space="preserve">${X(v)}</t></is></c>`,
+    rel = l =>
+      H +
+      `<Relationships xmlns="${O}package/2006/relationships">${l.map(([i, t, g]) => `<Relationship Id="${i}" Type="${O}officeDocument/2006/relationships/${t}" Target="${g}"/>`).join('')}</Relationships>`;
+  F['[Content_Types].xml'] = '';
+  F['_rels/.rels'] = rel([['rId1', 'officeDocument', 'xl/workbook.xml']]);
+  F['xl/workbook.xml'] =
+    H +
+    `<workbook xmlns="${O}spreadsheetml/2006/main" xmlns:r="${O}officeDocument/2006/relationships"><bookViews><workbookView/></bookViews><sheets>${sh.map(([n], i) => `<sheet name="${n}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join('')}</sheets></workbook>`;
+  F['xl/_rels/workbook.xml.rels'] = rel([
+    ...sh.map((_, i) => ['rId' + (i + 1), 'worksheet', `worksheets/sheet${i + 1}.xml`]),
+    ['rId9', 'styles', 'styles.xml'],
+  ]);
+  F['xl/styles.xml'] =
+    H +
+    `<styleSheet xmlns="${O}spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="164" formatCode="yyyy\\-mm\\-dd"/></numFmts><fonts count="3"><font><sz val="12"/><name val="Calibri"/></font><font><b/><sz val="12"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font><font><b/><sz val="14"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFF37221"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left/><right/><top/><bottom style="thin"><color rgb="FFD9D2CB"/></bottom><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="6"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf><xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf><xf numFmtId="0" fontId="2" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf><xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf><xf numFmtId="164" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+  for (let q = 0; q < sh.length; q++) {
+    const L_ = sh[q][1],
+      pi = [],
+      an = [];
+    for (let i = 0; i < L_.length; i++) {
+      const g = await small(pic(L_[i]));
+      if (!g) continue;
+      m++;
+      F[`xl/media/image${m}.jpeg`] = g.b;
+      pi.push(['rId' + (pi.length + 1), 'image', `../media/image${m}.jpeg`]);
+      const k = Math.min(84 / g.w, 104 / g.h),
+        w = Math.round(g.w * k),
+        h = Math.round(g.h * k),
+        E = 9525;
+      an.push(
+        `<xdr:oneCellAnchor><xdr:from><xdr:col>0</xdr:col><xdr:colOff>${Math.round((96 - w) / 2) * E}</xdr:colOff><xdr:row>${i + 1}</xdr:row><xdr:rowOff>${Math.round((112 - h) / 2) * E}</xdr:rowOff></xdr:from><xdr:ext cx="${w * E}" cy="${h * E}"/><xdr:pic><xdr:nvPicPr><xdr:cNvPr id="${pi.length + 1}" name="Photo ${i + 1}" descr="${X(name(L_[i]))}"/><xdr:cNvPicPr><a:picLocks noChangeAspect="1"/></xdr:cNvPicPr></xdr:nvPicPr><xdr:blipFill><a:blip r:embed="rId${pi.length}"/><a:stretch><a:fillRect/></a:stretch></xdr:blipFill><xdr:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${w * E}" cy="${h * E}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr></xdr:pic><xdr:clientData/></xdr:oneCellAnchor>`,
+      );
+    }
+    F[`xl/worksheets/sheet${q + 1}.xml`] =
+      H +
+      `<worksheet xmlns="${O}spreadsheetml/2006/main" xmlns:r="${O}officeDocument/2006/relationships"><sheetViews><sheetView workbookViewId="0"${q ? '' : ' tabSelected="1"'}><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${COL.map((c, i) => `<col min="${i + 1}" max="${i + 1}" width="${c[1]}" customWidth="1"/>`).join('')}</cols><sheetData><row r="1" ht="26" customHeight="1">${COL.map((c, i) => cell(c[0], A[i] + 1, 1)).join('')}</row>${L_.map(
+        (r, i) =>
+          `<row r="${i + 2}" ht="84" customHeight="1">${excelRow(r)
+            .map((v, k) =>
+              cell(v, A[k] + (i + 2), k > 1 && k < 6 ? 3 : k == 1 ? 2 : (k == 11 || k == 14) && typeof v == 'number' ? 5 : 4),
+            )
+            .join('')}</row>`,
+      ).join(
+        '',
+      )}</sheetData>${L_.length ? `<autoFilter ref="A1:T${L_.length + 1}"/>` : ''}${pi.length ? '<drawing r:id="rId1"/>' : ''}</worksheet>`;
+    if (pi.length) {
+      F[`xl/worksheets/_rels/sheet${q + 1}.xml.rels`] = rel([['rId1', 'drawing', `../drawings/drawing${q + 1}.xml`]]);
+      F[`xl/drawings/drawing${q + 1}.xml`] =
+        H +
+        `<xdr:wsDr xmlns:xdr="${O}drawingml/2006/spreadsheetDrawing" xmlns:a="${O}drawingml/2006/main" xmlns:r="${O}officeDocument/2006/relationships">${an.join('')}</xdr:wsDr>`;
+      F[`xl/drawings/_rels/drawing${q + 1}.xml.rels`] = rel(pi);
+    }
+  }
+  const ct = 'application/vnd.openxmlformats-officedocument.';
+  F['[Content_Types].xml'] =
+    H +
+    `<Types xmlns="${O}package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="jpeg" ContentType="image/jpeg"/><Override PartName="/xl/workbook.xml" ContentType="${ct}spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="${ct}spreadsheetml.styles+xml"/>${sh.map((x, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="${ct}spreadsheetml.worksheet+xml"/>${x[1].length ? `<Override PartName="/xl/drawings/drawing${i + 1}.xml" ContentType="${ct}drawing+xml"/>` : ''}`).join('')}</Types>`;
+  return zip(F);
+}
+/* المعاينة جوة تطبيق كلود تمنع التنزيل بدون أي رسالة. هناك localStorage هم ممنوع، فنعرفها منه */
+const downloadsBlocked = (() => {
+  try {
+    localStorage.getItem('x');
+    return false;
+  } catch {
+    return true;
+  }
+})();
+const fileSpan = () =>
+  (V.store == 'main' ? 'Main' : 'Tayaran') + '_' + (V.a || V.b ? [...new Set([V.a || 'start', V.b || iso()])].join('_to_') : 'all_days');
+function saveFile(blob, name) {
+  if (downloadsBlocked) return say('معاينة كلود تمنع التنزيل. نزّل ملف التجربة على الحاسبة وافتحه بكروم، وهناك ينزل');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 9000);
+  say('✓ نزل الملف: ' + L(name));
+}
+async function excel() {
+  const b = $('#xl');
+  b.disabled = true;
+  b.textContent = 'يجهز...';
+  try {
+    saveFile(await photoWorkbook(), `Stocktake_${fileSpan()}.xlsx`);
+  } catch {
+    say('الملف ما انسوى، جرّب مرة ثانية');
+  } finally {
+    b.disabled = false;
+    b.textContent = '⬇ Excel بالصور';
+  }
+}
+
+/* ملفات ونسخ دفترة (إضافة بس) */
+/* ملفات دفترة: ورقة وحدة، عناوين واضحة، والمعتمد بس */
+function plainWorkbook(H_, rows) {
+  const X = v => String(v ?? '').replace(/[&<>"]/g, c => '&#' + c.charCodeAt(0) + ';'),
+    h = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n',
+    O = 'http://schemas.openxmlformats.org/',
+    c = (v, q) =>
+      typeof v == 'number' ? `<c r="${q}"><v>${v}</v></c>` : `<c r="${q}" t="inlineStr"><is><t>${X(v)}</t></is></c>`;
+  return zip({
+    '[Content_Types].xml':
+      h +
+      `<Types xmlns="${O}package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>`,
+    '_rels/.rels':
+      h +
+      `<Relationships xmlns="${O}package/2006/relationships"><Relationship Id="rId1" Type="${O}officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`,
+    'xl/workbook.xml':
+      h +
+      `<workbook xmlns="${O}spreadsheetml/2006/main" xmlns:r="${O}officeDocument/2006/relationships"><sheets><sheet name="Daftra" sheetId="1" r:id="rId1"/></sheets></workbook>`,
+    'xl/_rels/workbook.xml.rels':
+      h +
+      `<Relationships xmlns="${O}package/2006/relationships"><Relationship Id="rId1" Type="${O}officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>`,
+    'xl/worksheets/sheet1.xml':
+      h +
+      `<worksheet xmlns="${O}spreadsheetml/2006/main"><cols>${H_.map((x, i) => `<col min="${i + 1}" max="${i + 1}" width="${x[1]}" customWidth="1"/>`).join('')}</cols><sheetData>${[H_.map(x => x[0]), ...rows].map((r, y) => `<row r="${y + 1}">${r.map((v, x) => c(v, 'ABCDEFG'[x] + (y + 1))).join('')}</row>`).join('')}</sheetData></worksheet>`,
+  });
+}
+/* نفس المادة: أماكن مختلفة تنجمع، ونفس المكان ياخذ الأحدث */
+function daftraRows() {
+  const ok = inView().filter(r => r.st == 'ok'),
+    G = {},
+    N = {};
+  for (const r of ok.filter(r => ready(r) && !r.vn)) {
+    const k = r.sku || r.nsku,
+      g = (G[k] = G[k] || { n: name(r), p: {}, w: 0, b: 0 }),
+      o = g.p[r.p];
+    if (r.sku && r.kd != 'new') g.b = Math.max(g.b, expected(r));
+    if (r.kd == 'new') g.w += r.qty;
+    else if (!o || r.ds.at(-1) + r.t > o.ds.at(-1) + o.t) g.p[r.p] = r;
+    if (!r.sku) N[k] = [name(r), r.nsku, r.nbar, 1, 1];
+  }
+  const A = Object.entries(G).map(([k, g]) => {
+    const l = Object.values(g.p),
+      q = l.length ? l.reduce((s, r) => s + r.qty, 0) - g.b : 0;
+    return [k, g.n, Math.max(0, q) + g.w, Math.min(0, q)];
+  });
+  return {
+    cnt: A.filter(x => x[2] > 0),
+    less: A.filter(x => x[3] < 0).map(x => [x[0], x[1], x[3]]),
+    nu: Object.values(N),
+    miss: ok.filter(r => !ready(r)),
+    vn: ok.filter(r => r.vn).length,
+    left: inView().filter(r => r.st != 'ok').length,
+  };
+}
+const span = () =>
+  !V.a && !V.b
+    ? 'كل الأيام'
+    : V.a == V.b
+      ? dayName(V.a) + ' ' + L(dayMonth(V.a))
+      : (V.a ? 'من ' + L(dayMonth(V.a)) : 'من البداية') + ' إلى ' + (V.b ? L(dayMonth(V.b)) : 'اليوم');
+function openDaftra() {
+  const d = daftraRows(),
+    files = (k, t, n) => `<b>${t} (${n})</b><div class="dl2"><button class="y" onclick="downloadDaftra('${k}','csv')">⬇ CSV</button><button class="g" onclick="downloadDaftra('${k}','xlsx')">⬇ Excel</button></div>`;
+  $('#ov').innerHTML =
+    `<div class="md" onclick="if(event.target==this)$('#ov').innerHTML=''"><div class="dd" role="dialog" aria-label="إذن دفترة"><h2>إذن إضافة لدفترة · مخزن ${SN[V.store]}</h2><div class="sp2">${span()}</div>
+ ${d.left ? `<div class="wn"><b>باقي ${d.left} بعدها ما معتمدة، ما تنزل بالملف.</b></div>` : ''}
+ ${d.vn ? `<small>${d.vn} عليها رقم إذن، نازلة من قبل وما تنزل مرة ثانية.</small>` : ''}
+ ${d.cnt.length ? `<table><tr><th>المادة</th><th>SKU</th><th>تنضاف</th></tr>${d.cnt.map(([k, n, q]) => `<tr><td>${nm(n)}${d.nu.some(x => x[1] == k) ? ' <b class="warn">جديدة</b>' : ''}</td><td>${L(k)}</td><td><b>${L('+' + q)}</b></td></tr>`).join('')}</table>` : `<div class="e" style="padding:14px">${d.vn ? 'كل الزيادة نازلة بدفترة' : 'ماكو زيادة معتمدة بهذا التاريخ.'}</div>`}
+ ${d.less.length ? `<div class="wn ls2"><b>ناقص، تنبيه بس وما ينضاف:</b>${d.less.map(([k, n, q]) => `<div><span>${nm(n)}</span><b class="neg">${-q}</b></div>`).join('')}</div>` : ''}
+ ${d.miss.length ? `<div class="wn"><b>ينقصها SKU أو باركود، ما تنزل:</b>${d.miss.map(r => `<button class="l" onclick="$('#ov').innerHTML='';V.tab='done';V.cur=${r.id};draw()">${nm(name(r))}</button>`).join('')}</div>` : ''}
+ ${d.nu.length ? `<div>${files('nu', '1. المواد الجديدة', d.nu.length)}<small>ارفعه أول: المخزون ← المنتجات والخدمات ← استيراد</small></div>` : ''}
+ ${d.cnt.length ? `<div>${files('cnt', (d.nu.length ? '2. ' : '') + 'مواد إذن الإضافة', d.cnt.length)}${d.cnt.length > SETTINGS.daftraMax ? `<small class="neg">دفترة تقبل ${SETTINGS.daftraMax} مادة بالإذن. اختار أيام أقل.</small>` : ''}<small class="neg">بيه الزيادة بس. لا ترفعه بـ«إدارة الجرد» مال دفترة، لأن هناك ينحسب عدد كامل.</small><button class="l" id="cp" onclick="copyDaftra()">إذا دفترة ما قبلت الملف: انسخ المواد</button></div><small>بعد ما تحفظ الإذن بدفترة، اكتب رقمه بقائمة «خلص».</small>` : ''}<button class="g" onclick="$('#ov').innerHTML=''">إغلاق</button></div></div>`;
+}
+async function copyDaftra() {
+  const t = daftraRows()
+    .cnt.map(x => x[0] + '\t' + x[2])
+    .join('\n');
+  let ok = false;
+  try {
+    await navigator.clipboard.writeText(t);
+    ok = true;
+  } catch {
+    const a = document.createElement('textarea');
+    a.value = t;
+    a.style.cssText = 'position:fixed;opacity:0';
+    document.body.append(a);
+    a.select();
+    ok = document.execCommand('copy');
+    a.remove();
+  }
+  const b = $('#cp');
+  if (b) b.textContent = ok ? '✓ انتسخت. بإذن الإضافة: السهم يم «إضافة»، لصق من ورقة' : 'ما انتسخت، نزّل الملف';
+}
+/* CSV: بعلامة UTF-8 حتى الإكسل يقرا العربي صح */
+const csvFile = rows =>
+  new Blob(['\uFEFF' + rows.map(r => r.map(v => (/[",\r\n]/.test(v) ? '"' + String(v).replace(/"/g, '""') + '"' : v)).join(',')).join('\r\n') + '\r\n'], {
+    type: 'text/csv;charset=utf-8',
+  });
+/* k: nu = المواد الجديدة، cnt = مواد إذن الإضافة */
+function downloadDaftra(k, type) {
+  const d = daftraRows(),
+    cols =
+      k == 'nu'
+        ? [['Name', 44], ['Product Code', 16], ['Barcode', 18], ['Type', 8], ['Track Stock', 12]]
+        : [['Product Code', 16], ['Quantity', 12]],
+    rows = k == 'nu' ? d.nu : d.cnt.map(x => [x[0], x[2]]);
+  saveFile(type == 'csv' ? csvFile([cols.map(c => c[0]), ...rows]) : plainWorkbook(cols, rows), `Daftra_${k == 'nu' ? 'New_items' : 'Add_stock'}_${fileSpan()}.${type}`);
+}
+
+/* التشغيل */
+/* الحاسبة تبقى مفتوحة بالليل: من يتغير اليوم، «اليوم» ينتقل وحده إذا ما فاتح مادة */
+let today = iso();
+setInterval(() => {
+  if (iso() == today) return;
+  const old = today;
+  today = iso();
+  if (V.a == old && V.b == old && !V.cur && !$('#ov').innerHTML) day(today);
+}, 30000);
+day(today);
+DATA.start();
+</script></body></html>

@@ -1,0 +1,1690 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta name="robots" content="noindex, nofollow"><script>if(parent===window)location.replace('/');</script><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#15100d">
+<title>جرد الموظفين - AZAWI</title>
+<style>:root {
+  --bg: #15100d;
+  --card: #211915;
+  --k: #2b211b;
+  --line: #54463a;
+  --tx: #f6eee7;
+  --mut: #b5a99d;
+  --or: #f37221;
+  --ink: #1b0b00;
+  --ok: #37c98b;
+  --okt: #37c98b;
+  --bad: #ff8674;
+  --fld: #120d0a;
+  --ac: #ffc089;
+  --soft: #4a2f16;
+  --dash: #7d6550;
+  --in: #1a1410;
+  color-scheme: dark;
+}
+[data-theme='light'] {
+  --bg: #fff;
+  --card: #f4f6f8;
+  --k: #e9edf1;
+  --line: #b9c2cc;
+  --tx: #0f1419;
+  --mut: #5f6b77;
+  --okt: #147547;
+  --bad: #c22e25;
+  --fld: #fff;
+  --ac: #a34708;
+  --soft: #fde6d6;
+  --dash: #d08a5c;
+  --in: #fff;
+  color-scheme: light;
+}
+* {
+  box-sizing: border-box;
+  margin: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+[hidden] {
+  display: none !important;
+}
+html,
+body {
+  overflow-x: hidden;
+  overflow-x: clip;
+  max-width: 100%;
+}
+body {
+  background: var(--bg);
+  color: var(--tx);
+  font:
+    17px/1.4 system-ui,
+    -apple-system,
+    'SF Arabic',
+    'Segoe UI',
+    sans-serif;
+}
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+button {
+  border: 0;
+  background: none;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+:focus-visible {
+  outline: 3px solid var(--or);
+  outline-offset: 2px;
+}
+.w {
+  max-width: 560px;
+  margin: auto;
+  padding: 10px 12px 120px;
+}
+.bar {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.pill {
+  background: var(--card);
+  border-radius: 99px;
+  padding: 0 16px;
+  min-height: 44px;
+  font-size: 15px;
+}
+.pill.on {
+  background: var(--tx);
+  color: var(--in);
+  font-weight: 700;
+}
+h1 {
+  font-size: 26px;
+  margin: 22px 0 14px;
+}
+.big {
+  display: block;
+  width: 100%;
+  background: var(--card);
+  border-radius: 20px;
+  min-height: 110px;
+  font-size: 27px;
+  font-weight: 800;
+  margin-bottom: 10px;
+}
+.shoot {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+  background: var(--or);
+  color: var(--ink);
+  border-radius: 22px;
+  min-height: 104px;
+  font-size: 25px;
+  font-weight: 800;
+  cursor: pointer;
+  overflow: hidden;
+}
+.shoot svg {
+  width: 42px;
+}
+.shoot input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+.shoot:focus-within {
+  outline: 3px solid #fff;
+}
+.live {
+  position: relative;
+  display: block;
+  margin: 0 auto;
+  height: 46dvh;
+  aspect-ratio: 3/4;
+  max-width: 100%;
+  background: #000;
+  border-radius: 20px;
+  overflow: hidden;
+  padding: 0;
+}
+.live video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.g {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 14px;
+  align-items: start;
+}
+.c {
+  background: var(--card);
+  border-radius: 16px;
+  padding: 5px;
+  border: 2px solid transparent;
+  min-width: 0;
+}
+.c.k {
+  border-color: var(--ok);
+}
+.p {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+}
+.p img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 11px;
+  display: block;
+}
+.p em {
+  position: absolute;
+  top: 5px;
+  inset-inline-start: 5px;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--ok);
+  color: #06230f;
+  font-style: normal;
+  font-weight: 800;
+}
+.c:not(.k) em {
+  display: none;
+}
+input.t {
+  display: block;
+  width: 100%;
+  height: 50px;
+  border-radius: 11px;
+  border: 2px solid var(--line);
+  background: var(--fld);
+  text-align: center;
+  font-size: 22px;
+  font-weight: 700;
+  direction: ltr;
+  padding: 0 4px;
+}
+input.t:focus {
+  border-color: var(--or);
+  outline: 0;
+}
+input.t::placeholder {
+  color: var(--mut);
+  font-weight: 400;
+  font-size: 16px;
+}
+.p > i {
+  position: absolute;
+  inset-inline-start: 0;
+  top: 0;
+  border-radius: 11px 0 11px 0;
+  padding: 2px 8px;
+  font-style: normal;
+  font-size: 13px;
+  font-weight: 700;
+}
+html[dir='rtl'] .p > i {
+  border-radius: 0 11px 0 11px;
+}
+.p em {
+  top: auto !important;
+  bottom: auto;
+  inset-inline-start: auto !important;
+  inset-inline-end: 5px;
+  top: 5px !important;
+}
+.seg {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.seg button {
+  min-height: 52px;
+  border-radius: 13px;
+  background: var(--k);
+  font-weight: 700;
+  font-size: 18px;
+  color: var(--mut);
+}
+.seg .main.on {
+  background: #ffd9b0;
+  color: #4a2400;
+}
+.seg .tay.on {
+  background: #a9d4ff;
+  color: #062a4d;
+}
+.bar {
+  gap: 6px;
+}
+.bar .pill {
+  flex: none;
+  padding: 0 12px;
+  white-space: nowrap;
+}
+.bar .seg {
+  flex: 1;
+  gap: 3px;
+  background: var(--k);
+  border-radius: 99px;
+  padding: 3px;
+  min-width: 0;
+}
+.bar .seg button {
+  min-height: 44px;
+  font-size: 15px;
+  border-radius: 99px;
+  background: none;
+  padding: 0 2px;
+}
+.bar .seg .main.on {
+  background: #ffd9b0;
+}
+.bar .seg .tay.on {
+  background: #a9d4ff;
+}
+.p b,
+.p small {
+  display: block;
+  text-align: center;
+  overflow: hidden;
+}
+.p b {
+  font-size: 15px;
+  line-height: 1.3;
+  margin-top: 5px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.p small {
+  color: var(--or);
+  font-size: 16px;
+  font-weight: 700;
+  padding-bottom: 3px;
+  overflow-wrap: anywhere;
+}
+.p .no {
+  color: var(--mut);
+  font-weight: 400;
+  font-size: 14px;
+}
+input.nm {
+  direction: rtl;
+  font-size: 20px;
+}
+.nms p {
+  color: var(--mut);
+  font-size: 15px;
+  margin: 8px 0 2px;
+}
+.nms p.ok {
+  color: var(--okt);
+  font-weight: 700;
+  font-size: 17px;
+}
+.nms p.nw {
+  color: var(--ac);
+}
+.az {
+  width: 100%;
+  min-height: 44px;
+  margin-top: 5px;
+  border-radius: 10px;
+  border: 1.5px dashed var(--dash);
+  color: var(--ac);
+  font-weight: 700;
+  font-size: 14px;
+  padding: 0;
+}
+
+.two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.go {
+  width: 100%;
+  min-height: 60px;
+  border-radius: 16px;
+  background: var(--or);
+  color: var(--ink);
+  font-weight: 800;
+  font-size: 20px;
+  margin-top: 16px;
+}
+.dup {
+  color: var(--bad);
+  font-size: 14px;
+  margin-top: 4px;
+}
+.e {
+  color: var(--mut);
+  text-align: center;
+  padding: 40px 10px;
+  grid-column: 1/-1;
+}
+.bot {
+  position: fixed;
+  inset: auto 0 0 0;
+  z-index: 3;
+  padding: 14px 12px calc(12px + env(safe-area-inset-bottom));
+  background: linear-gradient(transparent, var(--bg) 28%);
+}
+.bot .shoot {
+  max-width: 536px;
+  margin: auto;
+  min-height: 76px;
+  font-size: 23px;
+}
+.bot .shoot:active {
+  filter: brightness(1.15);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dr {
+    animation: d 0.3s ease-out;
+  }
+  @keyframes d {
+    from {
+      transform: translateY(-140px);
+      opacity: 0.2;
+    }
+  }
+}
+.b1 {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: #0009;
+  color: #fff;
+  border: 1px solid #ffffff40;
+  flex: none;
+  display: grid;
+  place-items: center;
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  cursor: pointer;
+}
+.b1 svg {
+  width: 23px;
+}
+.b1:active {
+  transform: scale(0.92);
+}
+/* صفحة المنتج: كلها بشاشة وحدة، والصورة تاخذ الباقي */
+#d:not([hidden]) {
+  display: grid;
+  gap: 9px 10px;
+  padding: 10px 12px 12px;
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.hero {
+  position: relative;
+  grid-area: ph;
+  aspect-ratio: 3/4;
+  overflow: hidden;
+  border-radius: 18px;
+  background: #0b0908;
+  touch-action: manipulation;
+}
+.hero img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+#hb {
+  object-fit: cover !important;
+  filter: blur(18px) brightness(0.5);
+  transform: scale(1.2);
+  pointer-events: none;
+}
+#d {
+  grid-template-areas: 'tp tp' 'nm ph' 'sz ph' 'sy ph' 'zr zr' 'q q' 'pl pl' 'en en';
+}
+.hero {
+  width: 152px;
+}
+.top {
+  grid-area: tp;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+}
+.top b {
+  font-size: 18px;
+}
+.sym {
+  grid-area: sy;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 5px;
+  direction: ltr;
+}
+.sym button {
+  height: 44px;
+  border-radius: 10px;
+  background: var(--k);
+  font-weight: 700;
+  font-size: 16px;
+  padding: 0;
+}
+.nmb {
+  grid-area: nm;
+  min-width: 0;
+}
+.szb {
+  grid-area: sz;
+  min-width: 0;
+}
+#zsb {
+  grid-area: zr;
+  min-width: 0;
+  margin: 0;
+}
+#d .two {
+  grid-area: q;
+}
+.plb {
+  grid-area: pl;
+  min-width: 0;
+}
+#d .end {
+  grid-area: en;
+}
+.pn {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  width: 44px;
+  height: 44px;
+  overflow: hidden;
+}
+.pn input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  font-size: 0;
+  cursor: pointer;
+}
+.pn:focus-within {
+  outline: 3px solid var(--or);
+}
+.lb {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  height: 24px;
+  font-size: 15px;
+  white-space: nowrap;
+}
+.lb label {
+  color: var(--mut);
+  flex: none;
+}
+.lb span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.lb span:empty {
+  display: none;
+}
+.lb .ok {
+  color: var(--okt);
+}
+.lb .nw {
+  color: var(--ac);
+  font-weight: 700;
+}
+#d input.t {
+  height: 46px;
+}
+.nmb {
+  position: relative;
+}
+#nms {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  width: min(536px, 100vw - 24px);
+  z-index: 4;
+  display: none;
+  background: var(--card);
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 14px 34px #000c;
+}
+.nmb:focus-within #nms:not(:empty) {
+  display: block;
+}
+.sg {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  text-align: start;
+  min-height: 50px;
+  padding: 6px 14px;
+  font-weight: 600;
+  border-bottom: 1px solid var(--line);
+}
+.sg:active {
+  background: var(--k);
+}
+.sg small {
+  color: var(--mut);
+  font-weight: 400;
+  flex: none;
+}
+.zr {
+  display: flex;
+  gap: 6px;
+  direction: ltr;
+  overflow-x: auto;
+  scrollbar-width: none;
+  min-height: 44px;
+  align-items: center;
+}
+.zr button {
+  flex: none;
+  min-width: 56px;
+  height: 42px;
+  border-radius: 10px;
+  border: 1.5px solid var(--dash);
+  color: var(--ac);
+  font-weight: 700;
+  font-size: 17px;
+  padding: 0 12px;
+}
+.zr .on {
+  background: var(--ok);
+  border-color: var(--ok);
+  color: #06230f;
+}
+.zr p {
+  direction: rtl;
+  width: 100%;
+  color: var(--ac);
+  font-size: 15px;
+}
+.r {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 6px;
+  direction: ltr;
+}
+.r button {
+  height: 44px;
+  background: var(--k);
+  border-radius: 10px;
+  font-weight: 700;
+  font-size: 17px;
+  padding: 0;
+}
+#pl {
+  min-height: 94px;
+  margin-top: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.same {
+  width: 100%;
+  min-height: 44px;
+  border-radius: 12px;
+  background: var(--soft);
+  color: var(--ac);
+  font-weight: 700;
+}
+.same.alt {
+  background: var(--k);
+  color: var(--tx);
+}
+.end {
+  display: flex;
+  gap: 10px;
+  position: sticky;
+  bottom: 0;
+  padding: 6px 0 10px;
+  margin-bottom: -10px;
+  background: var(--bg);
+  z-index: 2;
+}
+.end .go {
+  margin: 0;
+  flex: 1;
+  min-height: 58px;
+}
+.rm {
+  flex: none;
+  min-width: 64px;
+  min-height: 58px;
+  border-radius: 16px;
+  border: 2px solid var(--bad);
+  color: var(--bad);
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  font-size: 17px;
+  padding: 0 12px;
+}
+.rm svg {
+  width: 26px;
+}
+.rm.sure {
+  background: var(--bad);
+  border-color: var(--bad);
+  color: #300;
+}
+.vw {
+  position: fixed;
+  inset: 0;
+  z-index: 9;
+  background: #000;
+  display: grid;
+  place-items: center;
+}
+.vw img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  touch-action: pinch-zoom;
+}
+.vw .b1 {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  font-size: 20px;
+}
+.shoot.new {
+  background: var(--ok);
+  color: #06230f;
+}
+.top b.new {
+  color: var(--okt);
+}
+.whos {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.whos button {
+  min-height: 64px;
+  border-radius: 18px;
+  background: var(--card);
+  font-weight: 700;
+  font-size: 20px;
+  color: var(--mut);
+}
+.whos .on {
+  background: var(--tx);
+  color: var(--in);
+}
+.big.kd small {
+  display: block;
+  font-size: 16px;
+  font-weight: 400;
+  margin-top: 2px;
+}
+.big.kd.cnt {
+  background: var(--or);
+  color: var(--ink);
+}
+.big.kd.new {
+  background: var(--ok);
+  color: #06230f;
+}
+.big.kd:disabled {
+  opacity: 0.35;
+}
+.hint {
+  color: var(--mut);
+  text-align: center;
+  font-size: 14px;
+  margin-top: 6px;
+}
+.hdr {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.th {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: var(--card);
+  border: 1px solid var(--line);
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.th svg {
+  width: 24px;
+}
+.big.kd,
+.shoot {
+  color: var(--ink);
+}
+[data-theme='light'] .bar .b1,
+[data-theme='light'] .top .b1 {
+  background: var(--card);
+  color: var(--tx);
+  border-color: var(--line);
+}
+[data-theme='light'] .c {
+  box-shadow: inset 0 0 0 1px #d3d9e0;
+}
+[data-theme='light'] .whos button:not(.on) {
+  box-shadow: inset 0 0 0 1px #d3d9e0;
+}
+
+#tip { position: fixed; inset-inline: 16px; bottom: 110px; z-index: 99; padding: 14px; border-radius: 14px; text-align: center; font-weight: 700; background: #f37221; color: #140c06; }
+#tip[hidden] { display: none; }
+
+#net { margin: 0 12px 10px; padding: 9px 12px; border-radius: 12px; font-size: 14px; font-weight: 700; background: #5a3d10; color: #ffd98a; }
+#net[hidden] { display: none; }
+.c .bk { display: none; }
+.c.back .bk { display: block; position: absolute; inset-inline: 6px; top: 6px; z-index: 2; padding: 4px; border-radius: 8px; text-align: center; text-decoration: none; font-size: 13px; font-weight: 700; background: #ff5b52; color: #1a0503; }
+.c.sent .p em { opacity: 1; }
+.c.k:not(.sent) .p em { background: #f2b134; }
+.sg img { width: 44px; height: 44px; object-fit: contain; border-radius: 8px; background: #fff; }
+.sg.on { outline: 2px solid var(--or, #f37221); }
+</style></head><body><div class="w" id="w"></div><div class="w" id="d" hidden></div><div class="bot" id="bot" hidden></div>
+<script>/* كل شي يتغير بالمستقبل موجود هنا: الأسماء، المخازن، الغرف، الحدود. الشاشتين يقرون منه.
+   ملاحظة: الرموز ما تنكتب هنا أبداً. الرمز ينفحص بالسيرفر بس. */
+const SETTINGS = {
+  manager: 'محمد',
+  employees: ['حسين', 'عبد الرحمان'],
+  stores: { main: 'الرئيسي', tay: 'طيران' },
+  kinds: { cnt: 'جرد الموجود', new: 'بضاعة جديدة' },
+  rooms: ['M1', 'R3', 'R4', 'R5', 'R6', 'WC'], // أزرار الغرف بالتلفون
+  placePattern: /^(M|R)\d{1,2}(-(ZONE|BIN|[A-Z]\d{0,2}))?$|^WC(-ZONE)?$/, // مثل R5-C5
+  skuPattern: /^[a-z]+-\d{2,}$/i, // مثل FT-172
+  photoPx: 400, // قياس صورة المادة بالنظام
+  daysInStrip: 5, // عدد الأيام بالشريط
+  undoSteps: 50,
+  doubleTapMs: 450, // دوستين سريعة تنحسب دوسة وحدة على أزرار القرار
+  daftraMax: 500, // أكثر عدد مواد تقبله دفترة بالإذن الواحد
+};
+
+/* تلفون الموظف ويا القاعدة:
+   - كل صورة وكل كتابة تنحفظ بالتلفون فوراً، فإذا انسدت الصفحة أو انقطع النت ما يضيع شي.
+   - المادة الكاملة تنرسل وحدها من يطلع من صفحتها، وتعديلها ينرسل هم، لحد ما محمد يقرر عليها.
+   - اللي محمد رجعها «يعدّه من جديد» تطلع بالقائمة وعليها علامة. */
+const LIVE = (() => {
+  const S = parent.JardSync, C = parent.Core, NUM = /\d+(?:[*\/.]\d+)*/g;
+  const list = C.allItems().filter(i => i.name.trim()), clean = s => s.replace(/[#|\n]/g, ' ');
+  /* نفس شكل data/catalog.txt، سطر لكل مادة، حتى يبقى رقم السطر = رقم المادة */
+  const catalog = list.map(i => clean(i.name).replace(NUM, '#') + '|' + (clean(i.name).match(NUM) || []).join('~')).join('\n');
+  let sent = {}, saved = '', busy = false, loaded = false, refused = {};
+  const FIELDS = ['uid', 'photoId', 'g', 'name', 'size', 'qty', 'pack', 'place', 'st', 'kd', 'w', 'at', 'pick', 'replaces', 'again'];
+  const skuOf = o => { const k = known(o); return k.length == 1 ? k[0].sku : k.find(i => i.sku == o.pick)?.sku || null; };
+  const body = o => ({ id: o.uid, at: +o.at, kd: o.kd, s: o.st, w: o.w, sku: skuOf(o), n: o.name.trim(), size: o.size.trim(), qty: +o.qty, pack: +o.pack || 0, p: o.place.trim(), photos: [o.photoId], replaces: o.replaces || null });
+  const key = o => JSON.stringify(body(o));
+  /** مادة جديدة بالقائمة: ينطيها رقم، ويحفظ صورتها */
+  function adopt(o) {
+    if (!o.uid) { o.uid = S.newId('p'); const twin = items.find(x => x != o && x.photo == o.photo && x.photoId); o.photoId = twin ? twin.photoId : S.newId('ph'); if (!twin) S.setPhoto(o.photoId, o.photo).catch(() => tip('ذاكرة التلفون مليانة، الصور ما دا تنحفظ')); }
+  }
+  /** الصورة تبدلت */
+  function newPhoto(l, data) { const id = S.newId('ph'); l.forEach(o => (o.photoId = id)); S.setPhoto(id, data).catch(() => {}); }
+  async function keepLocal() {
+    if (!loaded) return;
+    items.forEach(adopt);
+    const v = { items: items.map(o => Object.fromEntries(FIELDS.map(k => [k, k == 'at' ? +o.at : o[k]]))), sent, lastP };
+    const s = JSON.stringify(v);
+    if (s != saved) { try { await S.kept.put('work', 'phone', v); saved = s; } catch { tip('ذاكرة التلفون مليانة'); } }
+  }
+  const stateOf = o => (sent[o.uid] == key(o) ? 'sent' : complete(o) ? (refused[o.uid] == key(o) ? 'refused' : 'wait') : '');
+  async function send() {
+    if (busy || !loaded) return;
+    busy = true;
+    try {
+      for (const o of [...items]) {
+        if (o.id == cur || !complete(o) || sent[o.uid] == key(o) || refused[o.uid] == key(o)) continue;
+        const k = key(o), b = body(o);
+        if (!sent['p:' + o.photoId]) { await S.sendPhoto(o.photoId, o.photo); sent['p:' + o.photoId] = 1; }
+        const rep = await S.call('store_jard_put', { p_row: b });
+        if (!rep.ok) { refused[o.uid] = k; tip('ما انرسلت: ' + rep.error); } else { sent[o.uid] = k; delete o.again; if (rep.late) tip('محمد قرر على هاي المادة قبل التعديل'); }
+      }
+      for (const uid of Object.keys(sent)) {          // انحذفت من التلفون
+        if (uid.startsWith('p:') || items.some(o => o.uid == uid) || sent[uid] === 'done') continue;
+        const c = S.count(uid);
+        if (!c || (!c.st && !c.gone)) await S.call('store_jard_put', { p_row: { id: uid, del: true } });
+        delete sent[uid];
+      }
+    } catch { /* ماكو نت: ينعاد بعد شوية */ }
+    finally { busy = false; await keepLocal(); marks(); }
+  }
+  /** اللي خلصت من محمد تطلع من قائمة التلفون، واللي رجعها ترجع للقائمة */
+  function fromServer() {
+    if (!loaded || !S.ready()) return;
+    let ch = false;
+    for (const c of S.counts()) {
+      const o = items.find(x => x.uid == c.id);
+      if (o && o.id != cur && (c.st == 'ok' || (c.gone && c.gone != 'worker'))) { items = items.filter(x => x != o); sent[c.id] = 'done'; ch = true; }
+      if (c.st == 'back' && !c.gone && WN && c.w.split(' + ').includes(WN) && !items.some(x => x.replaces == c.id) && !(o && o.id == cur)) {
+        const p = o?.photo || S.photo(c.photos?.[0]);
+        if (!p) continue;
+        const n = { id: id++, uid: S.newId('p'), photoId: c.photos?.[0], photo: p, g: id++, name: o?.name || (c.sku && C.item(c.sku) ? CAT.find(i => i.sku == c.sku)?.fam : c.n) || c.n || '', size: c.size || '', qty: '', pack: c.pack ? String(c.pack) : '', place: (c.p || '').split(' + ')[0], st: c.s, kd: c.kd, w: WN, at: new Date(), pick: c.sku || null, replaces: c.id, again: true };
+        sent['p:' + n.photoId] = 1; if (o) { items = items.filter(x => x != o); sent[c.id] = 'done'; }
+        items.unshift(n); ch = true;
+      }
+    }
+    if (ch && W && !cur) grid();
+    if (ch) keepLocal();
+  }
+  /** علامة الإرسال على كل صورة */
+  function marks() {
+    let w = 0;
+    for (const o of items) { const s = stateOf(o); if (s == 'wait') w++; const e = $('#c' + o.id); if (e) { e.classList.toggle('sent', s == 'sent'); e.classList.toggle('back', !!o.again); } }
+    const n = $('#net'); if (n) { n.hidden = !w; n.textContent = `⇅ ${w} تنتظر النت، باقية بالتلفون وتنرسل وحدها`; }
+  }
+  async function start() {
+    const v = await S.kept.get('work', 'phone');
+    if (v) { sent = v.sent || {}; Object.assign(lastP, v.lastP); for (const o of v.items) { const p = await S.kept.get('photos', o.photoId); if (!p) continue; const g = (o.g || 0); items.push({ ...o, id: id++, photo: p, g: typeof g == 'number' ? 'g' + g : g, at: new Date(o.at) }); } }
+    loaded = true; if (W) grid();
+    S.onChange(fromServer); fromServer();
+    setInterval(() => { keepLocal(); send(); fromServer(); }, 2500);
+    ['pagehide', 'visibilitychange'].forEach(e => document.addEventListener(e, keepLocal)); addEventListener('pagehide', keepLocal);
+    navigator.storage?.persist?.().catch(() => {});
+  }
+  return { catalog, sku: n => list[n]?.sku, start, adopt, newPhoto, kick: () => { keepLocal(); setTimeout(send, 50); }, marks, photoOf: sku => (C.item(sku) ? C.photoUrl(C.item(sku)) : '') };
+})();
+const CATALOG = LIVE.catalog;
+
+
+/* اللون والربط ويا نظام الرئيسي */
+const $ = q => document.querySelector(q);
+/* اللون: نفس مفتاح نظام الرئيسي (azawi.theme)، فالاختيار واحد بكل الشاشات */
+const SUN =
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.200"/><path d="M12 2.500v2.500M12 19v2.500M2.500 12H5M19 12h2.500M5.300 5.300L7 7M17 17l1.700 1.700M5.300 18.700L7 17M17 7l1.700-1.700"/></svg>',
+  MOON =
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.500A8.500 8.500 0 1 1 9.500 4a6.800 6.800 0 0 0 10.500 10.500z"/></svg>';
+let TH = 'dark';
+try {
+  if (localStorage.getItem('azawi.theme') == 'light') TH = 'light';
+} catch {}
+const themeButton = () =>
+    `<button class="th" aria-label="${TH == 'light' ? 'خليها سودة' : 'خليها بيضة'}" onclick="flipTheme()">${TH == 'light' ? MOON : SUN}</button>`,
+  applyTheme = () => {
+    document.documentElement.dataset.theme = TH;
+    const m = document.querySelector('meta[name=theme-color]');
+    if (m) m.content = TH == 'light' ? '#ffffff' : '#15100d';
+  };
+applyTheme();
+/* EM = الشاشة جوة نظام الرئيسي: الرمز يحدد الموظف، واللون من زر النظام */
+const EM = parent != window,
+  fullScreen = on => EM && parent.postMessage({ type: 'azawi-jard-full', on }, '*');
+addEventListener('message', e => {
+  const d = e.data;
+  if (e.source != parent || !d) return;
+  if (d.type == 'azawi-theme') {
+    TH = d.mode == 'light' ? 'light' : 'dark';
+    applyTheme();
+  }
+  if (d.type == 'azawi-user' && WORKERS.includes(d.name) && WN != d.name) {
+    WN = d.name;
+    if (!W) ask();
+    else if ($('#who')) $('#who').textContent = (W = WN) + ' ▾';
+  }
+});
+function flipTheme() {
+  TH = TH == 'light' ? 'dark' : 'light';
+  try {
+    localStorage.setItem('azawi.theme', TH);
+  } catch {}
+  applyTheme();
+  ask();
+}
+
+/* البيانات الحالية، ومتى تكون المادة كاملة */
+const WORKERS = SETTINGS.employees;
+const CAM =
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.6"/></svg>';
+const ROOMS = SETTINGS.rooms;
+let cur = null,
+  lastP = { main: '', tay: '' },
+  ST = 'main',
+  KD = 'cnt',
+  W = null,
+  WN = null,
+  items = [],
+  only = false,
+  id = 1,
+  stream = null;
+const vid = document.createElement('video');
+vid.muted = vid.autoplay = vid.playsInline = true;
+vid.setAttribute('playsinline', '');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const latinDigits = s =>
+  String(s)
+    .replace(/[٠-٩]/g, c => c.charCodeAt(0) - 1632)
+    .replace(/[۰-۹]/g, c => c.charCodeAt(0) - 1776);
+const sameProduct = g => items.filter(o => o.g == g),
+  complete = o =>
+    !!(
+      (o.name.trim() || o.size.trim()) &&
+      (o.size.trim() || sameProduct(o.g).length < 2) &&
+      +o.qty > 0 &&
+      o.st &&
+      (o.st == 'tay' || placeDone(o.place)) &&
+      exact(o)
+    ),
+  inView = () => items.filter(o => o.st == ST && o.kd == KD),
+  placeDone = p => /[^\s-]$/.test(p),
+  get = i => items.find(o => o.id == i);
+
+/* الكاميرا والتصوير */
+function stopCam() {
+  if (stream) stream.getTracks().forEach(t => t.stop());
+  stream = null;
+}
+async function cam() {
+  if (stream && stream.active) return;
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 960 } },
+    });
+    if (!W || document.hidden) return stopCam(); // طلع قبل ما تشتغل الكاميرا
+    vid.srcObject = stream;
+    stream.getTracks()[0].onended = () => {
+      stream = null;
+      drawCamera();
+    };
+  } catch {
+    stream = null;
+  }
+  drawCamera();
+}
+document.addEventListener('visibilitychange', () => {
+  if (!W) return;
+  if (document.hidden) {
+    stopCam();
+  } else cam();
+});
+/* المحفوظ من الكاميرا المباشرة = اللي يشوفه بالشاشة بالضبط */
+function snap() {
+  const vw = vid.videoWidth,
+    vh = vid.videoHeight;
+  if (!vw) return;
+  const b = vid.getBoundingClientRect(),
+    k = Math.max(b.width / vw, b.height / vh);
+  jpg(vid, b.width / k, b.height / k, (vw - b.width / k) / 2, (vh - b.height / k) / 2);
+}
+function jpg(src, w, h, x = 0, y = 0) {
+  const k = Math.min(1, 900 / Math.max(w, h)),
+    c = document.createElement('canvas');
+  c.width = w * k;
+  c.height = h * k;
+  c.getContext('2d').drawImage(src, x, y, w, h, 0, 0, c.width, c.height);
+  photo(c.toDataURL('image/jpeg', 0.75));
+}
+/* رسالة صغيرة تختفي وحدها */
+let tipTimer = 0;
+function tip(t) {
+  let e = $('#tip');
+  if (!e) document.body.insertAdjacentHTML('beforeend', '<div id="tip" role="status"></div>');
+  e = $('#tip');
+  e.textContent = t;
+  e.hidden = false;
+  clearTimeout(tipTimer);
+  tipTimer = setTimeout(() => (e.hidden = true), 4000);
+}
+let rep = 0;
+function pick(el, id = 0) {
+  rep = id;
+  const f = el.files[0];
+  el.value = '';
+  if (!f) return;
+  const u = URL.createObjectURL(f),
+    i = new Image();
+  i.onload = () => {
+    jpg(i, i.width, i.height);
+    URL.revokeObjectURL(u);
+  };
+  i.onerror = () => {
+    URL.revokeObjectURL(u);
+    tip('الصورة ما انفتحت، صوّر مرة ثانية');
+  };
+  i.src = u;
+}
+const newItem = (p, g) => ({
+  id: id++,
+  photo: p,
+  g: g || id++,
+  name: '',
+  size: '',
+  qty: '',
+  pack: '',
+  place: '',
+  st: ST,
+  kd: KD,
+  w: W,
+  at: new Date(),
+});
+function addCard(o) {
+  const e = $('#g .e');
+  if (e) e.remove();
+  $('#g').insertAdjacentHTML('afterbegin', card(o));
+  count();
+  LIVE?.kick();
+}
+function photo(p) {
+  if (rep) {
+    const o = get(rep);
+    rep = 0;
+    if (o) {
+      sameProduct(o.g).forEach(x => (x.photo = p));
+      LIVE?.newPhoto(sameProduct(o.g), p);
+      const h = $('#hi');
+      if (h) h.src = $('#hb').src = p;
+    }
+    return;
+  }
+  if (!W) return tip('اختار نوع الشغل وصوّر مرة ثانية');
+  const o = newItem(p);
+  LIVE?.adopt(o);
+  items.unshift(o);
+  navigator.vibrate && navigator.vibrate(40);
+  if (only) {
+    only = false;
+    grid();
+  } else addCard(o);
+  $('#g').firstElementChild.classList.add('dr');
+}
+function sameNewSize() {
+  const o = get(cur),
+    n = newItem(o.photo, o.g);
+  n.place = o.place;
+  n.name = o.name;
+  n.st = o.st;
+  n.kd = o.kd;
+  items.splice(items.indexOf(o) + 1, 0, n);
+  openItem(n.id);
+  $('#dsize').focus({ preventScroll: true });
+}
+
+/* الحذف والتعديل */
+const TR =
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg>',
+  CH =
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
+const deleteLabel = () => 'حذف';
+function del(b) {
+  if (!b.classList.contains('sure')) {
+    b.classList.add('sure');
+    b.removeAttribute('aria-label');
+    b.textContent = 'متأكد؟';
+    setTimeout(() => {
+      if (b.isConnected) {
+        b.classList.remove('sure');
+        b.innerHTML = TR;
+        b.setAttribute('aria-label', deleteLabel());
+      }
+    }, 3000);
+    return;
+  }
+  items = items.filter(o => o.id != cur);
+  closeItem();
+}
+const PN =
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4.5L16 4.500l3.500 3.500L8.500 19z"/><path d="M13.500 7l3.500 3.500"/></svg>';
+function set(i, k, el) {
+  const o = get(i);
+  let v = latinDigits(el.value);
+  if (k == 'qty' || k == 'pack') v = v.replace(/\D/g, '').replace(/^0+/, '').slice(0, 6);
+  if (k == 'place') v = v.toUpperCase();
+  if (v !== el.value) el.value = v;
+  o[k] = v;
+  if (k == 'qty') o.at = new Date();
+  if (k == 'name') {
+    sameProduct(o.g).forEach(x => (x.name = v));
+    names();
+  }
+  if (k == 'place') places();
+  if (k == 'size') names();
+  checkItem();
+}
+const duplicate = o =>
+  !!o.size.trim() &&
+  items.some(x => x != o && x.g == o.g && x.size.trim() == o.size.trim() && x.place == o.place && x.st == o.st && x.kd == o.kd);
+function checkItem() {
+  $('#dup').hidden = !duplicate(get(cur));
+  $('#go').textContent = nextId() ? 'التالي الناقص' : 'تم';
+}
+
+/* البحث بقائمة المواد وعلامة الضرب */
+/* ===== قائمة المواد (الأسماء بس، بدون كميات) ===== */
+const CAT = [],
+  FAM = new Map();
+for (const l of CATALOG.split('\n')) {
+  const k = l.lastIndexOf('|'),
+    f = l.slice(0, k);
+  for (const v of l.slice(k + 1).split(',')) {
+    const t = v ? v.split('~') : [];
+    let last = -1;
+    const ps = f.split('#');
+    for (let i = ps.length - 2; i >= 0; i--)
+      if (!/^\s*(متر|لتر|قطع|شروح|فتح|حصان|سيت|فيز|فافون|V)/.test(ps[i + 1])) {
+        last = i;
+        break;
+      }
+    let full = '',
+      fam = '';
+    ps.forEach((p, i) => {
+      full += p;
+      fam += i == last + 1 && i > 0 ? p.replace(/^\s*(ملم|mm|م(?=\s|$)|")/, '') : p;
+      if (i < t.length) {
+        full += t[i];
+        if (i != last) fam += t[i];
+        else fam += ' ';
+      }
+    });
+    const c = x => x.replace(/\s+/g, ' ').trim(),
+      it = { full: c(full), fam: c(fam), size: last < 0 ? '' : t[last] };
+    it.key = normal(it.fam);
+    it.fk = normal(it.full);
+    if (LIVE) it.sku = LIVE.sku(CAT.length);
+    CAT.push(it);
+    if (!FAM.has(it.key)) FAM.set(it.key, []);
+    FAM.get(it.key).push(it);
+  }
+}
+/* ازرق=ازرك=ازرگ ، سكويرة=سكويره ، أ=ا ... */
+function normal(s) {
+  return latinDigits(String(s))
+    .toLowerCase()
+    .replace(/[أإآ]/g, 'ا')
+    .replace(/ة/g, 'ه')
+    .replace(/ى/g, 'ي')
+    .replace(/[قگڭ]/g, 'ك')
+    .replace(/[چ]/g, 'ج')
+    .replace(/[ڤ]/g, 'ف')
+    .replace(/[\u064b-\u0652ـ]/g, '')
+    .replace(/[xX×]/g, '*')
+    .replace(/(\d)([^\d\s*\/.])/g, '$1 $2')
+    .replace(/([^\d\s*\/.])(\d)/g, '$1 $2')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+const stem = w => (w.length > 4 ? w.replace(/(ات|ين|ه)$/, '') : w.length > 3 ? w.replace(/ه$/, '') : w);
+/* حرف زايد أو ناقص أو مبدّل */
+function near(a, b) {
+  if (Math.abs(a.length - b.length) > 1) return false;
+  let i = 0;
+  while (i < a.length && a[i] == b[i]) i++;
+  const x = a.slice(i),
+    y = b.slice(i);
+  return x.slice(1) == y.slice(1) || x.slice(1) == y || x == y.slice(1);
+}
+const famOf = o => FAM.get(normal(o.name)),
+  raw = t => String(t).replace(/\*/g, '');
+const known = o => (famOf(o) || []).filter(i => normal(i.size) == normal(o.size).replace(/ (mm|ملم)$/, ''));
+/* بالنظام الحقيقي: لازم المادة تنعرف بالضبط. إذا أكثر من مادة تطابق، يختار وحدة. وإذا الاسم إله قياسات، لازم قياس */
+const exact = o => {
+  if (!LIVE) return true;
+  const k = known(o);
+  return !!o.name.trim() && (k.length > 1 ? k.some(i => i.sku == o.pick) : k.length == 1 || !famOf(o) || !!o.size.trim());
+};
+function searchCatalog(name, size) {
+  const ws = normal(name).split(' ').filter(Boolean),
+    z = normal(size).replace(/ (mm|ملم)$/, ''),
+    W = ws.filter(w => !/^\d/.test(w)),
+    D = ws.filter(w => /^\d/.test(w));
+  if (!ws.length && !z) return [];
+  const run = loose => {
+    const out = [];
+    for (const it of CAT) {
+      const nw = it.fk.split(' ');
+      let sc = 0,
+        ok = true;
+      for (const w of W) {
+        const q = stem(w);
+        let b = 0;
+        nw.forEach((n, k) => {
+          if (/^\d/.test(n)) return;
+          const v =
+            n == w
+              ? 4
+              : n.startsWith(q)
+                ? 3
+                : q.length > 2 && n.includes(q)
+                  ? 1
+                  : loose &&
+                      q.length > 2 &&
+                      near(stem(n).slice(0, Math.max(q.length, stem(n).length > q.length + 1 ? q.length : 99)), q)
+                    ? 1
+                    : 0;
+          if (v) b = Math.max(b, v + (k == 0 ? 1 : 0));
+        });
+        if (!b) {
+          ok = false;
+          break;
+        }
+        sc += b;
+      }
+      if (ok)
+        for (const d of D) {
+          const e = nw.includes(d);
+          if (e) sc += 5;
+          else if (nw.some(n => n.startsWith(d) || raw(n).startsWith(d))) sc += 1;
+          else {
+            ok = false;
+            break;
+          }
+        }
+      if (ok && z) {
+        const a = normal(it.size);
+        if (a == z) sc += 8;
+        else if (raw(a) == raw(z)) sc += 6;
+        else if (a.startsWith(z) || raw(a).startsWith(raw(z))) sc += 1;
+        else ok = false;
+      }
+      if (ok) out.push([sc - it.fk.length / 200, it]);
+    }
+    return out.sort((a, b) => b[0] - a[0]).map(x => x[1]);
+  };
+  const a = run(false);
+  return a.length || !W.length ? a : run(true);
+}
+/* علامة الضرب وحدها: من الرقم الرابع. 8110 = 8*110 ، 10160 = 10*160 ، 12580 = 125*80 (مجرّبة على قياسات النظام) */
+function addStar(d) {
+  const fs = famOf(get(cur) || { name: '' });
+  if (fs) {
+    const m = [...new Set(fs.map(i => i.size))].filter(z => raw(z) == d && /^[\d*]+$/.test(z));
+    if (m.length == 1) return m[0];
+  }
+  if (d.length < 4) return d;
+  const n = d[0] >= '4' ? (d[1] == '0' ? 2 : 1) : d[2] == '0' || /^1[12]5/.test(d) ? 3 : 2;
+  return d[n] && d[n] != '0' ? d.slice(0, n) + '*' + d.slice(n) : d;
+}
+
+/* القياس والاسم والمقترحات */
+function typeSize(e, ev) {
+  const old = get(cur).size,
+    v = latinDigits(e.value).replace(/[xX×]/g, '*');
+  if (
+    /^\d*\*?\d*$/.test(v) &&
+    e.selectionStart == e.value.length &&
+    old === addStar(raw(old)) &&
+    !(v.includes('*') && !old.includes('*')) &&
+    !(raw(v) == raw(old))
+  ) {
+    e.value = addStar(raw(v));
+  } else if (v !== e.value) e.value = v;
+  set(cur, 'size', e);
+}
+function chip(c) {
+  const e = $('#dsize'),
+    a = e.selectionStart ?? e.value.length,
+    b = e.selectionEnd ?? a;
+  e.value = e.value.slice(0, a) + c + e.value.slice(b);
+  e.setSelectionRange(a + c.length, a + c.length);
+  set(cur, 'size', e);
+}
+function card(o) {
+  const i = o.id,
+    z = o.size.trim(),
+    n = o.name.trim();
+  return `<div class="c ${complete(o) ? 'k' : ''} ${o.again ? 'back' : ''}" id="c${i}"><button class="p" onclick="tapOrDouble(${i},()=>view(get(${i}).photo),()=>openItem(${i}))"><img src="${o.photo}" alt="صورة المنتج"><em>✓</em><u class="bk">عدها من جديد</u>${n ? `<b>${esc(n)}</b>` : ''}${z ? `<small><bdi dir="ltr">${esc(z)}</bdi></small>` : sameProduct(o.g).length > 1 ? '<small class="no">اكتب القياس</small>' : n ? '' : '<small class="no">اكتب المعلومات</small>'}</button><button class="az" onclick="addSize(${i})">+ قياس ثاني</button></div>`;
+}
+function addSize(i) {
+  const l = sameProduct(get(i).g);
+  Y = scrollY;
+  cur = l[l.length - 1].id;
+  sameNewSize();
+}
+const ltrNumbers = t => esc(t).replace(/\d+(?:[*\/.]\d+)*/g, '<bdi dir="ltr">$&</bdi>');
+const kp = 'onpointerdown="event.preventDefault()" onmousedown="event.preventDefault()"',
+  SY = () => ['*', '/', '.', 'mm', 'انج'].map(c => `<button class="sy" ${kp} onclick="chip('${c}')">${c}</button>`).join('');
+function names() {
+  const o = get(cur),
+    fs = famOf(o),
+    k = known(o);
+  let h = '',
+    st = '',
+    zs = '',
+    zt = '';
+  if (k.length) st = `<b class="ok">✓ بالقائمة${k.length > 1 ? ' (مكررة)' : ''}</b>`;
+  if (fs && fs.some(i => i.size)) {
+    const z = raw(normal(o.size)),
+      l = [...new Map(fs.map(i => [i.size, i])).values()]
+        .filter(i => !z || raw(normal(i.size)).startsWith(z))
+        .sort((a, b) => k.includes(b) - k.includes(a));
+    zs = l
+      .map(
+        i =>
+          `<button class="${k.includes(i) ? 'on' : ''}" ${kp} onclick="useSize('${esc(i.size)}')"><bdi dir="ltr">${esc(i.size)}</bdi></button>`,
+      )
+      .join('');
+    if (!l.length) zs = '<p>مو بالقائمة، ينحفظ كقياس جديد</p>';
+  } else if (!fs && o.name.trim()) {
+    let l = searchCatalog(o.name, o.size),
+      z = o.size.trim();
+    if (!l.length && z) {
+      l = searchCatalog(o.name, '');
+      z = '';
+    }
+    const dig = /\d/.test(latinDigits(o.name)) || z,
+      seen = new Set(),
+      u = [];
+    for (const i of l) {
+      const key = dig ? i.full : i.fam;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      u.push(i);
+      if (u.length == 6) break;
+    }
+    h = u
+      .map(
+        i =>
+          `<button class="sg" ${kp} onclick="useName(${CAT.indexOf(i)},${dig ? 1 : 0})"><span>${ltrNumbers(dig ? i.full : i.fam)}</span>${dig ? '' : `<small>${FAM.get(i.key).filter(x => x.size).length > 1 ? FAM.get(i.key).length + ' قياس' : ltrNumbers(i.size)}</small>`}</button>`,
+      )
+      .join('');
+    st = u.length
+      ? `<button class="nw" onclick="$('#dname').focus()">اختار ▾</button>`
+      : o.name.trim().length > 2
+        ? '<b class="nw">مادة جديدة</b>'
+        : '';
+  }
+  /* أكثر من مادة بنفس الاسم والقياس: يختار بالصورة والـSKU */
+  if (LIVE && k.length > 1) {
+    st = o.pick && k.some(i => i.sku == o.pick) ? '<b class="ok">✓ اخترتها</b>' : '<b class="nw">اختار أي وحدة ▾</b>';
+    h = k.map(i => `<button class="sg ${i.sku == o.pick ? 'on' : ''}" ${kp} onclick="pickSku('${esc(i.sku)}')"><img src="${LIVE.photoOf(i.sku)}" alt=""><span>${ltrNumbers(i.full)}</span><small dir="ltr">${esc(i.sku)}</small></button>`).join('');
+  }
+  $('#nms').innerHTML = h;
+  $('#nst').innerHTML = st;
+  $('#zst').innerHTML = zt;
+  $('#zsb').innerHTML = zs;
+  $('#zsb').hidden = !zs;
+  $('#zsb').scrollLeft = 0;
+}
+function pickSku(s) {
+  get(cur).pick = s;
+  names();
+  checkItem();
+  $('#dqty').focus({ preventScroll: true });
+}
+function useName(n, z) {
+  const i = CAT[n],
+    o = get(cur),
+    fs = FAM.get(i.key);
+  const e = $('#dname');
+  e.value = i.fam;
+  sameProduct(o.g).forEach(x => (x.name = i.fam));
+  if (z || fs.length == 1) {
+    o.size = i.size;
+    $('#dsize').value = i.size;
+  }
+  names();
+  checkItem();
+  if (known(o).length) $('#dqty').focus({ preventScroll: true });
+}
+function useSize(z) {
+  const e = $('#dsize');
+  e.value = z;
+  set(cur, 'size', e);
+  $('#dqty').focus({ preventScroll: true });
+}
+
+/* المكان والمخزن ونوع الشغل */
+/* المكان: غرفة ثم حرف ثم رقم، بدون لوحة مفاتيح */
+const PR = /^([A-Z]+\d+|WC)(?:-([A-J]|ZONE)?(\d)?)?$/;
+function setPlace(v) {
+  const e = $('#dplace');
+  e.value = v;
+  set(cur, 'place', e);
+}
+function places() {
+  const o = get(cur),
+    p = o.place,
+    lp = lastP[o.st] || '',
+    m = p.match(PR),
+    B = (v, to) => `<button onclick="setPlace('${to}')">${v}</button>`;
+  $('#dplace').placeholder = o.st == 'tay' ? 'اختياري' : 'اختار الغرفة';
+  let h = '';
+  const same =
+    lp && lp != p
+      ? `<button class="same" onclick="setPlace('${esc(lp)}')">نفس المكان السابق: <bdi dir="ltr">${esc(lp)}</bdi></button>`
+      : '';
+  if (o.st == 'tay') h = p ? '' : same;
+  else if (!p) h = `<div class="r">${ROOMS.map(v => B(v, v)).join('')}</div>` + same;
+  else if (m && !m[2])
+    h = `<div class="r">${[...'ABCDEFGHIJ', 'ZONE'].map(v => B(v, m[1] + '-' + v)).join('')}${B('⌫', '')}</div>`;
+  else if (m && m[2] != 'ZONE' && !m[3])
+    h = `<div class="r">${[...'123456789'].map(v => B(v, m[1] + '-' + m[2] + v)).join('')}${B('⌫', m[1])}</div>`;
+  else h = `<button class="same alt" onclick="setPlace('')">تغيير المكان</button>`;
+  $('#pl').innerHTML = h;
+}
+const SN = SETTINGS.stores,
+  seg = (v, fn) =>
+    ['main', 'tay']
+      .map(k => `<button class="${k} ${v == k ? 'on' : ''}" aria-pressed="${v == k}" onclick="${fn}('${k}')">${SN[k]}</button>`)
+      .join('');
+function setStore(k) {
+  if (k == ST) return;
+  ST = k;
+  only = false;
+  $('#sg').innerHTML = seg(ST, 'setStore');
+  grid();
+}
+/* نوع الشغل ينختار بشاشة البداية بس */
+const KN = SETTINGS.kinds,
+  klab = o => (o.kd == 'new' ? 'كم قطعة إجت' : 'العدد (كل الموجود)');
+const nextId = () => {
+  const l = [...items].reverse().filter(o => !complete(o) && o.id != cur && o.st == ST && o.kd == KD);
+  return l.length ? l[0].id : 0;
+};
+
+/* صفحة المادة */
+function openItem(i) {
+  leave();
+  if (!cur) Y = scrollY;
+  cur = i;
+  const o = get(i);
+  $('#w').hidden = true;
+  $('#bot').hidden = true;
+  $('#d').hidden = false;
+  $('#d').innerHTML =
+    `<div class="top"><button class="b1" aria-label="رجوع" onclick="closeItem()">${CH}</button><b class="${o.kd}">${KN[o.kd]}</b><i></i></div>
+ <div class="hero"><img id="hb" src="${o.photo}" alt="" aria-hidden="true"><img id="hi" src="${o.photo}" alt="صورة المنتج" onclick="tapOrDouble('h',()=>view(get(cur).photo))"><label class="b1 pn" title="تعديل الصورة">${PN}<input type="file" accept="image/*" capture="environment" aria-label="تعديل الصورة" onchange="pick(this,cur)"></label></div>
+ <div class="nmb"><div class="lb"><label for="dname">اسم المادة</label><span id="nst"></span></div><input class="t nm" id="dname" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="مثلاً: سكوير 110" value="${esc(o.name)}" oninput="set(cur,'name',this)"><div class="nms" id="nms"></div></div>
+ <div class="szb"><div class="lb"><label for="dsize">القياس</label><span id="zst"></span><span class="nw" id="dup" role="alert" hidden>مسجّل قبل</span></div><input class="t" id="dsize" inputmode="tel" autocomplete="off" placeholder="إذا موجود" value="${esc(o.size)}" oninput="typeSize(this,event)"></div>
+ <div class="sym">${SY()}</div>
+ <div class="zr" id="zsb" hidden></div>
+ <div class="two"><div><div class="lb"><label for="dqty" id="ql">${klab(o)}</label></div><input class="t" id="dqty" inputmode="numeric" autocomplete="off" value="${o.qty}" oninput="set(cur,'qty',this)"></div><div><div class="lb"><label for="dpack">التعبئة</label></div><input class="t" id="dpack" inputmode="numeric" autocomplete="off" placeholder="بدون" value="${o.pack}" oninput="set(cur,'pack',this)"></div></div>
+ <div class="plb"><div class="lb"><label for="dplace">المكان بمخزن ${SN[o.st]}</label></div><input class="t" id="dplace" autocomplete="off" autocapitalize="characters" value="${esc(o.place)}" oninput="set(cur,'place',this)"><div id="pl"></div></div>
+ <div class="end"><button class="go" id="go" onclick="nextOrDone()"></button><button class="rm" aria-label="${deleteLabel()}" onclick="del(this)">${TR}</button></div>`;
+  names();
+  places();
+  checkItem();
+  scrollTo(0, 0);
+}
+function leave() {
+  const o = get(cur);
+  if (o && placeDone(o.place)) {
+    if (o.st) lastP[o.st] = o.place;
+    sameProduct(o.g).forEach(x => {
+      if (!x.place && (!x.st || x.st == o.st)) x.place = o.place;
+    });
+  }
+}
+/* دوستين = الصورة كاملة ، دوسة = يفتح المنتج */
+let tk = null,
+  tt = 0,
+  vt = 0;
+function tapOrDouble(k, two, one) {
+  if (tt && tk === k) {
+    clearTimeout(tt);
+    tt = 0;
+    return two();
+  }
+  clearTimeout(tt);
+  tk = k;
+  tt = setTimeout(
+    () => {
+      tt = 0;
+      one && one();
+    },
+    one ? 240 : 380,
+  );
+}
+function view(p) {
+  vt = Date.now();
+  const v = document.createElement('div');
+  v.className = 'vw';
+  v.setAttribute('role', 'dialog');
+  v.setAttribute('aria-label', 'الصورة كاملة');
+  v.innerHTML = '<img alt="صورة المنتج"><button class="b1" aria-label="إغلاق الصورة">✕</button>';
+  v.firstChild.src = p;
+  v.onclick = () => {
+    if (Date.now() - vt > 400) v.remove();
+  };
+  document.body.append(v);
+}
+addEventListener('keydown', e => {
+  if (e.key == 'Escape') document.querySelector('.vw')?.remove();
+});
+
+/* القائمة وشاشة البداية */
+let Y = 0;
+function nextOrDone() {
+  const n = nextId();
+  n ? openItem(n) : closeItem();
+}
+function closeItem() {
+  leave();
+  cur = null;
+  $('#d').hidden = true;
+  $('#w').hidden = false;
+  $('#bot').hidden = false;
+  grid();
+  if (stream) vid.play().catch(() => {});
+  scrollTo(0, Y);
+  LIVE?.kick();
+}
+function count() {
+  const h = inView(),
+    t = h.length,
+    m = h.filter(o => !complete(o)).length,
+    b = $('#n');
+  b.textContent = only ? 'الكل' : m ? `ناقص ${m}` : t ? `✓ ${t}` : '0 صور';
+  b.classList.toggle('on', only);
+}
+function toggleMissing() {
+  only = !only;
+  grid();
+}
+function grid() {
+  const l = inView().filter(o => !only || !complete(o));
+  $('#g').innerHTML =
+    l.map(card).join('') ||
+    `<div class="e">${only ? 'ماكو ناقص' : KN[KD] + ' بمخزن ' + SN[ST] + ': ماكو صور بعد. دوس زر التصوير جوه، والصورة تطلع هنا'}</div>`;
+  count();
+  LIVE?.marks();
+}
+let seen = true,
+  camWatch = null;
+/* زر التصوير ثابت جوه الشاشة، قريب من الإبهام */
+function drawCamera() {
+  const s = $('#cam'),
+    b = $('#bot');
+  if (!s) return;
+  b.hidden = !!cur || !W;
+  const sl = KD == 'new' ? 'صوّر بضاعة جديدة' : 'صوّر للجرد';
+  if (stream) {
+    s.innerHTML = '<button class="live" aria-label="صورة الكاميرا" onclick="snap()"></button>';
+    s.firstChild.append(vid);
+    vid.play().catch(() => {});
+    b.innerHTML = `<button class="shoot ${KD}" onclick="shutter()">${CAM}${sl}</button>`;
+  } else {
+    s.innerHTML = '';
+    b.innerHTML = `<label class="shoot ${KD}">${CAM}${sl}<input type="file" accept="image/*" capture="environment" onchange="pick(this)"></label>`;
+  }
+}
+function shutter() {
+  if (seen) snap();
+  else scrollTo(0, 0);
+}
+function chooseWho(w) {
+  WN = w;
+  if (EM) parent.postMessage({ type: 'azawi-jard-who', name: w }, '*');
+  try {
+    localStorage.setItem('azawi.jard.w', w);
+  } catch {}
+  ask();
+}
+function start(k) {
+  if (!WN) return;
+  fullScreen(true);
+  W = WN;
+  KD = k;
+  only = false;
+  main();
+}
+function main() {
+  $('#w').innerHTML =
+    `<div class="bar"><button class="pill" id="who" aria-label="تبديل الموظف أو نوع الشغل" onclick="ask()">${W} ▾</button><div class="seg" id="sg" role="group" aria-label="المخزن">${seg(ST, 'setStore')}</div><button class="pill" id="n" onclick="toggleMissing()"></button></div><div id="net" role="status" hidden></div><div id="cam"></div><div class="g" id="g"></div>`;
+  drawCamera();
+  grid();
+  cam();
+  camWatch?.disconnect();
+  camWatch = new IntersectionObserver(e => (seen = e[0].isIntersecting));
+  camWatch.observe($('#cam'));
+}
+function ask() {
+  W = null;
+  stopCam();
+  fullScreen(false);
+  $('#bot').hidden = true;
+  $('#w').innerHTML =
+    ('<div class="hdr"><h1>منو يشتغل؟</h1>' +
+        (EM ? '' : themeButton()) +
+        '</div><div class="whos" role="group" aria-label="الموظف">' +
+        WORKERS.map(
+          w => `<button class="${WN == w ? 'on' : ''}" aria-pressed="${WN == w}" onclick="chooseWho('${w}')">${w}</button>`,
+        ).join('') +
+        `</div>`) +
+    `<h1>شنو الشغل؟</h1>` +
+    ['cnt', 'new']
+      .map(
+        k =>
+          `<button class="big kd ${k}" ${WN ? '' : 'disabled'} onclick="start('${k}')">${KN[k]}<small>${k == 'new' ? 'عد اللي إجت بس' : 'عد كل الموجود على الرف'}</small></button>`,
+      )
+      .join('') +
+    `<p class="hint">${WN ? '' : 'اختار اسمك أول · '}${LIVE ? '' : 'تجربة · نسخة 26'}</p>`;
+  scrollTo(0, 0);
+}
+addEventListener('beforeunload', e => {
+  if (items.length && !LIVE) e.preventDefault();
+});
+let w0 = null;
+try {
+  w0 = localStorage.getItem('azawi.jard.w');
+} catch {}
+if (!EM && WORKERS.includes(w0)) WN = w0;
+ask();
+LIVE?.start();
+</script></body></html>
