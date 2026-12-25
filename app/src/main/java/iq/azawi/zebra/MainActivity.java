@@ -100,11 +100,14 @@ public class MainActivity extends Activity {
         " var t=(a&&a!==document.body)?a:document;for(var i=0;i<code.length;i++)key(t,code[i]);key(t,'Enter');};" +
         /* Back key: close what is open and stay on the same tab; with nothing open, leave the app. */
         "window.__azawiBack=function(){" +
+        /* the page can decide itself (newer site versions): 'h' handled, 'x' leave */
+        " try{if(typeof window.azawiOnBack==='function'){var r=window.azawiOnBack();if(r==='h'||r==='x')return r;}}catch(e){}" +
         " var on=function(id){var e=document.getElementById(id);return e&&e.classList.contains('on')?e:null;};" +
         /* الجرد runs in its own frame: close its photo / open item first, with its own back. */
         " try{var f=document.getElementById('jardFrame');if(f&&!f.hidden&&f.contentWindow){var w=f.contentWindow,d=w.document;" +
         "  var vw=d.querySelector('.vw');if(vw){vw.remove();return 'h';}" +
-        "  var it=d.getElementById('d');if(it&&!it.hidden&&typeof w.closeItem==='function'){w.closeItem();return 'h';}}}catch(e){}" +
+        "  var it=d.getElementById('d');if(it&&!it.hidden&&typeof w.closeItem==='function'){w.closeItem();return 'h';}" +
+        "  if(!d.querySelector('#w .whos')&&typeof w.ask==='function'){w.ask();return 'h';}}}catch(e){}" +
         " var o=on('lightbox')||on('qtyOverlay')||on('doneOverlay');" +
         " if(o){o.dispatchEvent(new MouseEvent('click',{bubbles:true}));return 'h';}" +
         " return 'x';};";
