@@ -12,7 +12,18 @@ import android.os.Bundle;
 import android.os.Environment;
 import android.provider.MediaStore;
 import android.util.Base64;
+import android.view.Gravity;
 import android.view.View;
+import android.webkit.ConsoleMessage;
+import android.webkit.SslErrorHandler;
+import android.webkit.WebResourceResponse;
+import android.net.http.SslError;
+import android.widget.FrameLayout;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.ViewGroup;
 import android.webkit.JavascriptInterface;
 import android.webkit.PermissionRequest;
@@ -25,6 +36,7 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.Toast;
 
+import androidx.webkit.WebSettingsCompat;
 import androidx.webkit.WebViewCompat;
 import androidx.webkit.WebViewFeature;
 
@@ -32,6 +44,9 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.OutputStream;
 import java.util.Collections;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Locale;
 
 /**
  * AZAWI · الرئيسي — Zebra app.
@@ -50,6 +65,9 @@ public class MainActivity extends Activity {
     private WebView web;
     private PermissionRequest pendingPermission;
     private ValueCallback<Uri[]> pendingFiles;
+    private View splash;
+    private final Handler ui = new Handler(Looper.getMainLooper());
+    private Uri logUri;
 
     /* Files the site makes in the browser (blob: links with a file name) are handed to the app,
        because a WebView cannot download blob: links by itself. Safe to run more than once. */
@@ -71,8 +89,12 @@ public class MainActivity extends Activity {
         super.onCreate(state);
         web = new WebView(this);
         web.setBackgroundColor(Color.parseColor("#15100D"));
-        web.setLayoutParams(new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-        setContentView(web);
+        FrameLayout root = new FrameLayout(this);
+        root.addView(web, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        splash = makeSplash();
+        root.addView(splash, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        setContentView(root);
+        startLog();
 
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
@@ -83,7 +105,14 @@ public class MainActivity extends Activity {
         s.setAllowContentAccess(true);
         s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         s.setCacheMode(WebSettings.LOAD_DEFAULT);
-        s.setUserAgentString(s.getUserAgentString() + " AzawiZebraApp/1.0");   // still "Android": the site opens the Zebra screen
+        s.setUserAgentString(s.getUserAgentString() + " AzawiZebraApp/2.0");   // still "Android": the site opens the Zebra screen
+
+        /* Older WebViews add "X-Requested-With: <app id>" to every request; the database
+           server does not allow that header, so requests to it could fail. Send it nowhere. */
+        if (WebViewFeature.isFeatureSupported(WebViewFeature.REQUESTED_WITH_HEADER_ALLOW_LIST)) {
+            WebSettingsCompat.setRequestedWithHeaderOriginAllowList(s, Collections.emptySet());
+            log("X-Requested-With: off");
+        } else log("X-Requested-With: cannot turn off on this WebView");
 
         web.addJavascriptInterface(new Bridge(), "AzawiApp");
         if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
@@ -102,15 +131,35 @@ public class MainActivity extends Activity {
             @Override
             public void onPageFinished(WebView v, String url) {
                 v.evaluateJavascript(SAVE_HOOK, null);                  // also when document-start scripts are not supported
+                log("page finished: " + url);
             }
 
             @Override
             public void onReceivedError(WebView v, WebResourceRequest req, WebResourceError err) {
-                if (req.isForMainFrame()) showOffline();
+                log("net error " + err.getErrorCode() + " " + err.getDescription() + " " + req.getMethod() + " " + req.getUrl());
+                if (req.isForMainFrame()) { hideSplash(); showOffline(); }
+            }
+
+            @Override
+            public void onReceivedHttpError(WebView v, WebResourceRequest req, WebResourceResponse res) {
+                log("http " + res.getStatusCode() + " " + req.getMethod() + " " + req.getUrl());
+            }
+
+            @Override
+            public void onReceivedSslError(WebView v, SslErrorHandler h, SslError e) {
+                log("ssl error " + e.getPrimaryError() + " " + e.getUrl());
+                h.cancel();
             }
         });
 
         web.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public boolean onConsoleMessage(ConsoleMessage m) {
+                if (m.messageLevel() == ConsoleMessage.MessageLevel.ERROR || m.messageLevel() == ConsoleMessage.MessageLevel.WARNING)
+                    log("js " + m.messageLevel() + ": " + m.message() + " @" + m.lineNumber());
+                return true;
+            }
+
             @Override
             public void onPermissionRequest(PermissionRequest req) {
                 runOnUiThread(() -> {
@@ -143,8 +192,78 @@ public class MainActivity extends Activity {
             try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); } catch (Exception e) { /* ignore */ }
         });
 
+        try {
+            android.content.pm.PackageInfo wv = WebViewCompat.getCurrentWebViewPackage(this);
+            log("Android " + Build.VERSION.RELEASE + " · WebView " + (wv == null ? "?" : wv.packageName + " " + wv.versionName));
+        } catch (Exception e) { log("WebView version unknown"); }
+
         if (state != null) web.restoreState(state);
         else web.loadUrl(START_URL);
+        watchReady();
+    }
+
+    /** Logo + «جاري التحميل…» while the big page loads, instead of a black screen. */
+    private View makeSplash() {
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setGravity(Gravity.CENTER);
+        box.setBackgroundColor(Color.parseColor("#15100D"));
+        ImageView logo = new ImageView(this);
+        logo.setImageResource(R.mipmap.ic_launcher);
+        int px = (int) (96 * getResources().getDisplayMetrics().density);
+        box.addView(logo, new LinearLayout.LayoutParams(px, px));
+        TextView t = new TextView(this);
+        t.setText("AZAWI · الرئيسي\nجاري التحميل…");
+        t.setTextColor(Color.parseColor("#F6EEE7"));
+        t.setTextSize(18);
+        t.setGravity(Gravity.CENTER);
+        t.setPadding(0, px / 3, 0, 0);
+        box.addView(t);
+        return box;
+    }
+
+    /** Hide the splash once the Zebra screen is really drawn (its status pill exists). */
+    private void watchReady() {
+        ui.postDelayed(new Runnable() {
+            int tries = 0;
+            @Override public void run() {
+                if (splash == null || splash.getVisibility() != View.VISIBLE) return;
+                web.evaluateJavascript("!!document.getElementById('syncPill')", r -> {
+                    if ("true".equals(r) || ++tries > 120) { hideSplash(); log("screen ready after ~" + (tries / 2) + " s"); }
+                    else ui.postDelayed(this, 500);
+                });
+            }
+        }, 500);
+    }
+
+    private void hideSplash() {
+        if (splash != null) splash.setVisibility(View.GONE);
+    }
+
+    /* ---------- a small log file (Download/AZAWI-log.txt) to find problems ---------- */
+
+    private void startLog() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return;
+        try {
+            getContentResolver().delete(MediaStore.Downloads.EXTERNAL_CONTENT_URI,
+                MediaStore.Downloads.DISPLAY_NAME + "=?", new String[]{"AZAWI-log.txt"});
+            ContentValues cv = new ContentValues();
+            cv.put(MediaStore.Downloads.DISPLAY_NAME, "AZAWI-log.txt");
+            cv.put(MediaStore.Downloads.MIME_TYPE, "text/plain");
+            cv.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
+            logUri = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, cv);
+        } catch (Exception e) { logUri = null; }
+        log("app 2 started");
+    }
+
+    private int logged = 0;
+    private synchronized void log(String line) {
+        if (logUri == null || logged > 400) return;               // keep it small
+        logged++;
+        String t = new SimpleDateFormat("HH:mm:ss", Locale.US).format(new Date());
+        try (OutputStream out = getContentResolver().openOutputStream(logUri, "wa")) {
+            out.write((t + "  " + line + "\n").getBytes("UTF-8"));
+        } catch (Exception e) { /* logging must never break the app */ }
     }
 
     /** No network on the first load: a simple page with a retry button. */
