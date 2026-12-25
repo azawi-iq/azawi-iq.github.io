@@ -160,6 +160,7 @@ header { padding: 12px 14px 8px; display: flex; align-items: center; gap: 8px; }
 .sheet-head .th, .sheet-head .noph { width: 70px; height: 70px; border-radius: 14px; flex: none; cursor: zoom-in; }
 .sheet-head .name { font-size: 17px; font-weight: 800; line-height: 1.3; }
 .sheet-head small { font-size: 12px; color: var(--muted); font-family: ui-monospace, monospace; }
+.sheet-close { margin-inline-start: auto; align-self: flex-start; flex: none; width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--line); background: var(--card-2); color: var(--text); font-size: 20px; font-weight: 800; cursor: pointer; }
 .stock { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
 .stock div { background: #0003; border-radius: 12px; padding: 5px 10px; display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; color: var(--muted); }
 .stock b { font-size: 18px; color: var(--text); }
@@ -427,6 +428,7 @@ header { padding: 12px 14px 8px; display: flex; align-items: center; gap: 8px; }
 .sheet-head .th, .sheet-head .noph { width: 70px; height: 70px; border-radius: 14px; flex: none; cursor: zoom-in; }
 .sheet-head .name { font-size: 17px; font-weight: 800; line-height: 1.3; }
 .sheet-head small { font-size: 12px; color: var(--muted); font-family: ui-monospace, monospace; }
+.sheet-close { margin-inline-start: auto; align-self: flex-start; flex: none; width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--line); background: var(--card-2); color: var(--text); font-size: 20px; font-weight: 800; cursor: pointer; }
 .stock { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
 .stock div { background: #0003; border-radius: 12px; padding: 5px 10px; display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; color: var(--muted); }
 .stock b { font-size: 18px; color: var(--text); }
@@ -2552,7 +2554,7 @@ const JardTab = (() => {
       const display = this.buffer || (o.defaultQty ? `<span class="default">${o.defaultQty}</span>` : 'كم؟');
 
       $('#qtySheet').innerHTML = `
-        <div class="sheet-head">${photo(i)}<div><div class="name">${esc(i.name)}</div><small>${i.sku} · ${esc(i.location || '—')}</small></div></div>
+        <div class="sheet-head">${photo(i)}<div><div class="name">${esc(i.name)}</div><small>${i.sku} · ${esc(i.location || '—')}</small></div>${o.mode === 'return' ? '<button class="sheet-close" data-key="close" aria-label="سكّر">✕</button>' : ''}</div>
         <div class="stock"><div>${CONFIG.stores.main} <b class="${Core.isLow(i) ? 'low' : ''}">${i.main}</b></div><div>${CONFIG.stores.tayaran} <b class="${i.tayaran < 0 ? 'neg' : ''}">${i.tayaran}</b></div></div>
         <div class="mode ${o.mode}">${modeText}</div>
         <div class="display ${this.buffer ? '' : 'empty'}">${display}</div>
@@ -2584,6 +2586,7 @@ const JardTab = (() => {
     },
 
     press(key, value) {
+      if (key === 'close') return this.close();
       if (key === 'save') return this.save();
       if (this.opts.mode === 'set' && this.fresh && /^\d$/.test(key)) this.buffer = '';
       if (this.opts.mode === 'set' && key !== 'save') this.fresh = false;
