@@ -98,7 +98,7 @@ public class MainActivity extends Activity {
         " if(a&&a.matches&&a.matches('input[type=search],input[type=text],input:not([type]),textarea')){" +
         "  a.value=code;a.dispatchEvent(new Event('input',{bubbles:true}));key(a,'Enter');return;}" +
         " var t=(a&&a!==document.body)?a:document;for(var i=0;i<code.length;i++)key(t,code[i]);key(t,'Enter');};" +
-        /* Back key: close what is open, then go back to سحب; only then leave the app. */
+        /* Back key: close what is open and stay on the same tab; with nothing open, leave the app. */
         "window.__azawiBack=function(){" +
         " var on=function(id){var e=document.getElementById(id);return e&&e.classList.contains('on')?e:null;};" +
         /* الجرد runs in its own frame: close its photo / open item first, with its own back. */
@@ -107,8 +107,7 @@ public class MainActivity extends Activity {
         "  var it=d.getElementById('d');if(it&&!it.hidden&&typeof w.closeItem==='function'){w.closeItem();return 'h';}}}catch(e){}" +
         " var o=on('lightbox')||on('qtyOverlay')||on('doneOverlay');" +
         " if(o){o.dispatchEvent(new MouseEvent('click',{bubbles:true}));return 'h';}" +
-        " var t=document.querySelector('#tabs button.on'),w=document.querySelector('#tabs button[data-tab=withdraw]');" +
-        " if(t&&w&&t!==w){w.click();return 'h';}return 'x';};";
+        " return 'x';};";
 
     /** Scans from DataWedge arrive here (profile «AZAWI», intent output) and go to the page. */
     private final BroadcastReceiver scans = new BroadcastReceiver() {
@@ -478,7 +477,7 @@ public class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {
-        /* The page decides first: close an open sheet, or go back to the سحب tab. */
+        /* The page decides first: close an open sheet / item and stay on the same tab. */
         web.evaluateJavascript("window.__azawiBack?window.__azawiBack():'x'", r -> {
             if ("\"h\"".equals(r)) return;
             if (web.canGoBack()) web.goBack();
