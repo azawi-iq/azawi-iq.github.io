@@ -822,6 +822,7 @@ const SETTINGS = {
   rooms: ['M1', 'R3', 'R4', 'R5', 'R6', 'WC'], // أزرار الغرف بالتلفون
   placePattern: /^(M|R)\d{1,2}(-(ZONE|BIN|[A-Z]\d{0,2}))?$|^WC(-ZONE)?$/, // مثل R5-C5
   skuPattern: /^[a-z]+-\d{2,}$/i, // مثل FT-172
+  liveCamera: false, // قرار رسول: الكاميرا تفتح من يدوس الزر بس. true = كاميرا مباشرة فوق الصور
   photoPx: 400, // قياس صورة المادة بالنظام
   daysInStrip: 5, // عدد الأيام بالشريط
   undoSteps: 50,
@@ -1002,6 +1003,7 @@ function stopCam() {
   stream = null;
 }
 async function cam() {
+  if (!SETTINGS.liveCamera) return drawCamera();
   if (stream && stream.active) return;
   try {
     stream = await navigator.mediaDevices.getUserMedia({
@@ -1019,7 +1021,7 @@ async function cam() {
   drawCamera();
 }
 document.addEventListener('visibilitychange', () => {
-  if (!W) return;
+  if (!W || !SETTINGS.liveCamera) return;
   if (document.hidden) {
     stopCam();
   } else cam();
