@@ -60,7 +60,7 @@ public class MainActivity extends Activity {
 
     private static final String START_URL = "https://azawi-iq.github.io/";
     private static final String HOST = "azawi-iq.github.io";
-    private static final int REQ_CAMERA = 1, REQ_FILE = 2;
+    private static final int REQ_CAMERA = 1, REQ_FILE = 2, REQ_CAMERA_FOR_PHOTO = 3;
 
     private WebView web;
     private PermissionRequest pendingPermission;
@@ -68,6 +68,9 @@ public class MainActivity extends Activity {
     private View splash;
     private final Handler ui = new Handler(Looper.getMainLooper());
     private Uri logUri;
+    private Uri photoUri;              // where the camera writes a photo for <input type=file capture>
+    private boolean photoOnly;
+    private WebChromeClient.FileChooserParams pendingParams;
 
     /* Files the site makes in the browser (blob: links with a file name) are handed to the app,
        because a WebView cannot download blob: links by itself. Safe to run more than once. */
@@ -105,7 +108,7 @@ public class MainActivity extends Activity {
         s.setAllowContentAccess(true);
         s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         s.setCacheMode(WebSettings.LOAD_DEFAULT);
-        s.setUserAgentString(s.getUserAgentString() + " AzawiZebraApp/2.0");   // still "Android": the site opens the Zebra screen
+        s.setUserAgentString(s.getUserAgentString() + " AzawiZebraApp/3.0");   // still "Android": the site opens the Zebra screen
 
         /* Older WebViews add "X-Requested-With: <app id>" to every request; the database
            server does not allow that header, so requests to it could fail. Send it nowhere. */
@@ -177,6 +180,15 @@ public class MainActivity extends Activity {
             public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams params) {
                 if (pendingFiles != null) pendingFiles.onReceiveValue(null);
                 pendingFiles = cb;
+                boolean image = false;
+                for (String a : params.getAcceptTypes()) if (a != null && a.startsWith("image")) image = true;
+                log("file chooser: image=" + image + " capture=" + params.isCaptureEnabled());
+                if (image) {
+                    photoOnly = params.isCaptureEnabled();       // capture="environment": straight to the camera
+                    if (checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) openCamera(params);
+                    else { pendingParams = params; requestPermissions(new String[]{Manifest.permission.CAMERA}, REQ_CAMERA_FOR_PHOTO); }
+                    return true;
+                }
                 try {
                     startActivityForResult(params.createIntent(), REQ_FILE);
                 } catch (Exception e) {
@@ -200,6 +212,35 @@ public class MainActivity extends Activity {
         if (state != null) web.restoreState(state);
         else web.loadUrl(START_URL);
         watchReady();
+    }
+
+    /** Camera for a photo field. With capture: camera only; otherwise camera or gallery. */
+    private void openCamera(WebChromeClient.FileChooserParams params) {
+        Intent cam = null;
+        if (checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
+            try {
+                ContentValues cv = new ContentValues();
+                cv.put(MediaStore.Images.Media.DISPLAY_NAME, "AZAWI_" + System.currentTimeMillis() + ".jpg");
+                cv.put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg");
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) cv.put(MediaStore.Images.Media.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/AZAWI");
+                photoUri = getContentResolver().insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, cv);
+                cam = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
+                cam.putExtra(MediaStore.EXTRA_OUTPUT, photoUri);
+                cam.addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION | Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            } catch (Exception e) { log("camera uri failed: " + e); cam = null; photoUri = null; }
+        }
+        Intent go;
+        if (cam != null && photoOnly) go = cam;
+        else {
+            go = Intent.createChooser(params.createIntent(), "اختار صورة");
+            if (cam != null) go.putExtra(Intent.EXTRA_INITIAL_INTENTS, new Intent[]{cam});
+        }
+        try { startActivityForResult(go, REQ_FILE); }
+        catch (Exception e) {
+            log("no camera app: " + e);
+            try { photoOnly = false; startActivityForResult(params.createIntent(), REQ_FILE); }
+            catch (Exception e2) { if (pendingFiles != null) pendingFiles.onReceiveValue(null); pendingFiles = null; }
+        }
     }
 
     /** Logo + «جاري التحميل…» while the big page loads, instead of a black screen. */
@@ -253,7 +294,7 @@ public class MainActivity extends Activity {
             cv.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
             logUri = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, cv);
         } catch (Exception e) { logUri = null; }
-        log("app 2 started");
+        log("app 3 started");
     }
 
     private int logged = 0;
@@ -309,6 +350,12 @@ public class MainActivity extends Activity {
 
     @Override
     public void onRequestPermissionsResult(int code, String[] perms, int[] results) {
+        if (code == REQ_CAMERA_FOR_PHOTO && pendingParams != null) {
+            WebChromeClient.FileChooserParams p = pendingParams;
+            pendingParams = null;
+            openCamera(p);                         // without permission it falls back to the gallery
+            return;
+        }
         if (code == REQ_CAMERA && pendingPermission != null) {
             if (results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED) pendingPermission.grant(pendingPermission.getResources());
             else pendingPermission.deny();
@@ -319,8 +366,18 @@ public class MainActivity extends Activity {
     @Override
     protected void onActivityResult(int code, int result, Intent data) {
         if (code == REQ_FILE && pendingFiles != null) {
-            pendingFiles.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(result, data));
+            Uri[] got = null;
+            if (result == RESULT_OK) {
+                boolean fromCamera = photoUri != null && (data == null || data.getData() == null);
+                got = fromCamera ? new Uri[]{photoUri} : WebChromeClient.FileChooserParams.parseResult(result, data);
+            }
+            if ((got == null || got.length == 0 || got[0] != photoUri) && photoUri != null) {
+                try { getContentResolver().delete(photoUri, null, null); } catch (Exception e) { /* empty photo slot */ }
+            }
+            log("photo result: " + result + " " + (got == null ? "none" : got.length + " file(s)"));
+            pendingFiles.onReceiveValue(got);
             pendingFiles = null;
+            photoUri = null;
             return;
         }
         super.onActivityResult(code, result, data);
