@@ -1,0 +1,33 @@
+# Builds the AZAWI Zebra app (APK) and publishes it as a GitHub release.
+# Runs only for the zebra-app branch; the website (main) is not touched.
+name: Zebra app (APK)
+on:
+  push:
+    branches: [zebra-app]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.7' }
+      - name: Signing key
+        run: |
+          echo "KS_PASS=$(openssl rand -hex 16)" >> $GITHUB_ENV
+          echo "KS_PATH=$RUNNER_TEMP/azawi.jks" >> $GITHUB_ENV
+      - name: Make key
+        run: keytool -genkeypair -keystore "$KS_PATH" -storepass "$KS_PASS" -keypass "$KS_PASS" -alias azawi -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=AZAWI, O=AZAWI, C=IQ"
+      - name: Build
+        run: gradle :app:assembleRelease --no-daemon
+      - name: Rename
+        run: cp app/build/outputs/apk/release/app-release.apk AZAWI-Zebra.apk
+      - uses: actions/upload-artifact@v4
+        with: { name: AZAWI-Zebra, path: AZAWI-Zebra.apk }
+      - name: Release
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: gh release create "zebra-app-${{ github.run_number }}" AZAWI-Zebra.apk --target "${{ github.sha }}" --title "تطبيق الزيبرا ${{ github.run_number }}" --notes "AZAWI · الرئيسي — تطبيق الزيبرا (APK)" --prerelease
