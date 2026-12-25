@@ -3076,6 +3076,14 @@ const JardTab = (() => {
 
     /* scans while no text box is focused (transfer and log tabs) */
     Scanner.listen(code => {
+      /* الجرد: مادة مفتوحة بالتلفون؟ المسحة تنكتب بخانة «الباركود» مالتها */
+      if (state.tab === 'jard') {
+        try {
+          const d = document.getElementById('jardFrame').contentDocument, box = d.getElementById('dbar');
+          if (box && !d.getElementById('d').hidden) { box.value = code; box.dispatchEvent(new Event('input', { bubbles: true })); }
+        } catch { /* الجرد مو مفتوح */ }
+        return;
+      }
       const item = Core.findByBarcode(code);
       if (!item) return UI.toast('باركود مو معروف', 'bad');
       views[state.tab].onScan(item);

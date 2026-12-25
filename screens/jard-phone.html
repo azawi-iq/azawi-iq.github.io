@@ -457,7 +457,7 @@ input.nm {
   pointer-events: none;
 }
 #d {
-  grid-template-areas: 'tp tp' 'nm ph' 'sz ph' 'sy ph' 'zr zr' 'q q' 'pl pl' 'en en';
+  grid-template-areas: 'tp tp' 'nm ph' 'sz ph' 'sy ph' 'zr zr' 'q q' 'pl pl' 'pc pc' 'en en';
 }
 .hero {
   width: 152px;
@@ -494,6 +494,21 @@ input.nm {
   grid-area: sz;
   min-width: 0;
 }
+.bcb {
+  min-width: 0;
+}
+#d #dbar {
+  font-family: ui-monospace, monospace;
+  font-size: 16px;
+  text-align: center;
+  padding-inline: 4px;
+}
+#dbar::placeholder {
+  font-family: inherit;
+}
+#d #dbar:placeholder-shown {
+  font-family: inherit;
+}
 #zsb {
   grid-area: zr;
   min-width: 0;
@@ -502,8 +517,13 @@ input.nm {
 #d .two {
   grid-area: q;
 }
-.plb {
+.pbr {
   grid-area: pl;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.plb {
   min-width: 0;
 }
 #d .end {
@@ -644,8 +664,9 @@ input.nm {
   padding: 0;
 }
 #pl {
+  grid-area: pc;
   min-height: 94px;
-  margin-top: 6px;
+  margin-top: -3px;
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -840,9 +861,9 @@ const LIVE = (() => {
   /* نفس شكل data/catalog.txt، سطر لكل مادة، حتى يبقى رقم السطر = رقم المادة */
   const catalog = list.map(i => clean(i.name).replace(NUM, '#') + '|' + (clean(i.name).match(NUM) || []).join('~')).join('\n');
   let sent = {}, saved = '', busy = false, loaded = false, refused = {};
-  const FIELDS = ['uid', 'photoId', 'g', 'name', 'size', 'qty', 'pack', 'place', 'st', 'kd', 'w', 'at', 'pick', 'replaces', 'again'];
+  const FIELDS = ['uid', 'photoId', 'g', 'name', 'size', 'qty', 'pack', 'bar', 'place', 'st', 'kd', 'w', 'at', 'pick', 'replaces', 'again'];
   const skuOf = o => { const k = known(o); return k.length == 1 ? k[0].sku : k.find(i => i.sku == o.pick)?.sku || null; };
-  const body = o => ({ id: o.uid, at: +o.at, kd: o.kd, s: o.st, w: o.w, sku: skuOf(o), n: o.name.trim(), size: o.size.trim(), qty: +o.qty, pack: +o.pack || 0, p: o.place.trim(), photos: [o.photoId], replaces: o.replaces || null });
+  const body = o => ({ id: o.uid, at: +o.at, kd: o.kd, s: o.st, w: o.w, sku: skuOf(o), n: o.name.trim(), size: o.size.trim(), qty: +o.qty, pack: +o.pack || 0, p: o.place.trim(), photos: [o.photoId], replaces: o.replaces || null, ...(o.bar ? { bar: o.bar } : {}) });
   const key = o => JSON.stringify(body(o));
   /** مادة جديدة بالقائمة: ينطيها رقم، ويحفظ صورتها */
   function adopt(o) {
@@ -888,7 +909,7 @@ const LIVE = (() => {
       if (c.st == 'back' && !c.gone && WN && c.w.split(' + ').includes(WN) && !items.some(x => x.replaces == c.id) && !(o && o.id == cur)) {
         const p = o?.photo || S.photo(c.photos?.[0]);
         if (!p) continue;
-        const n = { id: id++, uid: S.newId('p'), photoId: c.photos?.[0], photo: p, g: id++, name: o?.name || (c.sku && C.item(c.sku) ? CAT.find(i => i.sku == c.sku)?.fam : c.n) || c.n || '', size: c.size || '', qty: '', pack: c.pack ? String(c.pack) : '', place: (c.p || '').split(' + ')[0], st: c.s, kd: c.kd, w: WN, at: new Date(), pick: c.sku || null, replaces: c.id, again: true };
+        const n = { id: id++, uid: S.newId('p'), photoId: c.photos?.[0], photo: p, g: id++, name: o?.name || (c.sku && C.item(c.sku) ? CAT.find(i => i.sku == c.sku)?.fam : c.n) || c.n || '', size: c.size || '', qty: '', pack: c.pack ? String(c.pack) : '', bar: c.nbar || '', place: (c.p || '').split(' + ')[0], st: c.s, kd: c.kd, w: WN, at: new Date(), pick: c.sku || null, replaces: c.id, again: true };
         sent['p:' + n.photoId] = 1; if (o) { items = items.filter(x => x != o); sent[c.id] = 'done'; }
         items.unshift(n); ch = true;
       }
@@ -1080,6 +1101,7 @@ const newItem = (p, g) => ({
   size: '',
   qty: '',
   pack: '',
+  bar: '',
   place: '',
   st: ST,
   kd: KD,
@@ -1158,6 +1180,7 @@ function set(i, k, el) {
   let v = latinDigits(el.value);
   if (k == 'qty' || k == 'pack') v = v.replace(/\D/g, '').replace(/^0+/, '').slice(0, 6);
   if (k == 'place') v = v.toUpperCase();
+  if (k == 'bar') v = v.replace(/[^0-9A-Za-z._-]/g, '').slice(0, 40);   // نفس شكل الباركود بالنظام
   if (v !== el.value) el.value = v;
   o[k] = v;
   if (k == 'qty') o.at = new Date();
@@ -1517,7 +1540,8 @@ function openItem(i) {
  <div class="sym">${SY()}</div>
  <div class="zr" id="zsb" hidden></div>
  <div class="two"><div><div class="lb"><label for="dqty" id="ql">${klab(o)}</label></div><input class="t" id="dqty" inputmode="numeric" autocomplete="off" value="${o.qty}" oninput="set(cur,'qty',this)"></div><div><div class="lb"><label for="dpack">التعبئة</label></div><input class="t" id="dpack" inputmode="numeric" autocomplete="off" placeholder="بدون" value="${o.pack}" oninput="set(cur,'pack',this)"></div></div>
- <div class="plb"><div class="lb"><label for="dplace">المكان بمخزن ${SN[o.st]}</label></div><input class="t" id="dplace" autocomplete="off" autocapitalize="characters" value="${esc(o.place)}" oninput="set(cur,'place',this)"><div id="pl"></div></div>
+ <div class="pbr"><div class="plb"><div class="lb"><label for="dplace">المكان بمخزن ${SN[o.st]}</label></div><input class="t" id="dplace" autocomplete="off" autocapitalize="characters" value="${esc(o.place)}" oninput="set(cur,'place',this)"></div><div class="bcb"><div class="lb"><label for="dbar">الباركود</label></div><input class="t" id="dbar" dir="ltr" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="إذا موجود" value="${esc(o.bar || '')}" oninput="set(cur,'bar',this)" onkeydown="if(event.key=='Enter'){event.preventDefault();this.blur()}"></div></div>
+ <div id="pl"></div>
  <div class="end"><button class="go" id="go" onclick="nextOrDone()"></button><button class="rm" aria-label="${deleteLabel()}" onclick="del(this)">${TR}</button></div>`;
   names();
   places();
