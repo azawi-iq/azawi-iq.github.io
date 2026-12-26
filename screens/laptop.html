@@ -2516,7 +2516,7 @@ const JardTab = (() => {
   const theme = () => made && f.contentWindow.postMessage({ type: 'azawi-theme', mode: document.documentElement.dataset.theme }, '*');
   const size = () => f.style.setProperty('--jard-top', document.querySelector('.topbar').offsetHeight + 'px');
   function show(on) {
-    if (on && !made) { made = true; f.addEventListener('load', theme); f.src = '/screens/jard.html?v=945dd6c8'; }
+    if (on && !made) { made = true; f.addEventListener('load', theme); f.src = '/screens/jard.html?v=2e4737ff'; }
     document.body.classList.toggle('jard-on', on);
     f.hidden = !on;
     if (on) size();

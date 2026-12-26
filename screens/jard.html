@@ -478,6 +478,14 @@ small {
   height: calc(100vh - 60px);
   object-fit: contain;
 }
+.lk .dl {
+  color: var(--badt);
+  margin-inline-start: auto;
+}
+.lk .dl.sure {
+  font-weight: 800;
+  text-decoration: none;
+}
 .lk {
   display: flex;
   gap: 16px;
@@ -1737,6 +1745,21 @@ const approve = i =>
       r.isNew = true;
       stamp(r);
     });
+/* امسح عدّة غلط (مثلاً تجربة): دوستين، وتنمسح من التلفون هم. ما تنمسح بعد رقم الإذن */
+function removeCount(i, b) {
+  const r = get(i);
+  if (!r) return;
+  if (r.vn) return say('هاي نازلة بإذن ' + L(r.vn) + '. امسح رقم الإذن أول');
+  if (r.st) return say('رجّعها للمراجعة أول');
+  if (!b.classList.contains('sure')) {
+    b.classList.add('sure');
+    b.textContent = 'متأكد؟ دوس مرة ثانية';
+    setTimeout(() => { if (b.isConnected) { b.classList.remove('sure'); b.textContent = 'امسح هاي العدّة'; } }, 3000);
+    return;
+  }
+  closeItem();
+  act('انمسحت العدّة', () => { R = R.filter(x => x.id != i); });
+}
 const moveStore = i =>
     act('انتقل للمخزن الثاني', () => {
       const r = get(i);
@@ -1870,7 +1893,7 @@ function chooseCount(r) {
   return '';
 }
 const moveLink = r =>
-  r.st ? '' : `<button class="l" onclick="moveStore(${r.id})">هاي بمخزن ${SN[r.s == 'main' ? 'tay' : 'main']}</button>`;
+  r.st ? '' : `<button class="l" onclick="moveStore(${r.id})">هاي بمخزن ${SN[r.s == 'main' ? 'tay' : 'main']}</button><button class="l dl" onclick="removeCount(${r.id},this)">امسح هاي العدّة</button>`;
 const pics = r =>
   `<div class="ph ${r.fix ? 'fx' : ''}" onclick="big(${r.id})">${(r.fix ? [r.fix] : r.im || [r.img]).map(x => `<img src="${x}" alt="صورة الموظف">`).join('')}</div>`;
 const pic = r => r.fix || r.img;
