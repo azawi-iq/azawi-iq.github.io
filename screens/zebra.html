@@ -1079,17 +1079,19 @@ const Core = (() => {
     return { ok: true, move: m };
   }
 
-  /** Change an item's location or minimum; kept in the log. */
-  function editItem({ sku, field, value, source }, fixed = {}) {
+  /** Change an item's location, minimum, or (admin only) name; kept in the log. */
+  function editItem({ sku, field, value, source, token }, fixed = {}) {
     const ro = refuseIfReadOnly(); if (ro) return ro;
     const i = bySku[sku];
-    if (!i || !['location', 'min'].includes(field)) return fail('تعديل مو مسموح');
-    const clean = field === 'min' ? Math.max(0, Math.floor(+value) || 0) : String(value).trim().toUpperCase();
+    if (!i || !['location', 'min', 'name'].includes(field)) return fail('تعديل مو مسموح');
+    if (field === 'name' && !replaying && !isAdmin()) return fail('تعديل الاسم للإدارة بس');
+    const clean = field === 'name' ? String(value).replace(/\s+/g, ' ').trim().slice(0, 120).trim() : field === 'min' ? Math.max(0, Math.floor(+value) || 0) : String(value).trim().toUpperCase();
+    if (field === 'name' && !clean) return fail('الاسم ما يصير فارغ');
     if (i[field] === clean) return { ok: true, unchanged: true };
     const m = record({ type: 'edit', sku, qty: 0, who: '', source, field, from: i[field], to: clean }, fixed);
-    announce({ op: 'edit', id: m.id, at: m.at, sku, field, value: clean, source });
+    announce({ op: 'edit', id: m.id, at: m.at, sku, field, value: clean, source, ...(field === 'name' ? { token: token || adminToken } : {}) });
     i[field] = clean;
-    if (field === 'location') buildSearchIndex();
+    if (field !== 'min') buildSearchIndex();
     changed();
     return { ok: true, value: clean };
   }
@@ -1782,7 +1784,7 @@ const Sync = (() => {
     outbox = store.get(KEY.outbox, []);
     server = store.get(KEY.server, null) || { items: {}, moves: {}, vouchers: [], now: 0 };
 
-    Core.onAction(op => { if (op.op === 'add' || op.op === 'adjust') adminTouch(); outbox.push(op); saveOutbox(); setState(state); kick(); });
+    Core.onAction(op => { if (op.op === 'add' || op.op === 'adjust' || op.field === 'name') adminTouch(); outbox.push(op); saveOutbox(); setState(state); kick(); });
 
     const pill = document.getElementById('syncPill');
     if (pill) pill.addEventListener('click', onPillClick);
@@ -1827,7 +1829,22 @@ const Sync = (() => {
     })().catch(() => need.forEach(p => askedPhotos.delete(p)));
   }
 
-  return { call: rpc, hasCode: () => !!code && state !== 'locked', codeStamp, absorb, start, onUpdate, kick, pending: () => outbox.length, status: () => state, isViewer, viewer: () => server.viewer || '',
+  /** Admin: new photo for one item (data: URL), or null = back to the one before. Online only. Throws SyncError. */
+  async function saveItemPhoto(id, sku, data) {
+    const rep = await rpc('store_item_photo', { p_token: admin ? admin.token : '', p_id: id, p_sku: sku, p_data: data });
+    if (rep.ok) {
+      const saved = (rep.items || []).find(i => i.sku === sku);
+      if (data && saved && saved.photo > 10000) {
+        const all = embedded.photos.slice(); all[saved.photo] = data; embedded.photos = all;
+        JardSync.kept.put('photos', 'item-' + saved.photo, data).catch(() => {});
+      }
+      adminTouch();
+      absorb(rep);
+    }
+    return rep;
+  }
+
+  return { call: rpc, saveItemPhoto, hasCode: () => !!code && state !== 'locked', codeStamp, absorb, start, onUpdate, kick, pending: () => outbox.length, status: () => state, isViewer, viewer: () => server.viewer || '',
     isAdmin: () => !!admin, adminOff, showAdminBox };
 })();
 </script>
@@ -2408,7 +2425,7 @@ const JardTab = (() => {
   const send = m => made && f.contentWindow.postMessage(m, '*');
   const hello = () => { send({ type: 'azawi-theme', mode: document.documentElement.dataset.theme }); send({ type: 'azawi-user', name: who }); };
   function show(on) {
-    if (on && !made) { made = true; f.addEventListener('load', hello); f.src = '/screens/jard-phone.html?v=55899fe8'; }
+    if (on && !made) { made = true; f.addEventListener('load', hello); f.src = '/screens/jard-phone.html?v=2e4737ff'; }
     document.body.classList.toggle('jard-on', on);
     if (!on) document.body.classList.remove('jard-full');
     f.hidden = !on;
