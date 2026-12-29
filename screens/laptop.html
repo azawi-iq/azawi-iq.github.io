@@ -2204,26 +2204,20 @@ ${safe.map((s, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openxm
  * AZAWI · Main store — "new version" notice
  *
  * The screens stay open for hours, so after a publish they keep the old code.
- * Every few minutes (and when the screen comes back to the front) this asks the
- * site, with a tiny HEAD request, whether the screen's file has changed. If it
- * has, a small bar appears: «🔄 نسخة جديدة من النظام · تحديث». Nothing reloads
- * by itself (a half-done withdrawal is never lost); the button reloads.
+ * build.py writes a build number (publish time, ms) inside each screen and in
+ * screens/version.json; it changes only when THAT screen's code changes. Every few
+ * minutes (and when the screen comes back to the front) the two are compared.
+ * If the site's is higher, a small bar appears: «🔄 نسخة جديدة من النظام · تحديث».
+ * Nothing reloads by itself (a half-done withdrawal is never lost).
+ * The file date from the server is NOT used: every publish changes it for all
+ * files, and it can differ between servers for the same file.
  * Offline / errors: silently tries again later.
  * ========================================================================== */
 
 const UpdateNotice = (() => {
   const EVERY_MS = 3 * 60 * 1000;
-  let file = '', first = null, bar = null, lastCheck = 0;
-
-  /** When the site says the screen's file was last published (Last-Modified), as a number.
-      Only the date is used: the CDN's other headers (ETag…) can differ between its servers
-      for the same file, which made the bar show with nothing new. */
-  async function publishedAt() {
-    const r = await fetch(file, { method: 'HEAD', cache: 'no-store' });
-    if (!r.ok) return null;
-    const t = Date.parse(r.headers.get('last-modified') || '');
-    return isNaN(t) ? null : t;
-  }
+  const SETTLE_MS = 12 * 60 * 1000;      // the site may serve the old file up to 10 minutes after a publish
+  let screen = '', build = 0, bar = null, lastCheck = 0;
 
   function show() {
     if (bar) return;
@@ -2239,22 +2233,20 @@ const UpdateNotice = (() => {
     bar.querySelector('button').addEventListener('click', () => location.reload());
   }
 
-  /* The bar shows only when the file is NEWER than when this screen opened, seen on two checks in a row. */
-  let newerSeen = 0;
   async function check() {
     lastCheck = Date.now();
     try {
-      const t = await publishedAt();
-      if (t === null) return;
-      if (first === null || (t < first && !newerSeen)) { first = Math.max(first || 0, t); return; }
-      if (t > first) { if (++newerSeen >= 2) show(); }
-      else newerSeen = 0;
+      const r = await fetch('/screens/version.json?t=' + lastCheck, { cache: 'no-store' });
+      if (!r.ok) return;
+      const latest = Number((await r.json())[screen]), now = Date.parse(r.headers.get('date') || '') || Date.now();
+      if (latest > build && now - latest > SETTLE_MS) show();
     } catch (e) { /* offline: try later */ }
   }
 
-  /** @param {{file:string}} opts — the screen's own file, from the site root (e.g. '/screens/laptop.html'). */
+  /** @param {{screen:string, build:number}} opts — build is filled in by build.py (0 = never show). */
   function start(opts) {
-    file = opts.file;
+    ({ screen, build } = opts);
+    if (!build) return;
     check();
     setInterval(check, EVERY_MS);
     document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - lastCheck > 30000) check(); });
@@ -2551,7 +2543,7 @@ const JardTab = (() => {
   const theme = () => made && f.contentWindow.postMessage({ type: 'azawi-theme', mode: document.documentElement.dataset.theme }, '*');
   const size = () => f.style.setProperty('--jard-top', document.querySelector('.topbar').offsetHeight + 'px');
   function show(on) {
-    if (on && !made) { made = true; f.addEventListener('load', theme); f.src = '/screens/jard.html?v=2e4737ff'; }
+    if (on && !made) { made = true; f.addEventListener('load', theme); f.src = '/screens/jard.html?v=828f367b'; }
     document.body.classList.toggle('jard-on', on);
     f.hidden = !on;
     if (on) size();
@@ -3624,7 +3616,7 @@ const Printout = (() => {
     JardSync.start();
     Boot.start({ device: 'laptop', items: JSON.parse($('#items-data').textContent), photos: JSON.parse($('#photos-data').textContent) });
     WarehouseMap.start();
-    UpdateNotice.start({ file: '/screens/laptop.html' });
+    UpdateNotice.start({ screen: 'laptop', build: 1798536370475 });
     UI.enableZoom();
     Core.onChange(renderTopbar);
 

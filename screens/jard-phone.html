@@ -840,7 +840,7 @@ const SETTINGS = {
   employees: ['حسين', 'عبد الرحمان'],
   stores: { main: 'الرئيسي', tay: 'طيران' },
   kinds: { cnt: 'جرد الموجود', new: 'بضاعة جديدة' },
-  rooms: ['M1', 'R3', 'R4', 'R5', 'R6', 'WC'], // أزرار الغرف بالتلفون
+  rooms: ['M1', 'R3', 'R4', 'R5', 'R6', 'R7', 'WC'], // أزرار الغرف بالتلفون
   placePattern: /^(M|R)\d{1,2}(-(ZONE|BIN|[A-Z]\d{0,2}))?$|^WC(-ZONE)?$/, // مثل R5-C5
   skuPattern: /^[a-z]+-\d{2,}$/i, // مثل FT-172
   liveCamera: false, // قرار رسول: الكاميرا تفتح من يدوس الزر بس. true = كاميرا مباشرة فوق الصور
@@ -850,6 +850,22 @@ const SETTINGS = {
   doubleTapMs: 450, // دوستين سريعة تنحسب دوسة وحدة على أزرار القرار
   daftraMax: 500, // أكثر عدد مواد تقبله دفترة بالإذن الواحد
 };
+/* يرتب المكان المكتوب بالإيد: «I4\R7» و «r7 i4» و «R7/I4» كلها تصير R7-I4 */
+const tidyPlace = v =>
+  String(v ?? '')
+    .replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))
+    .toUpperCase()
+    .split('+')
+    .map(x =>
+      x
+        .trim()
+        .replace(/[\s_\\/.,-]+/g, '-')
+        .replace(/^-|-$/g, '')
+        .replace(/^([A-Z]\d{0,2}|ZONE|BIN)-?((?:M|R)\d{1,2}|WC)$/, (all, spot, room) => (/^[MR]\d/.test(spot) ? all : room + '-' + spot))
+        .replace(/^([MR]\d{1,2})([A-Z])/, '$1-$2'),
+    )
+    .filter(Boolean)
+    .join(' + ');
 
 /* تلفون الموظف ويا القاعدة:
    - كل صورة وكل كتابة تنحفظ بالتلفون فوراً، فإذا انسدت الصفحة أو انقطع النت ما يضيع شي.
@@ -863,7 +879,7 @@ const LIVE = (() => {
   let sent = {}, saved = '', busy = false, loaded = false, refused = {};
   const FIELDS = ['uid', 'photoId', 'g', 'name', 'size', 'qty', 'pack', 'bar', 'place', 'st', 'kd', 'w', 'at', 'pick', 'replaces', 'again'];
   const skuOf = o => { const k = known(o); return k.length == 1 ? k[0].sku : k.find(i => i.sku == o.pick)?.sku || null; };
-  const body = o => ({ id: o.uid, at: +o.at, kd: o.kd, s: o.st, w: o.w, sku: skuOf(o), n: o.name.trim(), size: o.size.trim(), qty: +o.qty, pack: +o.pack || 0, p: o.place.trim(), photos: [o.photoId], replaces: o.replaces || null, ...(o.bar ? { bar: o.bar } : {}) });
+  const body = o => ({ id: o.uid, at: +o.at, kd: o.kd, s: o.st, w: o.w, sku: skuOf(o), n: o.name.trim(), size: o.size.trim(), qty: +o.qty, pack: +o.pack || 0, p: o.st == 'main' ? tidyPlace(o.place) : o.place.trim(), photos: [o.photoId], replaces: o.replaces || null, ...(o.bar ? { bar: o.bar } : {}) });
   const key = o => JSON.stringify(body(o));
   /** مادة جديدة بالقائمة: ينطيها رقم، ويحفظ صورتها */
   function adopt(o) {
@@ -1015,7 +1031,7 @@ const sameProduct = g => items.filter(o => o.g == g),
       exact(o)
     ),
   inView = () => items.filter(o => o.st == ST && o.kd == KD),
-  placeDone = p => /[^\s-]$/.test(p),
+  placeDone = p => !!p.trim() && tidyPlace(p).split(' + ').every(x => SETTINGS.placePattern.test(x)),
   get = i => items.find(o => o.id == i);
 
 /* الكاميرا والتصوير */
@@ -1500,7 +1516,7 @@ function places() {
     h = `<div class="r">${[...'ABCDEFGHIJ', 'ZONE'].map(v => B(v, m[1] + '-' + v)).join('')}${B('⌫', '')}</div>`;
   else if (m && m[2] != 'ZONE' && !m[3])
     h = `<div class="r">${[...'123456789'].map(v => B(v, m[1] + '-' + m[2] + v)).join('')}${B('⌫', m[1])}</div>`;
-  else h = `<button class="same alt" onclick="setPlace('')">تغيير المكان</button>`;
+  else h = `${placeDone(p) ? '' : '<b class="nw">اكتبه مثل R7-I4</b> '}<button class="same alt" onclick="setPlace('')">تغيير المكان</button>`;
   $('#pl').innerHTML = h;
 }
 const SN = SETTINGS.stores,
@@ -1540,7 +1556,7 @@ function openItem(i) {
  <div class="sym">${SY()}</div>
  <div class="zr" id="zsb" hidden></div>
  <div class="two"><div><div class="lb"><label for="dqty" id="ql">${klab(o)}</label></div><input class="t" id="dqty" inputmode="numeric" autocomplete="off" value="${o.qty}" oninput="set(cur,'qty',this)"></div><div><div class="lb"><label for="dpack">التعبئة</label></div><input class="t" id="dpack" inputmode="numeric" autocomplete="off" placeholder="بدون" value="${o.pack}" oninput="set(cur,'pack',this)"></div></div>
- <div class="pbr"><div class="plb"><div class="lb"><label for="dplace">المكان بمخزن ${SN[o.st]}</label></div><input class="t" id="dplace" autocomplete="off" autocapitalize="characters" value="${esc(o.place)}" oninput="set(cur,'place',this)"></div><div class="bcb"><div class="lb"><label for="dbar">الباركود</label></div><input class="t" id="dbar" dir="ltr" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="إذا موجود" value="${esc(o.bar || '')}" oninput="set(cur,'bar',this)" onkeydown="if(event.key=='Enter'){event.preventDefault();this.blur()}"></div></div>
+ <div class="pbr"><div class="plb"><div class="lb"><label for="dplace">المكان بمخزن ${SN[o.st]}</label></div><input class="t" id="dplace" autocomplete="off" autocapitalize="characters" value="${esc(o.place)}" oninput="set(cur,'place',this)" onchange="setPlace(tidyPlace(this.value))"></div><div class="bcb"><div class="lb"><label for="dbar">الباركود</label></div><input class="t" id="dbar" dir="ltr" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="إذا موجود" value="${esc(o.bar || '')}" oninput="set(cur,'bar',this)" onkeydown="if(event.key=='Enter'){event.preventDefault();this.blur()}"></div></div>
  <div id="pl"></div>
  <div class="end"><button class="go" id="go" onclick="nextOrDone()"></button><button class="rm" aria-label="${deleteLabel()}" onclick="del(this)">${TR}</button></div>`;
   names();
@@ -1550,6 +1566,7 @@ function openItem(i) {
 }
 function leave() {
   const o = get(cur);
+  if (o && o.st == 'main') o.place = tidyPlace(o.place);
   if (o && placeDone(o.place)) {
     if (o.st) lastP[o.st] = o.place;
     sameProduct(o.g).forEach(x => {
