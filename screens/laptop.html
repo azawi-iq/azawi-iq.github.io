@@ -655,7 +655,7 @@ const CONFIG = Object.freeze({
     shop: 'المحل',       // where withdrawn goods go
   },
 
-  /* The 16 sections exactly as they are in Daftra, with their colours. */
+  /* The sections as they are in Daftra (ساعات added 2026-12-31), with their colours. */
   sections: [
     { name: 'صوندات', color: '#2f7fd6' },
     { name: 'فتنك', color: '#1f8a68' },
@@ -663,6 +663,7 @@ const CONFIG = Object.freeze({
     { name: 'منظم هوائ', color: '#7f8a90' },
     { name: 'سكويرات - كور', color: '#7a5440' },
     { name: 'كومبيرسرات', color: '#7a3fd0' },
+    { name: 'ساعات', color: '#0e7490' },
     { name: 'جكات', color: '#d9431f' },
     { name: 'اقراص قطع', color: '#4a1fd0' },
     { name: 'احجار', color: '#1f4a32' },
@@ -3616,7 +3617,7 @@ const Printout = (() => {
     JardSync.start();
     Boot.start({ device: 'laptop', items: JSON.parse($('#items-data').textContent), photos: JSON.parse($('#photos-data').textContent) });
     WarehouseMap.start();
-    UpdateNotice.start({ screen: 'laptop', build: 1798699412963 });
+    UpdateNotice.start({ screen: 'laptop', build: 1798699719505 });
     UI.enableZoom();
     Core.onChange(renderTopbar);
 
