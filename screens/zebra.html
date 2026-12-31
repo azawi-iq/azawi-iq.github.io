@@ -673,6 +673,11 @@ const CONFIG = Object.freeze({
   rules: {
     /* A move can be undone from the device for this long (ms). */
     undoWindowMs: 24 * 60 * 60 * 1000,   // تراجع: يوم واحد (and never once it is in Daftra). The database allows the same (store_apply).
+    /* نقل ذكي من طيران: يقترح إذا الرئيسي ما يكفي (سحب refillAtDays يوم + أكبر سحبة)، ويقترح لحد (سحب refillToDays يوم + أكبر سحبة). */
+    smart: { historyDays: 28, refillAtDays: 14, refillToDays: 28, sureAfterDays: 3,
+             skipDays: 7,   // «تغاضى» يخفي الاقتراح هالكد يوم، ويرجع قبلها إذا خلصت المادة من الرئيسي
+             /* شراء من الصين: البضاعة توصل بـ buyLeadDays يوم، والطلبية تكفي buyCoverDays يوم بعد الوصول. السحب محسوب من buyHistoryDays يوم. */
+             buyLeadDays: 90, buyCoverDays: 90, buyHistoryDays: 60 },
     /* Suggested transfer brings الرئيسي back to (min × this). */
     refillToMinTimes: 2,
     /* Quantities are rounded to this step when suggested. */
@@ -899,6 +904,13 @@ const Core = (() => {
   /** Who may undo add / adjust: add → canAdd, adjust → admin only. */
   const adminOk = m => m.type === 'adjust' ? isAdmin() : m.type === 'add' ? canAdd() : true;
   /** Employee of this device's code; add / adjust are recorded under his name instead of الإدارة. */
+  /* Orders on the way from China (kept by the server; they never change stock). */
+  let orders = [], skips = [];
+  function setSkips(list) { skips = list || []; }
+  function setOrders(list) { orders = list || []; }
+  const openOrders = () => orders;
+  const onTheWay = sku => orders.reduce((n, o) => (o.sku === sku ? n + o.qty : n), 0);
+
   function setStaff(name) { staff = name || ''; }
   const adminName = () => staff || CONFIG.admin.name;
   const refuseIfReadOnly = () => (readOnly && !replaying ? fail('وضع مشاهدة: ما تكدر تسجل حركات') : null);
@@ -960,16 +972,54 @@ const Core = (() => {
     return perDay ? i.main / perDay : Infinity;
   }
   const isLow = i => i.main < i.min;
-  /** Low in الرئيسي and طيران has some → transfer. */
-  const needsTransfer = () => items.filter(i => isLow(i) && (negTayaran || i.tayaran > 0)).sort((a, b) => a.main / a.min - b.main / b.min);
-  /** Low in الرئيسي and nothing in طيران → purchase. */
-  const needsPurchase = () => items.filter(i => isLow(i) && !negTayaran && i.tayaran <= 0);
-  /** Quantity that brings الرئيسي back to min × refillToMinTimes, never more than طيران has. */
-  function suggestedTransfer(i) {
-    const step = CONFIG.rules.suggestStep;
-    const want = Math.round((i.min * CONFIG.rules.refillToMinTimes - i.main) / step) * step;
-    return Math.min(tayaranCap(i), Math.max(step, want));
+  /** What the withdrawals say, per item: out = net pieces in historyDays, big = largest single withdrawal, days = on how many days. */
+  function demand() {
+    const R = CONFIG.rules.smart, today = startOfToday(), since = today - (R.historyDays - 1) * DAY, sinceLong = today - (R.buyHistoryDays - 1) * DAY, map = new Map(), bySku = new Map();
+    for (const m of moves) {
+      if (m.undone || (m.type !== 'out' && m.type !== 'return')) continue;
+      let d = map.get(m.sku); if (!d) map.set(m.sku, d = { out: 0, long: 0, big: 0, on: new Set() });
+      if (m.type === 'out') { d.big = Math.max(d.big, m.qty); d.on.add(Math.floor((m.at - today) / DAY)); }
+      if (m.at >= sinceLong) d.long += m.type === 'out' ? m.qty : -m.qty;
+      if (m.at >= since) d.out += m.type === 'out' ? m.qty : -m.qty;
+    }
+    map.forEach((d, sku) => bySku.set(sku, { out: Math.max(0, d.out), long: Math.max(0, d.long), big: d.big, days: d.on.size }));
+    return bySku;
   }
+  /** Is it running out, and how much to bring? A minimum typed by hand wins over the computed one. */
+  function plan(i, d = demand().get(i.sku)) {
+    const R = CONFIG.rules.smart, perDay = d ? d.out / R.historyDays : 0;
+    const floor = i.min > 0 ? i.min : perDay ? perDay * R.refillAtDays + d.big : 0;
+    const target = i.min > 0 ? Math.max(i.min * CONFIG.rules.refillToMinTimes, perDay * R.refillToDays) : perDay ? perDay * R.refillToDays + d.big : 0;
+    return { low: floor > 0 && i.main < floor, want: Math.max(0, Math.ceil(target - i.main)), out: d ? d.out : 0, big: d ? d.big : 0,
+             cover: perDay ? Math.max(0, Math.floor(i.main / perDay)) : null, sure: i.min > 0 || (!!d && d.days >= R.sureAfterDays), byHand: i.min > 0 };
+  }
+  function lowItems(test) {
+    const all = demand();
+    return items.filter(test).map(i => ({ i, p: plan(i, all.get(i.sku) || null) })).filter(x => x.p.low)
+      .sort((a, b) => (a.p.cover ?? 0) - (b.p.cover ?? 0) || b.p.out - a.p.out).map(x => x.i);
+  }
+  /** «تغاضى»: hidden for skipDays, but back at once when الرئيسي runs out. */
+  function skipped(i) { const k = skips.find(x => x.sku === i.sku); return !!k && Date.now() - k.at < CONFIG.rules.smart.skipDays * DAY && !(k.main > 0 && i.main <= 0); }
+  const skippedItems = () => (skips.length ? lowItems(i => i.tayaran > 0 && skipped(i)) : []);
+  /** Running out in الرئيسي and طيران has some → transfer. */
+  const needsTransfer = () => lowItems(i => i.tayaran > 0 && !skipped(i));
+  /** Running out in الرئيسي and nothing in طيران. */
+  const outOfBoth = () => lowItems(i => i.tayaran <= 0);
+  /** Order from China now? Both stores + what is already on the way must last until the goods arrive (buyLeadDays) + one large withdrawal. */
+  function buyPlan(i, d = demand().get(i.sku) || null) {
+    const R = CONFIG.rules.smart, perDay = d ? d.long / R.buyHistoryDays : 0, stock = Math.max(0, i.main) + Math.max(0, i.tayaran), coming = onTheWay(i.sku), all = stock + coming;
+    return { need: perDay > 0 && all < perDay * R.buyLeadDays + d.big, qty: perDay ? Math.max(0, Math.ceil(perDay * (R.buyLeadDays + R.buyCoverDays) + d.big - all)) : 0,
+             stock, coming, cover: perDay ? Math.floor(stock / perDay) : null, perMonth: Math.round(perDay * 30), out: d ? d.long : 0, big: d ? d.big : 0, sure: !!d && d.days >= R.sureAfterDays };
+  }
+  /** Items with a real withdrawal history first; the one-or-two-time ones after them. */
+  function needsPurchase() {
+    const all = demand();
+    return items.map(i => ({ i, p: buyPlan(i, all.get(i.sku) || null) })).filter(x => x.p.need).sort((a, b) => b.p.sure - a.p.sure || a.p.cover - b.p.cover || b.p.out - a.p.out).map(x => x.i);
+  }
+  /** In طيران, none in الرئيسي, never withdrawn: nothing to compute from, the manager decides. */
+  function neverMoved() { const all = demand(); return items.filter(i => i.main <= 0 && i.tayaran > 0 && !all.has(i.sku)); }
+  /** Pieces to bring, never more than طيران has. */
+  const suggestedTransfer = i => Math.min(tayaranCap(i), i.tayaran > 0 ? i.tayaran : Infinity, Math.max(1, plan(i).want));
 
   /* ---------- changing stock ------------------------------------------ */
 
@@ -1286,7 +1336,7 @@ const Core = (() => {
     setReadOnly, isReadOnly, setAdmin, isAdmin, canAdd, setStaff, adminName, setSectionScope, visibleSections, setNegativeTayaran, negativeTayaran, tayaranCap,
     item, allItems, photo, photoUrl, allMoves, moveById, peekSlip,
     returnedQty, remaining, openWithdrawals,
-    weeklyOut, daysOfCover, isLow, needsTransfer, needsPurchase, suggestedTransfer,
+    weeklyOut, daysOfCover, isLow, needsTransfer, needsPurchase, suggestedTransfer, plan, neverMoved, outOfBoth, buyPlan, setOrders, openOrders, onTheWay, setSkips, skippedItems,
     withdraw, transfer, addStock, setStock, adjustDelta, returnGoods, editItem, undo, canUndo, canUndoLate, undoBlocker,
     daftraPending, markEnteredInDaftra, daftraVouchers, pendingDaftraCount,
     search, findByBarcode, normalize,
@@ -1386,6 +1436,8 @@ const Sync = (() => {
       server.role = reply.role; server.viewer = reply.viewer || ''; diff = true;
     }
     if ('staff' in reply && (reply.staff || '') !== (server.staff || '')) { server.staff = reply.staff || ''; diff = true; }
+    if (Array.isArray(reply.orders) && JSON.stringify(reply.orders) !== JSON.stringify(server.orders || [])) { server.orders = reply.orders; diff = true; }
+    if (Array.isArray(reply.skips) && JSON.stringify(reply.skips) !== JSON.stringify(server.skips || [])) { server.skips = reply.skips; diff = true; }
     if (reply.role && !!reply.jard !== !!server.jard) { server.jard = !!reply.jard; diff = true; }
     if ('negTayaran' in reply && !!reply.negTayaran !== !!server.negTayaran) { server.negTayaran = !!reply.negTayaran; diff = true; }
     if ('sections' in reply && JSON.stringify(reply.sections || null) !== JSON.stringify(server.sections || null)) {
@@ -1422,6 +1474,8 @@ const Sync = (() => {
   function rebuild() {
     wantPhotos();
     const items = Object.values(server.items);
+    Core.setOrders(server.orders);
+    Core.setSkips(server.skips);
     Core.setNegativeTayaran(!!server.negTayaran);    // before load: negative طيران balances stay as they are
     Core.load({ items: items.length ? items : embedded.items, photos: embedded.photos });
     Core.importHistory(Object.values(server.moves), { vouchers: server.vouchers });
@@ -2756,7 +2810,7 @@ const JardTab = (() => {
           if (line) line.qty = q; else s.cart.push({ sku: item.sku, qty: q });
           s.confirmShort = false;
           this.render();
-          const el = $('#line-' + item.sku);
+          const el = $('#line-' + CSS.escape(item.sku));
           if (el) { el.classList.add('flash'); el.scrollIntoView({ block: 'nearest' }); }
         },
       });
@@ -2859,18 +2913,19 @@ const JardTab = (() => {
     render() {
       if (!Core.isAdmin()) this.s.mode = 'tayaran';
       if (this.s.mode === 'add' || this.s.mode === 'set') return this.renderAdd();
-      const need = Core.needsTransfer(), buy = Core.needsPurchase();
+      const need = Core.needsTransfer(), buy = Core.outOfBoth();
+      const left = i => { const c = Core.plan(i).cover; return c == null ? '' : i.main <= 0 ? ' (خلص)' : c < 1 ? ' (أقل من يوم)' : ` (يكفي ${c} يوم)`; };
       $('#view').innerHTML = `
         ${this.modeSwitch()}
         <div class="hero"><div class="big">${need.length}<small> مادة قليلة بالرئيسي وموجودة بطيران</small></div>
           <p>الأخضر هو الكمية المقترحة. اضغط، تأكد من العدد، واختار منو جابها. وتكدر تمسح أي مادة حتى تنقلها.</p></div>
         ${need.map(i => `<button class="card" data-action="move" data-sku="${i.sku}">${photo(i, { zoom: false })}
           <span class="n"><b>${esc(i.name)}</b><small>${i.sku} · ${esc(i.location || '—')}</small>
-          <small>الرئيسي <b style="color:var(--bad);display:inline">${i.main}</b> / ${i.min} · طيران <b style="color:var(--text);display:inline">${i.tayaran}</b></small></span>
+          <small>الرئيسي <b style="color:var(--bad);display:inline">${i.main}</b>${left(i)} · طيران <b style="color:var(--text);display:inline">${i.tayaran}</b></small></span>
           <span class="go green">انقل ${Core.suggestedTransfer(i)}<small>من طيران</small></span></button>`).join('')
           || (Core.allItems().length ? '<div class="empty" style="color:var(--ok)">كلشي زين بالرئيسي ✓</div>' : '')}
         ${buy.length ? `<div class="section-head"><b>قليلة وماكو منها بطيران</b><span>تحتاج شراء</span></div>
-          ${buy.map(i => `<div class="card">${photo(i, { zoom: false })}<span class="n"><b>${esc(i.name)}</b><small>الرئيسي ${i.main} / ${i.min} · طيران 0</small></span><span class="go red">شراء</span></div>`).join('')}` : ''}`;
+          ${buy.map(i => `<div class="card">${photo(i, { zoom: false })}<span class="n"><b>${esc(i.name)}</b><small>الرئيسي ${i.main}${left(i)} · طيران ${i.tayaran}</small></span><span class="go red">شراء</span></div>`).join('')}` : ''}`;
       $('#bottom').innerHTML = '';
     },
 
@@ -3069,7 +3124,7 @@ const JardTab = (() => {
     JardSync.start();
     Boot.start({ device: 'zebra', items: JSON.parse($('#items-data').textContent), photos: JSON.parse($('#photos-data').textContent) });
     WarehouseMap.start({ compact: true, preload: false });
-    UpdateNotice.start({ screen: 'zebra', build: 1798726405138 });
+    UpdateNotice.start({ screen: 'zebra', build: 1798730181788 });
     UI.enableZoom();
     Core.onChange(renderHeader);
 
