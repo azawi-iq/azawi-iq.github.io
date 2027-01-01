@@ -704,14 +704,25 @@ body.jard-on #main, body.jard-on #noItems { display: none; }
 .by { color: var(--muted); font-size: 11px; font-weight: 500; white-space: nowrap; }
 .ppl { min-width: 0; text-align: center; line-height: 1.25; }
 .ppl .who { display: inline-block; font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 8px; white-space: nowrap; }
-#staffCodes .person { display: flex; gap: 6px; margin: 0 0 6px; }
-#staffCodes form { max-height: calc(100vh - 20px); overflow-y: auto; } #staffCodes form > * { flex-shrink: 0; } #staffCodes .pname { min-width: 0; } #staffCodes .pname small { display: block; } #staffCodes .person .prate { flex: 0 0 118px; padding: 6px; color: var(--muted); font-size: 13px; line-height: 1.35; } #staffCodes .person .prate[aria-pressed="true"] { color: var(--ok); border-color: var(--ok); }
-#staffCodes .person button { margin: 0; width: auto; padding: 9px 12px; font-size: 14px; background: var(--card2, var(--card)); color: var(--text); border: 1px solid var(--line); border-radius: 10px; }
-#staffCodes select { font: inherit; font-size: 15px; padding: 11px; border-radius: 10px; background: var(--card); color: var(--text); border: 1px solid var(--line); }
-#staffCodes select[hidden] { display: none; }
-#staffCodes input { font-family: inherit; font-size: 16px; letter-spacing: 0; }
-#staffCodes .pname { flex: 1; text-align: right; }
-#staffCodes .pname small { color: var(--muted); font-weight: 500; }
+/* ---- الدوام: closed screen, requests bar, control screen ---- */
+#doorShut, #staffCodes { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 300; display: none; align-items: center; justify-content: center; padding: 14px; background: rgba(0,0,0,.72); } #doorShut.on, #staffCodes.on { display: flex; }
+#doorShut { z-index: 290; background: var(--bg); } #doorShut .dcard { width: 100%; max-width: 400px; padding: 30px 24px 18px; text-align: center; border: 1px solid var(--line); border-radius: 20px; background: var(--card); } #doorShut .dlock { font-size: 42px; line-height: 1.2; } #doorShut .ttl { display: block; margin-top: 8px; font-size: 21px; font-weight: 800; } #doorShut .when { margin: 6px 0 0; color: var(--muted); } #doorShut .msg { min-height: 1.6em; margin: 12px 0; font-weight: 700; color: var(--warn); }
+#doorShut button { min-height: 46px; padding: 0 16px; border-radius: 12px; font: inherit; font-weight: 800; } #doorShut .ask { width: 100%; min-height: 54px; background: var(--brand); color: #1a0f07; font-size: 17px; } #doorShut .ask:disabled { opacity: .6; } #doorShut form { display: flex; gap: 8px; margin-top: 12px; } #doorShut form[hidden] { display: none; } #doorShut form input { flex: 1; min-width: 0; height: 46px; padding: 0 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); color: var(--text); font: inherit; font-size: 16px; text-align: center; } #doorShut form button { background: var(--text); color: var(--bg); } #doorShut .foot { display: flex; justify-content: space-between; gap: 8px; margin-top: 16px; padding-top: 8px; border-top: 1px solid var(--line); } #doorShut .foot button { padding: 0 6px; color: var(--muted); font-size: 14px; }
+#doorAsks { position: fixed; top: 10px; left: 50%; z-index: 280; width: calc(100% - 24px); max-width: 720px; transform: translateX(-50%); padding: 4px 14px; border: 2px solid var(--brand); border-radius: 16px; background: var(--card); box-shadow: 0 12px 34px rgba(0,0,0,.45); }
+.askrow { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 14px; padding: 9px 0; } .askrow + .askrow { border-top: 1px solid var(--line); } .askrow b { font-weight: 800; } .askrow small { display: block; color: var(--muted); } .askrow .btns { display: flex; gap: 6px; flex-wrap: wrap; } .askrow button { min-height: 42px; padding: 0 13px; border: 1px solid var(--line); border-radius: 11px; background: transparent; color: var(--text); font: inherit; font-size: 14px; font-weight: 700; } .askrow .yes { border-color: var(--brand); background: var(--brand); color: #1a0f07; } .askrow .no { color: var(--bad); } .askrow button:disabled { opacity: .5; }
+#staffCodes .ctl { display: flex; flex-direction: column; width: 100%; max-width: 1120px; max-height: 100%; border: 1px solid var(--line); border-radius: 20px; background: var(--bg); overflow: hidden; } #staffCodes .ctl-top { display: flex; align-items: center; justify-content: space-between; padding: 10px 20px; border-bottom: 1px solid var(--line); background: var(--card); } #staffCodes .ctl-top b { font-size: 18px; font-weight: 800; } #staffCodes .x { width: 44px; height: 44px; color: var(--muted); font-size: 18px; }
+#staffCodes .ctl-body { display: grid; grid-template-columns: minmax(0, 1fr) 320px; grid-template-areas: "people hours" "people asks" "new new"; grid-template-rows: auto 1fr auto; gap: 14px; padding: 14px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--line) transparent; } #staffCodes section { min-width: 0; padding: 14px 16px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); } .c-people { grid-area: people; } .c-hours { grid-area: hours; } .c-asks { grid-area: asks; } .c-new { grid-area: new; } #staffCodes h3 { margin: 0 0 8px; font-size: 15px; font-weight: 800; } #staffCodes .dim { color: var(--muted); font-size: 13.5px; }
+#staffCodes button { font: inherit; } #staffCodes .prow { display: grid; grid-template-columns: minmax(92px, 1fr) minmax(190px, 1.5fr) 74px 62px 178px; align-items: center; gap: 10px; min-height: 58px; border-top: 1px solid var(--line); } #staffCodes .prow.phead { min-height: 30px; border: 0; color: var(--muted); font-size: 12.5px; font-weight: 700; } #staffCodes .prow.phead span:nth-child(3), #staffCodes .prow.phead span:nth-child(4), #staffCodes .c1, #staffCodes .c2 { text-align: center; } #staffCodes .nm b { display: block; font-weight: 800; } #staffCodes .nm small { color: var(--muted); font-size: 12.5px; } #staffCodes .stt { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; } #staffCodes em { font-style: normal; font-size: 13.5px; font-weight: 700; color: var(--muted); } #staffCodes em.ok { color: var(--ok); } #staffCodes em.warn { color: var(--warn); } #staffCodes em.bad { color: var(--bad); } #staffCodes .na { color: var(--muted); font-style: normal; } #staffCodes .do { display: flex; justify-content: flex-end; gap: 6px; }
+#staffCodes .do button, #staffCodes .stt button { min-height: 38px; padding: 0 11px; border: 1px solid var(--line); border-radius: 10px; background: transparent; color: var(--text); font-size: 13px; font-weight: 700; white-space: nowrap; } #staffCodes .do .stop { color: var(--bad); } #staffCodes .do .stop[data-sure] { border-color: var(--bad); background: var(--bad); color: #fff; }
+#staffCodes .sw { position: relative; width: 46px; height: 28px; padding: 0; border: 0; border-radius: 99px; background: var(--line); vertical-align: middle; } #staffCodes .sw::after { content: ''; position: absolute; top: -8px; right: -6px; bottom: -8px; left: -6px; } #staffCodes .sw i { position: absolute; top: 3px; right: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; transition: transform .16s; } #staffCodes .sw[aria-checked="true"] { background: var(--ok); } #staffCodes .sw[aria-checked="true"] i { transform: translateX(-18px); } #staffCodes .sw:disabled { opacity: .5; }
+#staffCodes .hline { display: flex; align-items: center; justify-content: space-between; font-weight: 700; } #staffCodes .times { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0; } #staffCodes .times label { color: var(--muted); font-size: 13px; font-weight: 600; } #staffCodes select, #staffCodes input { width: 100%; height: 46px; padding: 0 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); color: var(--text); font: inherit; font-size: 16px; letter-spacing: 0; text-align: right; } #staffCodes input[readonly] { color: var(--muted); } #staffCodes select[hidden] { display: none; } #staffCodes .days { display: flex; flex-wrap: wrap; gap: 6px; } #staffCodes .days button { min-height: 40px; padding: 0 11px; border: 1px solid var(--line); border-radius: 99px; background: transparent; color: var(--muted); font-size: 13px; font-weight: 700; text-decoration: line-through; } #staffCodes .days [aria-pressed="true"] { border-color: var(--text); background: var(--text); color: var(--bg); text-decoration: none; } #staffCodes .dimmed { opacity: .5; }
+#staffCodes .hist { margin-top: 8px; padding-top: 6px; border-top: 1px solid var(--line); font-size: 13px; } #staffCodes .hist div { display: flex; align-items: baseline; gap: 8px; padding: 3px 0; } #staffCodes .hist span { flex: 1; color: var(--muted); } #staffCodes .hist small { color: var(--muted); direction: ltr; }
+#staffCodes .frow { display: flex; gap: 10px; } #staffCodes .frow > * { flex: 1 1 0; min-width: 0; } #staffCodes .frow button { flex: 0 0 110px; height: 46px; border-radius: 12px; background: var(--brand); color: #1a0f07; font-weight: 800; } #staffCodes .frow button:disabled { opacity: .5; } #staffCodes .frow .undo { background: transparent; border: 1px solid var(--line); color: var(--text); } #staffCodes .frow [hidden] { display: none; } #staffCodes .err { display: block; min-height: 1.3em; margin-top: 4px; color: var(--bad); font-weight: 700; } #staffCodes :focus-visible, #doorShut :focus-visible, #doorAsks :focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+#staffCodes .bell { padding: 4px 0 10px; margin-bottom: 6px; border-bottom: 1px solid var(--line); } #staffCodes .bell small { display: block; color: var(--muted); font-size: 13px; line-height: 1.6; } #staffCodes .bell .hline + small { margin-top: 6px; } #staffCodes .sw:disabled { opacity: .5; }
+#staffCodes .askrow button { padding: 0 8px; font-size: 12.5px; flex: 1 1 auto; white-space: nowrap; }
+@media (min-width: 901px) and (max-width: 1100px) { #staffCodes .ctl-body { grid-template-columns: minmax(0, 1fr) 290px; gap: 10px; padding: 10px; } #staffCodes .prow { grid-template-columns: minmax(70px, 1fr) minmax(150px, 1.5fr) 66px 50px 156px; gap: 6px; } #staffCodes .do button, #staffCodes .stt button { padding: 0 8px; font-size: 12px; } }
+@media (max-width: 900px) { #staffCodes { padding: 0; } #staffCodes .ctl { height: 100%; border: 0; border-radius: 0; } #staffCodes .ctl-body { display: block; padding: 12px; } #staffCodes section { margin-bottom: 12px; } #staffCodes .prow { grid-template-columns: 1fr 1fr; gap: 8px 10px; padding: 12px 0; } #staffCodes .prow.phead { display: none; } #staffCodes .stt { justify-content: flex-end; } #staffCodes .own .c1, #staffCodes .own .c2 { display: none; } #staffCodes .c1, #staffCodes .c2 { display: flex; align-items: center; justify-content: space-between; min-height: 44px; padding: 0 10px; border: 1px solid var(--line); border-radius: 12px; } #staffCodes .c1::before, #staffCodes .c2::before { content: attr(data-l); color: var(--muted); font-size: 13px; font-weight: 700; } #staffCodes .do { grid-column: 1 / -1; } #staffCodes .do button { flex: 1; min-height: 44px; } #staffCodes .frow { flex-direction: column; } #staffCodes .frow > *, #staffCodes .frow button { flex: none; width: 100%; } .askrow .btns { width: 100%; } .askrow .btns button { flex: 1 1 auto; } }
+@media (prefers-reduced-motion: reduce) { #staffCodes .sw i { transition: none; } }
 .feed .feed-row .n { white-space: normal !important; font-size: 12px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.3; }
 .feed .feed-row .st { text-align: center; white-space: nowrap; }
 .feed .feed-row .q { text-align: center; }
@@ -1530,7 +1541,8 @@ const Sync = (() => {
   let lastOk = 0, timer = null, running = false, dirtyScreen = false;
   /* admin mode (إضافة للرئيسي): token from the admin PIN, kept in memory only */
   let admin = null, adminTimer = null;      // admin = { token, until }
-  const updateListeners = [];
+  let session = 0;                          // goes up when this device signs in or out: answers still on the way are then ignored
+  const updateListeners = [], leaveListeners = [];
 
   /* ---------- storage (never throws) --------------------------------------- */
 
@@ -1539,7 +1551,8 @@ const Sync = (() => {
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } },
     del(k) { try { localStorage.removeItem(k); } catch { /* ignore */ } },
   };
-  const saveOutbox = () => store.set(KEY.outbox, outbox);
+  /** The queue matters more than the server copy (that one can be fetched again): storage full → the copy goes. */
+  const saveOutbox = () => store.set(KEY.outbox, outbox) || (store.del(KEY.server), store.set(KEY.outbox, outbox));
   function saveServer() {
     /* keep 60 days (+ withdrawals that later returns point at), like the server snapshot */
     const since = Date.now() - 60 * Core.DAY, keep = {};
@@ -1572,8 +1585,12 @@ const Sync = (() => {
     try { data = await res.json(); } catch { /* empty or not JSON */ }
     if (res.ok && data) return data;
     const msg = (data && (data.message || data.error)) || '';
+    if (msg === 'closed') throw new SyncError('closed', 'النظام مقفول برّه الدوام');
     if (/unauthorized/i.test(msg) || (data && data.code === '28000')) throw new SyncError('auth', 'رمز الجهاز غلط');
-    if (res.status >= 500 || res.status === 429 || res.status === 408 || !data) throw new SyncError('net', 'السيرفر ما رد');
+    /* only the database itself may refuse a change. Anything else (gateway, project paused, function being updated) is a
+       connection problem: the change stays queued and is sent again */
+    const fromDatabase = data && /^(P0|2)/.test(data.code || '');
+    if (res.status >= 500 || !fromDatabase) throw new SyncError('net', 'السيرفر ما رد');
     throw new SyncError('refused', msg || ('خطأ ' + res.status));
   }
 
@@ -1585,6 +1602,7 @@ const Sync = (() => {
       server.role = reply.role; server.viewer = reply.viewer || ''; diff = true;
     }
     if ('staff' in reply && (reply.staff || '') !== (server.staff || '')) { server.staff = reply.staff || ''; diff = true; }
+    if (reply.door && JSON.stringify(reply.door) !== JSON.stringify(server.door)) { server.door = reply.door; diff = true; }   // الدوام، والطلبات للإدارة
     if ('rate' in reply && (reply.rate || '') !== (server.rate || '')) { server.rate = reply.rate || ''; diff = true; }   // سعر الصرف: 'edit' | 'view' | ''
     if (Array.isArray(reply.orders) && JSON.stringify(reply.orders) !== JSON.stringify(server.orders || [])) { server.orders = reply.orders; diff = true; }
     if (Array.isArray(reply.skips) && JSON.stringify(reply.skips) !== JSON.stringify(server.skips || [])) { server.skips = reply.skips; diff = true; }
@@ -1668,7 +1686,7 @@ const Sync = (() => {
   async function flush() {
     let diff = false;
     while (outbox.length) {
-      const op = outbox[0];
+      const op = outbox[0], mine = session;
       let reply;
       try {
         reply = await rpc('store_apply', { p_op: op });
@@ -1676,6 +1694,7 @@ const Sync = (() => {
         if (e.kind !== 'refused') throw e;            // no network / bad code: keep it queued
         reply = { ok: false, error: e.message };
       }
+      if (mine !== session) throw new SyncError('left', '');
       merge(reply);
       if (!reply.ok) UI.toast('ما انحفظت بالسيرفر: ' + refusedText(reply.error), 'bad');
       outbox.shift();
@@ -1688,13 +1707,16 @@ const Sync = (() => {
 
   async function pull() {
     if (!server.now) {
-      const snap = await rpc('store_snapshot', {});
+      const mine = session, snap = await rpc('store_snapshot', {});
+      if (mine !== session) throw new SyncError('left', '');
       server = { items: {}, moves: {}, vouchers: [], now: 0 };
       merge(snap);
       server.now = snap.now;
       return true;
     }
-    const ch = await rpc('store_changes', { p_since_ms: server.now - S.overlapMs });
+    const mine = session, ch = await rpc('store_changes', { p_since_ms: server.now - S.overlapMs });
+    if (mine !== session) throw new SyncError('left', '');
+    skew = ch.now - Date.now(); doorShut = false; doorAsk = '';
     const diff = merge(ch);
     server.now = Math.max(server.now, ch.now);
     return diff;
@@ -1704,7 +1726,9 @@ const Sync = (() => {
     clearTimeout(timer);
     if (running || state === 'locked') return;
     running = true;
+    const mine = session;
     try {
+      if (shut() && !(admin && admin.pin === code) && !(await knock())) { lastOk = Date.now(); setState('online'); return; }   // still closed: nothing is sent or read
       const sent = await flush();
       /* everything is sent: now switch between the device's employee and the owner */
       if (admin && admin.pin) { if (code !== admin.pin) { homeCode = homeCode || code; code = admin.pin; } }
@@ -1716,11 +1740,14 @@ const Sync = (() => {
       if (sent || got) rebuild();
       else tellScreens();
     } catch (e) {
+      if (e.kind === 'left' || mine !== session) return;                // signed out (or in again) while waiting for this answer
       if (e.kind === 'auth') { lock('رمز الجهاز غلط أو تغيّر. اكتب الرمز الصحيح.'); return; }
+      if (e.kind === 'closed') { doorShut = true; setState('online'); return; }      // what is queued here stays queued
       setState('offline');
       if (e.kind !== 'net') console.error(e);
     } finally {
       running = false;
+      paintDoor();
       if (state !== 'locked') timer = setTimeout(tick, document.hidden ? S.hiddenPollMs : (state === 'online' ? S.pollMs : S.retryMs));
     }
   }
@@ -1782,6 +1809,7 @@ const Sync = (() => {
     code = v;
     try {
       const snap = await rpc('store_snapshot', {});
+      session++;
       store.set(KEY.code, code);
       box.classList.remove('on');
       server = { items: {}, moves: {}, vouchers: [], now: 0 };
@@ -1793,6 +1821,11 @@ const Sync = (() => {
       UI.toast('✓ انربط الجهاز');
       tick();
     } catch (e) {
+      if (e.kind === 'closed') {                       // right code, outside working hours
+        session++; store.set(KEY.code, code); box.classList.remove('on');
+        server = { items: {}, moves: {}, vouchers: [], now: 0 }; saveServer(); state = 'start'; doorShut = true; paintDoor(); tick();
+        return;
+      }
       code = before;
       box.querySelector('.err').textContent = e.kind === 'auth' ? 'الرمز غلط'
         : framed() ? FRAMED_MSG : 'ما وصل للسيرفر. تأكد من الإنترنت وجرب مرة ثانية';
@@ -1822,7 +1855,7 @@ const Sync = (() => {
         <small>${state === 'online' ? 'متصل' + (lastOk ? ' · آخر تحديث ' + UI.time(lastOk) : '') : 'غير متصل'}</small></div>
       ${n ? `<div class="warn">⚠ اكو ${n} حركة بعدها ما انرسلت للقاعدة. ما تكدر تطلع لحد ما يرجع الإنترنت وتنرسل.</div>` : ''}
       ${isViewer() ? '' : admin
-        ? `${admin.owner ? '<button type="button" class="admin" data-sync="staff">👥 رموز الموظفين</button>' : ''}<button type="button" class="admin" data-sync="adminOff">🔒 خروج من الإدارة</button>`
+        ? `${admin.owner ? '<button type="button" class="admin" data-sync="staff">⚙️ التحكم</button>' : ''}<button type="button" class="admin" data-sync="adminOff">🔒 خروج من الإدارة</button>`
         : `<button type="button" class="admin" data-sync="adminOn">🔑 دخول الإدارة (إضافة عدد)</button>`}
       <button type="button" class="out" data-sync="logout" ${n ? 'disabled' : ''}>⎋ خروج من هذا الجهاز</button>`;
     m.addEventListener('click', ev => {
@@ -1841,12 +1874,15 @@ const Sync = (() => {
     closeMenu();
     clearTimeout(timer);
     adminOff(true);
-    code = ''; homeCode = '';
+    pushLogout();
+    session++;
+    leaveListeners.forEach(fn => fn());          // the screens forget the unfinished slip, it was this person's
+    code = ''; homeCode = ''; doorShut = false; doorAsk = '';
     store.del(KEY.code);
     store.del(KEY.server);
     server = { items: {}, moves: {}, vouchers: [], now: 0 };
     rebuild();                                   // back to the page's own (empty) numbers
-    lock('');
+    lock(''); paintDoor();
   }
 
   /* ---------- admin mode: إضافة للرئيسي (admin PIN → 12-hour token from the server) ---------- */
@@ -1877,21 +1913,183 @@ const Sync = (() => {
     setTimeout(() => box.querySelector('input').focus(), 50);
   }
 
-  /* ---------- employees' codes (only when admin mode was opened with the admin PIN itself) ---------- */
+  /* ---------- الدوام: outside working hours the screen closes until الإدارة approves ---------- */
+
+  let skew = 0, doorShut = false, doorAsk = '', doorBusy = false, doorWarned = 0;     // skew = server clock − this clock
+  const door = () => server.door || null;
+  const clock = () => Date.now() + skew;
+  const baghdad = ms => { const d = new Date(ms + 3 * 3600000); return { day: d.getUTCDay(), min: d.getUTCHours() * 60 + d.getUTCMinutes(), ms: ((d.getUTCHours() * 60 + d.getUTCMinutes()) * 60 + d.getUTCSeconds()) * 1000 }; };
+  const toMin = t => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
+  const hour12 = t => { const [h, m] = t.split(':').map(Number); return `${h % 12 || 12}${m ? ':' + String(m).padStart(2, '0') : ''} ${h < 12 ? 'الصبح' : h < 15 ? 'الظهر' : h < 18 ? 'العصر' : 'المسا'}`; };
+  const DAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+
+  /** When this device closes (ms), 0 = closed now, Infinity = no limit. The server decides; this only follows it without waiting. */
+  function openTill() {
+    const d = door(); if (!d || d.owner || d.any || !d.hours.on) return Infinity;
+    const now = clock(), b = baghdad(now), h = d.hours, inside = h.days.includes(b.day) && b.min >= toMin(h.from) && b.min < toMin(h.to);
+    return Math.max(inside ? now - b.ms + toMin(h.to) * 60000 : 0, d.till > now ? d.till : 0);
+  }
+  const shut = () => !!code && state !== 'locked' && (doorShut || openTill() === 0);
+
+  function paintDoor() {
+    const on = shut(); let box = document.getElementById('doorShut');
+    document.body.classList.toggle('door-shut', on);
+    if (!on) {
+      if (box) box.classList.remove('on');
+      const left = openTill() - clock();
+      if (left < 10 * 60000 && openTill() !== doorWarned) { doorWarned = openTill(); UI.toast(`⏰ النظام يقفل بعد ${Math.max(1, Math.round(left / 60000))} دقيقة. كمّل اللي بيدك واحفظه`, 'warn'); }
+      return paintAsks();
+    }
+    if (!box) {
+      box = document.createElement('div'); box.id = 'doorShut';
+      box.innerHTML = `<div class="dcard" role="dialog" aria-modal="true"><div class="dlock">🔒</div><b class="ttl">النظام مقفول</b><p class="when"></p><p class="msg" role="status"></p>
+        <button type="button" class="ask" data-door="ask">اطلب الدخول</button>
+        <form autocomplete="off" hidden><input name="pin" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="رمز الإدارة" dir="ltr"><button type="submit">افتح ساعة</button></form>
+        <div class="foot"><button type="button" data-door="pin">🔑 فتح برمز الإدارة</button><button type="button" data-door="out">⎋ خروج</button></div></div>`;
+      document.body.appendChild(box);
+      box.addEventListener('click', e => { const a = e.target.closest('[data-door]')?.dataset.door; if (a === 'ask') askDoor(); if (a === 'out') logout(); if (a === 'pin') { const f = box.querySelector('form'); f.hidden = !f.hidden; if (!f.hidden) f.pin.focus(); } });
+      box.querySelector('form').addEventListener('submit', e => { e.preventDefault(); openHere(e.target); });
+    }
+    const d = door(), h = d && d.hours;
+    if (!box.classList.contains('on')) { box.classList.add('on'); closeMenu(); document.activeElement?.blur(); }
+    box.querySelector('.ttl').textContent = (d && d.name ? d.name + '، ' : '') + 'النظام مقفول';
+    box.querySelector('.when').textContent = h ? `الدوام من ${hour12(h.from)} لـ ${hour12(h.to)}${h.days.length < 7 ? ' · العطلة: ' + DAYS.filter((_, k) => !h.days.includes(k)).join('، ') : ''}` : '';
+    const n = outbox.length, msg = box.querySelector('.msg'), ask = box.querySelector('.ask');
+    msg.textContent = (state === 'offline' ? 'ماكو إنترنت. الطلب يحتاج إنترنت.' : doorAsk === 'asked' ? 'انرسل طلبك. ينتظر موافقة رسول، والشاشة تفتح وحدها.' : doorAsk === 'no' ? 'طلبك انرفض.' : '') + (n ? ` اكو ${n} حركة محفوظة، وتنرسل من يفتح النظام.` : '');
+    ask.disabled = doorAsk === 'asked' || doorBusy || state === 'offline'; ask.textContent = doorAsk === 'asked' ? '⏳ ينتظر الموافقة' : doorAsk === 'no' ? 'اطلب مرة ثانية' : 'اطلب الدخول';
+    paintAsks();
+  }
+  /** Is it open for this person? Fetches the rules too, so a change by الإدارة shows here by itself. */
+  async function knock(op = { op: 'state' }) {
+    const r = await rpc('store_door', { p_op: op });
+    skew = r.now - Date.now(); server.door = r.door; saveServer(); doorShut = !r.open; doorAsk = r.ask;
+    if (!r.ok) UI.toast(r.error, 'bad');
+    return r.open;
+  }
+  async function askDoor() {
+    if (doorBusy) return; doorBusy = true; paintDoor();
+    try { await knock({ op: 'ask', device: device === 'zebra' ? 'الزيبرا / التلفون' : 'اللابتوب' }); if (doorAsk === 'asked') pushPing(); } catch { UI.toast('ما وصل الطلب. تأكد من الإنترنت', 'bad'); }
+    doorBusy = false; paintDoor(); kick();
+  }
+  /** رسول standing at the device: his code opens it for this employee for one hour; admin mode itself is not left on. */
+  async function openHere(f) {
+    const pin = f.pin.value.trim(), b = f.querySelector('button'); if (!pin) return; b.disabled = true;
+    try { if (await knock({ op: 'pin', pin })) { f.reset(); f.hidden = true; UI.toast('✓ انفتح لمدة ساعة'); } paintDoor(); kick(); } catch { UI.toast('ما وصل للسيرفر. تأكد من الإنترنت', 'bad'); }
+    b.disabled = false;
+  }
+
+  /* ---------- entry requests: a bar on رسول's own screens ---------- */
+  function paintAsks() {
+    freshControl(); healPush();
+    const d = door(), list = d && d.owner && state !== 'locked' ? d.asks : []; let bar = document.getElementById('doorAsks');
+    document.title = (list.length ? `(${list.length}) ` : '') + document.title.replace(/^\(\d+\) /, '');
+    if (!list.length) { if (bar) bar.remove(); return; }
+    const key = JSON.stringify(list); if (bar && bar.dataset.key === key) return;
+    if (!bar) { bar = document.createElement('div'); bar.id = 'doorAsks'; bar.setAttribute('role', 'alert'); document.body.appendChild(bar); bar.addEventListener('click', e => { const b = e.target.closest('[data-ans]'); if (b) answer(b); }); if (navigator.vibrate && navigator.userActivation?.hasBeenActive) try { navigator.vibrate(200); } catch { /* not allowed yet */ } }
+    bar.dataset.key = key;
+    bar.innerHTML = list.map(askRow).join('');
+  }
+  const askRow = a => `<div class="askrow"><span><b>${UI.esc(a.name)}</b> يريد يدخل <small>${UI.esc(a.device)} · ${UI.time(a.at)}</small></span><span class="btns"><button type="button" class="yes" data-ans="hour" data-id="${a.id}">وافق ساعة</button><button type="button" data-ans="next" data-id="${a.id}">لحد الدوام الجاي</button><button type="button" class="no" data-ans="no" data-id="${a.id}">ارفض</button></span></div>`;
+  async function answer(b) {
+    const box = b.closest('.askrow'); box.querySelectorAll('button').forEach(x => { x.disabled = true; });
+    const ok = await control(b.dataset.ans === 'no' ? { op: 'deny', id: b.dataset.id } : { op: 'allow', id: b.dataset.id, for: b.dataset.ans });
+    if (ok) UI.toast(b.dataset.ans === 'no' ? 'انرفض الطلب' : '✓ انفتحله النظام'); else box.querySelectorAll('button').forEach(x => { x.disabled = false; });
+  }
+
+  /* ---------- إشعار بالتلفون: رسول's phone gets a notification for each request, also when the system is closed ---------- */
+
+  let push = null, healed = false;                             // push = what the server said about this device
+  const canPush = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+  const isIOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1);
+  const ready = () => Promise.race([navigator.serviceWorker.ready, new Promise((_, no) => setTimeout(() => no(new Error('service worker')), 6000))]);
+  const mySub = async () => (canPush() ? (await ready()).pushManager.getSubscription() : null);
+  /** Wakes the sender. It carries nothing: the function reads what is waiting from the database itself. */
+  async function pushPing() {
+    for (const wait of [0, 3000, 10000]) {
+      if (wait) await new Promise(r => setTimeout(r, wait));
+      try { const r = await fetch(`${S.url}/functions/v1/door-push`, { method: 'POST', headers: { apikey: S.key, 'Content-Type': 'application/json' }, body: '{}' }); if (r.ok) return true; } catch { /* again */ }
+    }
+    return false;
+  }
+  async function pushSave(sub) {
+    const j = sub.toJSON();
+    return rpc('store_push', { p_op: { op: 'on', endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth, device: isIOS() ? 'آيفون' : device === 'zebra' ? 'تلفون' : 'اللابتوب' } });
+  }
+  async function drawBell(note = '') {
+    const box = document.querySelector('#staffCodes .bell'); if (!box) return;
+    const say = t => { box.innerHTML = `<small>${t}</small>`; };
+    if (homeCode || !(door() && door().owner)) return say('حتى يوصلك إشعار، ادخل بهذا الجهاز برمزك إنت.');
+    if (!canPush()) return say(isIOS() ? 'حتى يوصلك إشعار: من Safari دوس زر المشاركة ← «إضافة إلى الشاشة الرئيسية»، وافتح النظام من الأيقونة.' : 'هذا الجهاز ما يدعم الإشعارات.');
+    try {
+      const sub = await mySub();
+      push = await rpc('store_push', { p_op: { op: 'get', endpoint: sub ? sub.endpoint : '' } });
+      if (push.ok && !push.key && await pushPing()) push = await rpc('store_push', { p_op: { op: 'get', endpoint: sub ? sub.endpoint : '' } });   // first time: the function makes the keys
+    } catch { push = null; }
+    if (!push || !push.key) return say('الإشعارات ما تشتغل هسه. جرب بعدين.');
+    const blocked = Notification.permission === 'denied', on = push.on && Notification.permission === 'granted';
+    box.innerHTML = `<div class="hline"><span>إشعار على هذا الجهاز</span><button type="button" class="sw" role="switch" aria-checked="${on}" data-bell="1" aria-label="إشعار على هذا الجهاز" ${blocked ? 'disabled' : ''}><i></i></button></div>${blocked ? '<small>الإشعارات ممنوعة. اسمح بيها من إعدادات الجهاز ← الإشعارات ← الرئيسي.</small>' : note ? `<small>${note}</small>` : ''}`;
+  }
+  async function bell(b) {
+    const on = b.getAttribute('aria-checked') === 'true'; b.disabled = true; healed = true; let note = '';
+    try {
+      if (on) { const sub = await mySub(); if (sub) { await rpc('store_push', { p_op: { op: 'off', endpoint: sub.endpoint } }); await sub.unsubscribe(); } }
+      else if (await Notification.requestPermission() === 'granted') {                  // must stay first: iPhone only asks straight after the press
+        const reg = await ready(), key = Uint8Array.from(atob(push.key.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+        const r = await pushSave(await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key }));
+        if (!r.ok) note = UI.esc(r.error); else { note = 'هسه يوصلك إشعار تجربة.'; pushPing(); }
+      }
+    } catch (e) { console.warn(e); note = 'ما تفعّل الإشعار. جرب مرة ثانية.'; }
+    drawBell(note);
+  }
+  /** رسول logs out of a device: it stops getting his notifications. */
+  function pushLogout() {
+    if (!door() || !door().owner || !canPush()) return; healed = false; const gone = code;
+    mySub().then(async sub => { if (!sub) return; await rpc('store_push', { p_code: gone, p_op: { op: 'off', endpoint: sub.endpoint } }); await sub.unsubscribe(); }).catch(() => { /* offline */ });
+  }
+  /** Phones change their address sometimes; a device that allowed notifications tells the server again once per opening. */
+  async function healPush() {
+    if (healed || homeCode || !door() || !door().owner || !canPush() || Notification.permission !== 'granted') return; healed = true;
+    try { const sub = await mySub(); if (sub) await pushSave(sub); } catch { /* next opening */ }
+  }
+
+  /* ---------- شاشة التحكم (only when admin mode was opened with the admin PIN itself) ---------- */
+
+  let staffList = [], rules = null, ctlAt = 0;
+  /** The open control screen follows new requests and ended approvals by itself. */
+  function freshControl() {
+    const box = document.getElementById('staffCodes'); if (!box || !box.classList.contains('on') || !rules || state !== 'online') return;
+    const d = door(), news = d && d.owner && JSON.stringify(d.asks) !== JSON.stringify(rules.asks), age = Date.now() - ctlAt;
+    if ((news && age > 1500) || age > 20000) { if (!box.querySelector('select:focus')) { ctlAt = Date.now(); control({ op: 'get' }, true); } }
+  }
+  async function control(op, quiet = false) {
+    ctlAt = Date.now();
+    try {
+      const r = await rpc('store_control', { p_token: admin ? admin.token : '', p_op: op });
+      if (!r.hours) { UI.toast(r.error || 'ما انقبل', 'bad'); return false; }
+      skew = r.now - Date.now(); rules = r;
+      if (server.door) { server.door = { ...server.door, hours: r.hours, asks: server.door.owner ? r.asks : server.door.asks }; saveServer(); }
+      if (!r.ok) UI.toast(r.error, 'bad');
+      drawControl(); paintDoor(); return r.ok;
+    } catch { if (!quiet) UI.toast('ما وصل للسيرفر. تأكد من الإنترنت', 'bad'); return false; }
+  }
 
   function showStaffBox() {
     let box = document.getElementById('staffCodes');
     if (!box) {
       box = document.createElement('div');
       box.id = 'staffCodes';
-      box.className = 'sync-code';
-      box.innerHTML = `<form autocomplete="off"><b>👥 رموز الموظفين</b><p>كل موظف يدخل برمزه، واسمه ينحفظ وحده على كل شي يسويه.</p>
-        <div class="people"></div>
-        <input name="person" type="text" maxlength="20" autocomplete="off" placeholder="اسم الموظف">
-        <select name="rights"><option value="set">كل الصلاحيات (بدون رموز الموظفين)</option><option value="set_view">مشاهدة بس</option><option value="set_jard">الجرد (يشوف ويعد بس)</option></select>
-        <input name="newcode" type="password" autocomplete="new-password" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="الرمز الجديد (6 أو أكثر)" dir="ltr">
-        <input name="again" type="password" autocomplete="new-password" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="الرمز مرة ثانية" dir="ltr">
-        <small class="err"></small><button type="submit">حفظ الرمز</button><button type="button" class="cancel" data-staff="close">إغلاق</button></form>`;
+      box.innerHTML = `<div class="ctl" role="dialog" aria-modal="true" aria-label="التحكم"><div class="ctl-top"><b>التحكم</b><button type="button" class="x" data-staff="close" aria-label="إغلاق">✕</button></div>
+        <div class="ctl-body">
+          <section class="c-people"><h3>الموظفين</h3><div class="people"></div></section>
+          <section class="c-hours"><h3>الدوام</h3><div class="hours"></div></section>
+          <section class="c-asks"><h3>طلبات الدخول</h3><div class="bell"></div><div class="asks"></div></section>
+          <section class="c-new"><form autocomplete="off"><h3 class="ftitle">موظف جديد</h3><div class="frow">
+            <input name="person" type="text" maxlength="20" autocomplete="off" placeholder="اسم الموظف" aria-label="اسم الموظف">
+            <select name="rights" aria-label="الصلاحية"><option value="set">كل الصلاحيات</option><option value="set_view">مشاهدة بس</option><option value="set_jard">الجرد (يشوف ويعد بس)</option></select>
+            <input name="newcode" type="password" autocomplete="new-password" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="الرمز (6 أو أكثر)" aria-label="الرمز" dir="ltr">
+            <input name="again" type="password" autocomplete="new-password" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="الرمز مرة ثانية" aria-label="الرمز مرة ثانية" dir="ltr">
+            <button type="submit">حفظ</button><button type="button" class="undo" data-staff="new" hidden>إلغاء</button></div><small class="err" role="status"></small></form></section>
+        </div></div>`;
       document.body.appendChild(box);
       const f = box.querySelector('form');
       f.addEventListener('submit', e => {
@@ -1901,21 +2099,51 @@ const Sync = (() => {
       });
       box.addEventListener('click', e => {
         if (e.target === box || e.target.closest('[data-staff="close"]')) return box.classList.remove('on');
-        const pick = e.target.closest('[data-pick]'), off = e.target.closest('[data-off]'), rate = e.target.closest('[data-seerate]');
-        if (rate) { rate.disabled = true; staffCall(rate.getAttribute('aria-pressed') === 'true' ? 'rate_off' : 'rate_on', rate.dataset.seerate, ''); }
-        if (pick) { f.person.value = pick.dataset.pick; f.rights.hidden = true; f.newcode.focus(); }
+        if (e.target.closest('[data-staff="new"]')) return staffForm('');
+        const on = k => e.target.closest(`[data-${k}]`), pick = on('pick'), off = on('off'), see = on('seerate'), any = on('any'), open = on('open'), close = on('shut'), ans = on('ans'), day = on('day'), sw = on('hours');
+        if (pick) staffForm(pick.dataset.pick);
+        if (see) { see.disabled = true; staffCall(see.getAttribute('aria-checked') === 'true' ? 'rate_off' : 'rate_on', see.dataset.seerate, ''); }
+        if (any) { any.disabled = true; control({ op: any.getAttribute('aria-checked') === 'true' ? 'any_off' : 'any_on', name: any.dataset.any }); }
+        if (open) { open.disabled = true; control({ op: 'open', name: open.dataset.open, for: 'hour' }); }
+        if (close) { close.disabled = true; control({ op: 'shut', name: close.dataset.shut }); }
+        if (ans) answer(ans);
+        if (on('bell')) bell(on('bell'));
+        if (sw) control({ op: 'hours', hours: { ...rules.hours, on: !rules.hours.on } });
+        if (day) { const k = +day.dataset.day, h = rules.hours; control({ op: 'hours', hours: { ...h, days: h.days.includes(k) ? h.days.filter(x => x !== k) : [...h.days, k] } }); }
         if (off) {
           if (off.dataset.sure) staffCall('remove', off.dataset.off, '');
-          else { off.dataset.sure = '1'; off.textContent = 'متأكد؟ وقّفه'; }
+          else { off.dataset.sure = '1'; off.textContent = 'متأكد؟'; setTimeout(() => { if (off.isConnected) { delete off.dataset.sure; off.textContent = 'توقيف'; } }, 4000); }
         }
       });
+      box.addEventListener('change', e => { const k = e.target.dataset.time; if (k) control({ op: 'hours', hours: { ...rules.hours, [k]: e.target.value } }).then(ok => { if (!ok) drawControl(); }); });
+      document.addEventListener('keydown', e => { if (e.key === 'Escape' && box.classList.contains('on')) { e.stopPropagation(); box.classList.remove('on'); } }, true);
     }
-    const f = box.querySelector('form');
-    f.reset(); f.rights.hidden = false;
-    box.querySelector('.err').textContent = '';
-    box.querySelector('.people').innerHTML = '';
+    staffForm(''); box.querySelector('.people').innerHTML = '<p class="dim">لحظة…</p>';
     box.classList.add('on');
-    staffCall('list', '', '');
+    staffCall('list', '', ''); control({ op: 'get' }); drawBell();
+  }
+  /** The row at the bottom adds a person, or gives a new code to the one picked. */
+  function staffForm(name) {
+    const box = document.getElementById('staffCodes'), f = box.querySelector('form');
+    f.reset(); f.person.value = name; f.person.readOnly = !!name; f.rights.hidden = !!name;
+    box.querySelector('.ftitle').textContent = name ? `رمز جديد لـ ${name}` : 'موظف جديد'; box.querySelector('.undo').hidden = !name; box.querySelector('.err').textContent = '';
+    if (name) { f.scrollIntoView({ block: 'nearest' }); f.newcode.focus(); }
+  }
+  function drawControl() {
+    const box = document.getElementById('staffCodes'); if (!box || !box.classList.contains('on')) return;
+    const r = rules, when = ms => UI.time(ms), sw = (k, name, on, label) => `<button type="button" class="sw" role="switch" aria-checked="${!!on}" data-${k}="${UI.esc(name)}" aria-label="${label} · ${UI.esc(name)}"><i></i></button>`;
+    if (staffList.length) box.querySelector('.people').innerHTML = `<div class="prow phead"><span>الموظف</span><span>هسه</span><span>سعر الصرف</span><span>أي وقت</span><span></span></div>` + staffList.map(p => {
+      const d = (r && r.people[p.name]) || {}, now = p.owner ? ['ok', 'دائماً مفتوح'] : !r ? ['', '…'] : r.openNow ? ['ok', 'مفتوح'] : d.any ? ['ok', 'مفتوح · أي وقت'] : d.till ? ['warn', 'مفتوح لحد ' + when(d.till)] : ['bad', 'مقفول'], n = UI.esc(p.name);
+      return `<div class="prow ${p.owner ? 'own' : ''}"><span class="nm"><b>${n}</b><small>${p.owner ? 'الإدارة' : p.jard ? 'الجرد' : p.view ? 'مشاهدة بس' : 'كل الصلاحيات'}</small></span>
+        <span class="stt"><em class="${now[0]}">${now[1]}</em>${!p.owner && r && !r.openNow && !d.any ? (d.till ? `<button type="button" data-shut="${n}">سدّه</button>` : `<button type="button" data-open="${n}">افتح ساعة</button>`) : ''}</span>
+        <span class="c1" data-l="سعر الصرف">${p.owner || p.jard ? '<i class="na">—</i>' : sw('seerate', p.name, p.rate, 'يشوف سعر الصرف')}</span><span class="c2" data-l="أي وقت">${p.owner ? '<i class="na">—</i>' : sw('any', p.name, d.any, 'يدخل أي وقت')}</span>
+        <span class="do"><button type="button" data-pick="${n}">غيّر الرمز</button>${p.owner ? '' : `<button type="button" class="stop" data-off="${n}">توقيف</button>`}</span></div>`; }).join('');
+    if (!r) return;
+    const h = r.hours, times = k => { const o = []; for (let m = 0; m < 1440; m += 30) { const t = `${String(m / 60 | 0).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; o.push(t); } if (!o.includes(h[k])) o.push(h[k]); return o.sort().map(t => `<option value="${t}" ${t === h[k] ? 'selected' : ''}>${hour12(t)}</option>`).join(''); };
+    box.querySelector('.hours').innerHTML = `<div class="hline"><span>${h.on ? 'يقفل برّه الدوام' : 'مفتوح 24 ساعة'}</span><button type="button" class="sw" role="switch" aria-checked="${h.on}" data-hours="1" aria-label="القفل برّه الدوام"><i></i></button></div>
+      <div class="times ${h.on ? '' : 'dimmed'}"><label>يفتح<select data-time="from">${times('from')}</select></label><label>يقفل<select data-time="to">${times('to')}</select></label></div>
+      <div class="days ${h.on ? '' : 'dimmed'}">${[6, 0, 1, 2, 3, 4, 5].map(k => `<button type="button" data-day="${k}" aria-pressed="${h.days.includes(k)}">${DAYS[k]}</button>`).join('')}</div>`;
+    box.querySelector('.asks').innerHTML = (r.asks.length ? r.asks.map(askRow).join('') : '<p class="dim">ماكو طلبات</p>') + (r.log.length ? '<div class="hist">' + r.log.map(l => `<div><b>${UI.esc(l.name)}</b><span>${l.state === 'ok' ? 'انفتحله لحد ' + when(l.till) : 'انرفض'}</span><small>${new Date(l.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'numeric' })} · ${when(l.at)}</small></div>`).join('') + '</div>' : '');
   }
 
   async function staffCall(action, name, value) {
@@ -1925,13 +2153,13 @@ const Sync = (() => {
     try {
       const r = await rpc('store_staff_admin', { p_token: admin ? admin.token : '', p_action: action, p_name: name, p_new: value });
       if (!r.ok) { err.textContent = r.error || 'ما انحفظ'; return; }
-      box.querySelector('.people').innerHTML = r.people.map(p => `<div class="person"><button type="button" class="pname" data-pick="${UI.esc(p.name)}">${UI.esc(p.name)} <small>${p.owner ? 'الإدارة' : p.jard ? 'الجرد' : p.view ? 'مشاهدة بس' : 'كل الصلاحيات'} · غيّر الرمز</small></button>${p.owner ? '' : `<button type="button" class="poff" data-off="${UI.esc(p.name)}">توقيف</button>`}${p.owner || p.jard ? '' : `<button type="button" class="prate" data-seerate="${UI.esc(p.name)}" aria-pressed="${!!p.rate}">${p.rate ? '✓ يشوف الصرف' : 'ما يشوف الصرف'}</button>`}</div>`).join('');
+      staffList = r.people; drawControl();
       if (action !== 'list' && action !== 'remove' && name.trim() === CONFIG.admin.name) {   // his own code changed: keep this device in
         code = value.trim();
         if (homeCode) admin.pin = code; else store.set(KEY.code, code);
       }
       if (/^rate_/.test(action)) UI.toast(action === 'rate_on' ? `✓ ${name} صار يشوف سعر الصرف` : `✓ ${name} ما يشوف سعر الصرف بعد`);
-      else if (action !== 'list') { const f = box.querySelector('form'); f.reset(); f.rights.hidden = false; UI.toast(action === 'remove' ? '✓ توقف الرمز' : '✓ انحفظ الرمز'); }
+      else if (action !== 'list') { staffForm(''); UI.toast(action === 'remove' ? '✓ توقف الرمز' : '✓ انحفظ الرمز'); control({ op: 'get' }); }
     } catch (e) {
       err.textContent = 'ما وصل للسيرفر. تأكد من الإنترنت';
     } finally { btn.disabled = false; }
@@ -2001,7 +2229,13 @@ const Sync = (() => {
     document.addEventListener('visibilitychange', () => { if (!document.hidden) kick(); });
     addEventListener('online', kick);
 
+    /* closed: the keyboard and the scanner reach nothing behind it */
+    const block = e => { if (document.body.classList.contains('door-shut') && !e.target.closest?.('#doorShut')) { e.preventDefault(); e.stopImmediatePropagation(); } };
+    ['keydown', 'keypress', 'beforeinput'].forEach(t => addEventListener(t, block, true));
+    setInterval(paintDoor, 5000);
+
     rebuild();                                   // last known numbers, straight away
+    paintDoor();
     if (!code) return lock('');
     setState('start');
     tick();
@@ -2009,6 +2243,8 @@ const Sync = (() => {
 
   /** The app redraws here after a change from the server. Return false = "not now, I'm busy". */
   function onUpdate(fn) { updateListeners.push(fn); }
+  /** Someone signed out of this device: the screens drop whatever he had not saved. */
+  function onLeave(fn) { leaveListeners.push(fn); }
 
   /* ---------- for JardSync (الجرد): same code, same connection ---------- */
   let stampCode = null, stampN = 0;
@@ -2053,7 +2289,7 @@ const Sync = (() => {
     return rep;
   }
 
-  return { call: rpc, saveItemPhoto, hasCode: () => !!code && state !== 'locked', codeStamp, absorb, start, onUpdate, kick, pending: () => outbox.length, status: () => state, isViewer, viewer: () => server.viewer || '', rate: () => server.rate || '',
+  return { call: rpc, saveItemPhoto, hasCode: () => !!code && state !== 'locked', codeStamp, absorb, start, onUpdate, onLeave, kick, pending: () => outbox.length, status: () => state, isViewer, viewer: () => server.viewer || '', rate: () => server.rate || '',
     isAdmin: () => !!admin, adminOff, showAdminBox };
 })();
 </script>
@@ -2206,67 +2442,6 @@ const UI = (() => {
     : '<span class="tag warn">⏳ دفترة</span>');
 
   return { $, $$, esc, int, time, day, date, saveFile, photo, worker, by, people, toast, enableZoom, downloadCsv, highlight, cover, moveSign, daftraTag };
-})();
-</script>
-<script>
-/* ---- src/shared/scanner.js ---- */
-/* ============================================================================
- * AZAWI · Main store — barcode scanner input
- *
- * Zebra DataWedge (and USB scanners) "type" the barcode very fast and finish
- * with Enter (some send Tab). Two things are handled here:
- *
- *  1. listen(onCode)  — catches a scan when no text box has focus.
- *  2. burstGuard()    — tells a scan apart from a person typing a quantity,
- *                       so a barcode never lands in the quantity box.
- * ========================================================================== */
-
-const Scanner = (() => {
-
-  const MIN_CHARS = 6;      // a scan is at least this many characters…
-  const MAX_GAP_MS = 60;    // …each arriving this fast after the last
-
-  /** Scans typed while no input is focused (the page itself has focus). */
-  function listen(onCode, { isPaused = () => false } = {}) {
-    let buffer = '', last = 0;
-    document.addEventListener('keydown', e => {
-      if (isPaused() || document.activeElement?.matches('input, select, textarea')) return;
-      const now = performance.now();
-      if (/^[0-9A-Za-z\-]$/.test(e.key)) {
-        if (now - last > MAX_GAP_MS * 3) buffer = '';
-        buffer += e.key; last = now;
-      } else if ((e.key === 'Enter' || e.key === 'Tab') && buffer.length >= MIN_CHARS) {
-        e.preventDefault();
-        const code = buffer; buffer = '';
-        onCode(code);
-      }
-    });
-  }
-
-  /**
-   * Feed each digit key to `guard.digit(currentValue)`; it returns the value
-   * to keep. When Enter comes, `guard.wasScan()` says whether the last burst
-   * was a scanner (then ignore that Enter and restore `guard.restore()`).
-   */
-  function burstGuard() {
-    let count = 0, last = 0, snapshot = '';
-    return {
-      reset() { count = 0; },
-      /** Call before applying a typed digit. Returns true if it looks like a scan. */
-      digit(currentValue) {
-        const now = performance.now();
-        if (now - last > MAX_GAP_MS) { count = 0; snapshot = currentValue; }
-        count++; last = now;
-        return count >= MIN_CHARS;
-      },
-      /** Value to show while a scan is coming in (what was there before it). */
-      peek() { return snapshot; },
-      wasScan() { return count >= MIN_CHARS && performance.now() - last < MAX_GAP_MS * 2; },
-      restore() { count = 0; return snapshot; },
-    };
-  }
-
-  return { listen, burstGuard, MIN_CHARS };
 })();
 </script>
 <script>
@@ -4146,7 +4321,7 @@ const Printout = (() => {
     JardSync.start();
     Boot.start({ device: 'laptop', items: JSON.parse($('#items-data').textContent), photos: JSON.parse($('#photos-data').textContent) });
     WarehouseMap.start();
-    UpdateNotice.start({ screen: 'laptop', build: 1798837115712 });
+    UpdateNotice.start({ screen: 'laptop', build: 1798844928167 });
     UI.enableZoom();
     Core.onChange(renderTopbar);
 
@@ -4167,6 +4342,12 @@ const Printout = (() => {
     main.addEventListener('keydown', e => {
       const name = e.target.dataset?.enter;
       if (e.key === 'Enter' && name) { e.preventDefault(); views[state.tab].actions[name](e.target.dataset, e.target); }
+    });
+
+    Sync.onLeave(() => {
+      Object.assign(state.desk, { worker: null, reason: null, cart: [], query: '', returnSku: null, confirmShort: false });
+      Object.assign(state.transfer, { worker: null, cart: {} }); Object.assign(state.buy, { cart: {}, factory: '', on: '', open: null, got: {} });
+      Object.assign(state.daftra, { voucher: '', q: '', open: null, vopen: null, sure: null }); Object.values(state.daftra.excluded).forEach(x => x.clear());
     });
 
     /* a change came from the Zebra: redraw, but never under someone typing a number */
