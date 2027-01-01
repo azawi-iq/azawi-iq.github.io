@@ -982,7 +982,20 @@ const Core = (() => {
       d.long += m.type === 'out' ? m.qty : -m.qty;
       if (m.at >= since) d.out += m.type === 'out' ? m.qty : -m.qty;
     }
-    map.forEach((d, sku) => bySku.set(sku, { out: Math.max(0, d.out), long: Math.max(0, d.long), big: d.big, days: d.on.size }));
+    /* days of the window on which the item was there (walking back from today's stock); an empty shelf sells nothing */
+    const change = new Map();
+    for (const m of moves) {
+      if (m.undone || m.at < sinceLong || !map.has(m.sku)) continue;
+      const q = m.type === 'out' ? -m.qty : m.type === 'return' || m.type === 'add' ? m.qty : m.type === 'adjust' ? (Number(m.to) || 0) - (Number(m.from) || 0) : 0, day = Math.floor((m.at - today) / DAY);
+      let c = change.get(m.sku); if (!c) change.set(m.sku, c = {}); (c[day] ||= { q: 0, out: false }).q += q; if (m.type === 'out') c[day].out = true;
+    }
+    for (const i of items) {
+      const d = map.get(i.sku); if (!d) continue;
+      let stock = Math.max(0, i.main) + Math.max(0, i.tayaran), seen = 0; const c = change.get(i.sku) || {};
+      for (let day = 0; day > -R.buyHistoryDays; day--) { const x = c[day]; if (stock > 0 || x?.out) seen++; if (x) stock -= x.q; }
+      d.seen = seen;
+    }
+    map.forEach((d, sku) => bySku.set(sku, { seen: d.seen ?? R.buyHistoryDays, out: Math.max(0, d.out), long: Math.max(0, d.long), big: d.big, days: d.on.size }));
     return bySku;
   }
   /** Is it running out, and how much to bring? A minimum typed by hand wins over the computed one. */
@@ -1008,11 +1021,13 @@ const Core = (() => {
   const outOfBoth = () => lowItems(i => i.tayaran <= 0);
   /** Order from China now? Both stores + what is already on the way must last until the goods arrive (buyLeadDays) + one large withdrawal. */
   function buyPlan(i, d = demand().get(i.sku) || null) {
-    const R = CONFIG.rules.smart, perDay = d ? d.long / R.buyHistoryDays : 0, stock = Math.max(0, i.main) + Math.max(0, i.tayaran), coming = onTheWay(i.sku), all = stock + coming;
-    const use = days => d.long * days / R.buyHistoryDays;  // same: multiply first
-    return { need: perDay > 0 && all < use(R.buyLeadDays) + d.big, qty: perDay ? Math.max(0, Math.ceil(use(R.buyLeadDays + R.buyCoverDays) + d.big - all)) : 0,
-             stock, coming, cover: perDay ? Math.floor(stock * R.buyHistoryDays / d.long) : null, perMonth: perDay ? Math.round(use(30)) : 0, out: d ? d.long : 0, big: d ? d.big : 0, sure: !!d && d.days >= R.sureAfterDays };
+    const R = CONFIG.rules.smart, days = d ? Math.max(d.seen, R.buyHistoryDays / 2) : 1, has = !!d && d.long > 0;   // never more than doubled
+    const use = n => d.long * n / days, stock = Math.max(0, i.main) + Math.max(0, i.tayaran), coming = onTheWay(i.sku), all = stock + coming, cover = has ? Math.floor(stock * days / d.long) : null;
+    return { need: has && all < use(R.buyLeadDays) + d.big, qty: has ? Math.max(0, Math.ceil(use(R.buyLeadDays + R.buyCoverDays) + d.big - all)) : 0, stock, coming, cover, perDay: has ? d.long / days : 0,
+             perMonth: has ? Math.round(use(30)) : 0, out: d ? d.long : 0, big: d ? d.big : 0, empty: d ? R.buyHistoryDays - d.seen : 0, sure: !!d && d.days >= R.sureAfterDays,
+             group: stock <= 0 ? 'out' : cover < 30 ? 'month' : cover < R.buyLeadDays ? 'late' : 'near' };
   }
+  const buyPlans = () => { const all = demand(); return new Map(items.map(i => [i.sku, buyPlan(i, all.get(i.sku) || null)])); };
   /** Items with a real withdrawal history first; the one-or-two-time ones after them. */
   function needsPurchase() {
     const all = demand();
@@ -1338,7 +1353,7 @@ const Core = (() => {
     setReadOnly, isReadOnly, setAdmin, isAdmin, canAdd, setStaff, adminName, setSectionScope, visibleSections, setNegativeTayaran, negativeTayaran, tayaranCap,
     item, allItems, photo, photoUrl, allMoves, moveById, peekSlip,
     returnedQty, remaining, openWithdrawals,
-    weeklyOut, daysOfCover, isLow, needsTransfer, needsPurchase, suggestedTransfer, plan, neverMoved, outOfBoth, buyPlan, setOrders, openOrders, onTheWay, setSkips, skippedItems,
+    weeklyOut, daysOfCover, isLow, needsTransfer, needsPurchase, suggestedTransfer, plan, neverMoved, outOfBoth, buyPlan, buyPlans, setOrders, openOrders, onTheWay, setSkips, skippedItems,
     withdraw, transfer, addStock, setStock, adjustDelta, returnGoods, editItem, undo, canUndo, canUndoLate, undoBlocker,
     daftraPending, markEnteredInDaftra, daftraVouchers, pendingDaftraCount,
     search, findByBarcode, normalize,
@@ -1995,12 +2010,14 @@ const UI = (() => {
 
   /** One short message at the edge of the screen. kind: '' | 'warn' | 'bad' */
   let toastTimer;
-  function toast(msg, kind = '') {
+  /** `act` = { label, run } adds a button (e.g. «تراجع») and keeps the message longer. */
+  function toast(msg, kind = '', act = null) {
     const t = $('#toast');
     t.textContent = msg;
+    if (act) { const b = document.createElement('button'); b.textContent = act.label; b.className = 'toast-act'; b.onclick = () => { t.className = 'toast'; act.run(); }; t.append(b); }
     t.className = 'toast on ' + kind;
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => (t.className = 'toast'), 2600);
+    toastTimer = setTimeout(() => (t.className = 'toast'), act ? 7000 : 2600);
   }
 
   /** Full-size photo when any [data-zoom] is tapped. Needs <div id="lightbox"><img></div>. */
@@ -3126,7 +3143,7 @@ const JardTab = (() => {
     JardSync.start();
     Boot.start({ device: 'zebra', items: JSON.parse($('#items-data').textContent), photos: JSON.parse($('#photos-data').textContent) });
     WarehouseMap.start({ compact: true, preload: false });
-    UpdateNotice.start({ screen: 'zebra', build: 1798801637845 });
+    UpdateNotice.start({ screen: 'zebra', build: 1798803671122 });
     UI.enableZoom();
     Core.onChange(renderHeader);
 

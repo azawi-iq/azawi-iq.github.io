@@ -230,6 +230,12 @@ body.readonly .tabs [data-tab="buy"] { display: none; }
 .treq-row .do { display: flex; align-items: center; gap: 8px; margin-top: 8px; } .treq-row .do .green { flex: 1; } .treq-row .qty { color: var(--ok); }
 .tdesk .products, .tdesk .lines { scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
 @media (max-width: 1240px) { .tdesk { grid-template-columns: minmax(0, 1fr) 350px; } .kpis.big { gap: 8px; font-size: 12.5px; } .kpis.big span { padding: 4px 9px; } .kpis.big b { font-size: 16px; } }
+/* ---- purchase tab ---- */
+.toast.on { pointer-events: auto; } .toast-act { margin-inline-start: 14px; padding: 4px 14px; border-radius: 9px; background: var(--brand); color: #fff; font-weight: 800; }
+.bchip { border-color: var(--c); color: var(--c); } .bchip.on { background: var(--c); border-color: var(--c); color: #1a120d; } .bbreak { flex-basis: 100%; height: 0; }
+.bdesk .low { color: var(--bad); } .bway { color: var(--ok); font-weight: 700; font-size: 11.5px; } .product .bway { position: absolute; top: 10px; right: 10px; padding: 1px 9px; border-radius: 99px; background: var(--ok); color: #06231a; }
+.bform { display: grid; grid-template-columns: 1.3fr 1fr; gap: 8px; } .bform .field { width: 100%; height: 38px; }
+.bbatch { border: 1px solid var(--line); border-radius: 12px; margin-bottom: 8px; padding: 0 12px; } .bbatch.open { padding-bottom: 12px; border-color: var(--brand); } .bhd { display: flex; align-items: center; gap: 10px; width: 100%; padding: 11px 0; text-align: right; } .bhd .n { flex: 1; min-width: 0; } .bhd .n b { display: block; font-size: 14px; } .bhd small { color: var(--muted); font-size: 12px; } .bhd i { font-style: normal; color: var(--muted); }
 /* ---- lightbox + toast ---- */
 #lightbox { position: fixed; top: 0; right: 0; bottom: 0; left: 0; background: #000d; z-index: 30; display: none; align-items: center; justify-content: center; cursor: zoom-out; }
 #lightbox.on { display: flex; }
@@ -528,6 +534,12 @@ body.readonly .tabs [data-tab="buy"] { display: none; }
 .treq-row .do { display: flex; align-items: center; gap: 8px; margin-top: 8px; } .treq-row .do .green { flex: 1; } .treq-row .qty { color: var(--ok); }
 .tdesk .products, .tdesk .lines { scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
 @media (max-width: 1240px) { .tdesk { grid-template-columns: minmax(0, 1fr) 350px; } .kpis.big { gap: 8px; font-size: 12.5px; } .kpis.big span { padding: 4px 9px; } .kpis.big b { font-size: 16px; } }
+/* ---- purchase tab ---- */
+.toast.on { pointer-events: auto; } .toast-act { margin-inline-start: 14px; padding: 4px 14px; border-radius: 9px; background: var(--brand); color: #fff; font-weight: 800; }
+.bchip { border-color: var(--c); color: var(--c); } .bchip.on { background: var(--c); border-color: var(--c); color: #1a120d; } .bbreak { flex-basis: 100%; height: 0; }
+.bdesk .low { color: var(--bad); } .bway { color: var(--ok); font-weight: 700; font-size: 11.5px; } .product .bway { position: absolute; top: 10px; right: 10px; padding: 1px 9px; border-radius: 99px; background: var(--ok); color: #06231a; }
+.bform { display: grid; grid-template-columns: 1.3fr 1fr; gap: 8px; } .bform .field { width: 100%; height: 38px; }
+.bbatch { border: 1px solid var(--line); border-radius: 12px; margin-bottom: 8px; padding: 0 12px; } .bbatch.open { padding-bottom: 12px; border-color: var(--brand); } .bhd { display: flex; align-items: center; gap: 10px; width: 100%; padding: 11px 0; text-align: right; } .bhd .n { flex: 1; min-width: 0; } .bhd .n b { display: block; font-size: 14px; } .bhd small { color: var(--muted); font-size: 12px; } .bhd i { font-style: normal; color: var(--muted); }
 /* ---- lightbox + toast ---- */
 #lightbox { position: fixed; top: 0; right: 0; bottom: 0; left: 0; background: #000d; z-index: 30; display: none; align-items: center; justify-content: center; cursor: zoom-out; }
 #lightbox.on { display: flex; }
@@ -1049,7 +1061,20 @@ const Core = (() => {
       d.long += m.type === 'out' ? m.qty : -m.qty;
       if (m.at >= since) d.out += m.type === 'out' ? m.qty : -m.qty;
     }
-    map.forEach((d, sku) => bySku.set(sku, { out: Math.max(0, d.out), long: Math.max(0, d.long), big: d.big, days: d.on.size }));
+    /* days of the window on which the item was there (walking back from today's stock); an empty shelf sells nothing */
+    const change = new Map();
+    for (const m of moves) {
+      if (m.undone || m.at < sinceLong || !map.has(m.sku)) continue;
+      const q = m.type === 'out' ? -m.qty : m.type === 'return' || m.type === 'add' ? m.qty : m.type === 'adjust' ? (Number(m.to) || 0) - (Number(m.from) || 0) : 0, day = Math.floor((m.at - today) / DAY);
+      let c = change.get(m.sku); if (!c) change.set(m.sku, c = {}); (c[day] ||= { q: 0, out: false }).q += q; if (m.type === 'out') c[day].out = true;
+    }
+    for (const i of items) {
+      const d = map.get(i.sku); if (!d) continue;
+      let stock = Math.max(0, i.main) + Math.max(0, i.tayaran), seen = 0; const c = change.get(i.sku) || {};
+      for (let day = 0; day > -R.buyHistoryDays; day--) { const x = c[day]; if (stock > 0 || x?.out) seen++; if (x) stock -= x.q; }
+      d.seen = seen;
+    }
+    map.forEach((d, sku) => bySku.set(sku, { seen: d.seen ?? R.buyHistoryDays, out: Math.max(0, d.out), long: Math.max(0, d.long), big: d.big, days: d.on.size }));
     return bySku;
   }
   /** Is it running out, and how much to bring? A minimum typed by hand wins over the computed one. */
@@ -1075,11 +1100,13 @@ const Core = (() => {
   const outOfBoth = () => lowItems(i => i.tayaran <= 0);
   /** Order from China now? Both stores + what is already on the way must last until the goods arrive (buyLeadDays) + one large withdrawal. */
   function buyPlan(i, d = demand().get(i.sku) || null) {
-    const R = CONFIG.rules.smart, perDay = d ? d.long / R.buyHistoryDays : 0, stock = Math.max(0, i.main) + Math.max(0, i.tayaran), coming = onTheWay(i.sku), all = stock + coming;
-    const use = days => d.long * days / R.buyHistoryDays;  // same: multiply first
-    return { need: perDay > 0 && all < use(R.buyLeadDays) + d.big, qty: perDay ? Math.max(0, Math.ceil(use(R.buyLeadDays + R.buyCoverDays) + d.big - all)) : 0,
-             stock, coming, cover: perDay ? Math.floor(stock * R.buyHistoryDays / d.long) : null, perMonth: perDay ? Math.round(use(30)) : 0, out: d ? d.long : 0, big: d ? d.big : 0, sure: !!d && d.days >= R.sureAfterDays };
+    const R = CONFIG.rules.smart, days = d ? Math.max(d.seen, R.buyHistoryDays / 2) : 1, has = !!d && d.long > 0;   // never more than doubled
+    const use = n => d.long * n / days, stock = Math.max(0, i.main) + Math.max(0, i.tayaran), coming = onTheWay(i.sku), all = stock + coming, cover = has ? Math.floor(stock * days / d.long) : null;
+    return { need: has && all < use(R.buyLeadDays) + d.big, qty: has ? Math.max(0, Math.ceil(use(R.buyLeadDays + R.buyCoverDays) + d.big - all)) : 0, stock, coming, cover, perDay: has ? d.long / days : 0,
+             perMonth: has ? Math.round(use(30)) : 0, out: d ? d.long : 0, big: d ? d.big : 0, empty: d ? R.buyHistoryDays - d.seen : 0, sure: !!d && d.days >= R.sureAfterDays,
+             group: stock <= 0 ? 'out' : cover < 30 ? 'month' : cover < R.buyLeadDays ? 'late' : 'near' };
   }
+  const buyPlans = () => { const all = demand(); return new Map(items.map(i => [i.sku, buyPlan(i, all.get(i.sku) || null)])); };
   /** Items with a real withdrawal history first; the one-or-two-time ones after them. */
   function needsPurchase() {
     const all = demand();
@@ -1424,7 +1451,7 @@ const Core = (() => {
     setReadOnly, isReadOnly, setAdmin, isAdmin, canAdd, setStaff, adminName, setSectionScope, visibleSections, setNegativeTayaran, negativeTayaran, tayaranCap,
     item, allItems, photo, photoUrl, allMoves, moveById, peekSlip,
     returnedQty, remaining, openWithdrawals,
-    weeklyOut, daysOfCover, isLow, needsTransfer, needsPurchase, suggestedTransfer, plan, neverMoved, outOfBoth, buyPlan, setOrders, openOrders, onTheWay, setSkips, skippedItems,
+    weeklyOut, daysOfCover, isLow, needsTransfer, needsPurchase, suggestedTransfer, plan, neverMoved, outOfBoth, buyPlan, buyPlans, setOrders, openOrders, onTheWay, setSkips, skippedItems,
     withdraw, transfer, addStock, setStock, adjustDelta, returnGoods, editItem, undo, canUndo, canUndoLate, undoBlocker,
     daftraPending, markEnteredInDaftra, unmarkIds, daftraVouchers, pendingDaftraCount,
     search, findByBarcode, normalize,
@@ -2082,12 +2109,14 @@ const UI = (() => {
 
   /** One short message at the edge of the screen. kind: '' | 'warn' | 'bad' */
   let toastTimer;
-  function toast(msg, kind = '') {
+  /** `act` = { label, run } adds a button (e.g. «تراجع») and keeps the message longer. */
+  function toast(msg, kind = '', act = null) {
     const t = $('#toast');
     t.textContent = msg;
+    if (act) { const b = document.createElement('button'); b.textContent = act.label; b.className = 'toast-act'; b.onclick = () => { t.className = 'toast'; act.run(); }; t.append(b); }
     t.className = 'toast on ' + kind;
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => (t.className = 'toast'), 2600);
+    toastTimer = setTimeout(() => (t.className = 'toast'), act ? 7000 : 2600);
   }
 
   /** Full-size photo when any [data-zoom] is tapped. Needs <div id="lightbox"><img></div>. */
@@ -2212,7 +2241,7 @@ const Scanner = (() => {
  *     …more sheets
  *   ]);
  *
- * Every sheet opens right-to-left, with a coloured, frozen, filterable header.
+ * A sheet opens right-to-left (left-to-right with `ltr: true`), with a coloured, frozen, filterable header.
  * Numbers stay numbers (Excel can sum them); everything else is text.
  * An .xlsx file is a zip of XML files; this builds that zip by hand
  * (stored, not compressed — the files are small).
@@ -2230,19 +2259,19 @@ const XLSX = (() => {
     return s;
   }
 
-  function sheetXml({ columns, rows }) {
+  function sheetXml({ columns, rows, ltr, pictures }) {
     const last = colName(columns.length - 1) + (rows.length + 1);
     const cell = (v, ref, style) => (typeof v === 'number' && Number.isFinite(v)
       ? `<c r="${ref}" s="${style}"><v>${v}</v></c>`
       : `<c r="${ref}" s="${style}" t="inlineStr"><is><t xml:space="preserve">${xml(v)}</t></is></c>`);
     const header = `<row r="1">${columns.map((c, k) => cell(c.header, colName(k) + 1, 1)).join('')}</row>`;
-    const body = rows.map((r, i) => `<row r="${i + 2}">${r.map((v, k) => cell(v, colName(k) + (i + 2), 0)).join('')}</row>`).join('');
+    const body = rows.map((r, i) => `<row r="${i + 2}"${pictures ? ' ht="62" customHeight="1"' : ''}>${r.map((v, k) => cell(v, colName(k) + (i + 2), pictures ? 2 : 0)).join('')}</row>`).join('');
     return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
-<sheetViews><sheetView workbookViewId="0" rightToLeft="1"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+${pictures ? '<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>' : ''}<sheetViews><sheetView workbookViewId="0"${ltr ? '' : ' rightToLeft="1"'}><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>
 <cols>${columns.map((c, k) => `<col min="${k + 1}" max="${k + 1}" width="${c.width || 14}" customWidth="1"/>`).join('')}</cols>
 <sheetData>${header}${body}</sheetData>
-${rows.length ? `<autoFilter ref="A1:${last}"/>` : ''}
+${rows.length ? `<autoFilter ref="A1:${last}"/>` : ''}${pictures ? '<pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.3" footer="0.3"/><pageSetup paperSize="9" fitToWidth="1" fitToHeight="0"/><drawing r:id="rId1"/>' : ''}
 </worksheet>`;
   }
 
@@ -2252,17 +2281,34 @@ ${rows.length ? `<autoFilter ref="A1:${last}"/>` : ''}
 <fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFF37221"/></patternFill></fill></fills>
 <borders count="1"><border/></borders>
 <cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
-<cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf></cellXfs>
+<cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf></cellXfs>
 <cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>
 </styleSheet>`;
+
+  /** One photo per row, in column A. `list` holds data: URLs (or null for an item without a photo). */
+  function pictureFiles(list, n) {
+    const out = {}, rels = [], marks = [], REL = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships', PX = 9525;
+    list.forEach((src, row) => {
+      const m = /^data:image\/(jpe?g|png|webp);base64,(.+)$/.exec(src || ''); if (!m) return;
+      const ext = m[1] === 'jpg' ? 'jpeg' : m[1], k = rels.length + 1;
+      out[`xl/media/s${n}p${k}.${ext}`] = Uint8Array.from(atob(m[2]), c => c.charCodeAt(0));
+      rels.push(`<Relationship Id="rId${k}" Type="${REL}/image" Target="../media/s${n}p${k}.${ext}"/>`);
+      marks.push(`<xdr:oneCellAnchor><xdr:from><xdr:col>0</xdr:col><xdr:colOff>${9 * PX}</xdr:colOff><xdr:row>${row + 1}</xdr:row><xdr:rowOff>${3 * PX}</xdr:rowOff></xdr:from><xdr:ext cx="${76 * PX}" cy="${76 * PX}"/><xdr:pic><xdr:nvPicPr><xdr:cNvPr id="${k + 1}" name="p${k}"/><xdr:cNvPicPr><a:picLocks noChangeAspect="1"/></xdr:cNvPicPr></xdr:nvPicPr><xdr:blipFill><a:blip r:embed="rId${k}"/><a:stretch><a:fillRect/></a:stretch></xdr:blipFill><xdr:spPr><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr></xdr:pic><xdr:clientData/></xdr:oneCellAnchor>`);
+    });
+    const head = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n', RELS = 'xmlns="http://schemas.openxmlformats.org/package/2006/relationships"';
+    out[`xl/drawings/drawing${n}.xml`] = `${head}<xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="${REL}">${marks.join('')}</xdr:wsDr>`;
+    out[`xl/drawings/_rels/drawing${n}.xml.rels`] = `${head}<Relationships ${RELS}>${rels.join('')}</Relationships>`;
+    out[`xl/worksheets/_rels/sheet${n}.xml.rels`] = `${head}<Relationships ${RELS}><Relationship Id="rId1" Type="${REL}/drawing" Target="../drawings/drawing${n}.xml"/></Relationships>`;
+    return out;
+  }
 
   function files(sheets) {
     const safe = sheets.map((s, i) => ({ ...s, name: (s.name || 'Sheet' + (i + 1)).replace(/[\[\]:*?/\\]/g, ' ').slice(0, 31) }));
     return {
       '[Content_Types].xml': `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
-<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>
-<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>
+<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="jpeg" ContentType="image/jpeg"/><Default Extension="png" ContentType="image/png"/><Default Extension="webp" ContentType="image/webp"/>
+${safe.map((s, i) => (s.pictures ? `<Override PartName="/xl/drawings/drawing${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/>` : '')).join('')}<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>
 <Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>
 ${safe.map((s, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}
 </Types>`,
@@ -2280,6 +2326,7 @@ ${safe.map((s, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openxm
 </Relationships>`,
       'xl/styles.xml': STYLES,
       ...Object.fromEntries(safe.map((s, i) => [`xl/worksheets/sheet${i + 1}.xml`, sheetXml(s)])),
+      ...Object.assign({}, ...safe.map((s, i) => (s.pictures ? pictureFiles(s.pictures, i + 1) : {}))),
     };
   }
 
@@ -2292,7 +2339,7 @@ ${safe.map((s, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openxm
     let offset = 0;
     const u16 = v => [v & 255, (v >>> 8) & 255], u32 = v => [v & 255, (v >>> 8) & 255, (v >>> 16) & 255, (v >>> 24) & 255];
     for (const [name, text] of Object.entries(entries)) {
-      const nameBytes = enc.encode(name), data = enc.encode(text), crc = crc32(data);
+      const nameBytes = enc.encode(name), data = typeof text === 'string' ? enc.encode(text) : text, crc = crc32(data);
       const common = [...u16(20), ...u16(0x0800), ...u16(0), ...u16(0), ...u16(0x21), ...u32(crc), ...u32(data.length), ...u32(data.length), ...u16(nameBytes.length), ...u16(0)];
       const local = new Uint8Array([...u32(0x04034b50), ...common, ...nameBytes]);
       parts.push(local, data);
@@ -2900,7 +2947,7 @@ const Printout = (() => {
     tab: 'desk',
     desk: { mode: 'out', worker: null, reason: null, addStore: 'main', cart: [], query: '', section: 'الكل', group: '', lowOnly: false, returnSku: null, confirmShort: false },
     table: { query: '', filter: 'all', section: 'الكل', worker: WORKERS[0], show: 40, flash: null, confirmSku: null },
-    buy: { query: '' },
+    buy: { query: '', part: 'need', side: 'cart', group: '', section: 'الكل', cart: {}, factory: '', on: '', open: null, got: {} },
     transfer: { part: 'need', side: 'cart', fresh: false, section: 'الكل', query: '', worker: null, cart: {} },
     daftra: { excluded: { out: new Set(), in: new Set(), return: new Set(), add: new Set(), adjust: new Set() }, voucher: '', q: '', open: null, menu: false, vopen: null, sure: null },
   };
@@ -3489,7 +3536,10 @@ const Printout = (() => {
         Printout.transferList(transfer.cart().map(([item, qty]) => ({ item, qty })), { worker: transfer.s.worker });
         UI.toast('اختار «حفظ كـ PDF» أو اطبعها مباشرة');
       },
-      skip: d => { delete transfer.s.cart[d.sku]; purchase.order({ op: 'skip', sku: d.sku }, 'تغاضينا عنها أسبوع'); },
+      skip: async d => {                               // by mistake? «تراجع» takes it back at once
+        delete transfer.s.cart[d.sku]; const done = 'تغاضينا عنها أسبوع';
+        if (await purchase.order({ op: 'skip', sku: d.sku }, done)) UI.toast(done, '', { label: 'تراجع', run: () => transfer.actions.unskip(d) });
+      },
       unskip: d => { purchase.order({ op: 'unskip', sku: d.sku }, '✓ رجعت للقائمة'); },
       showSkip: () => { transfer.s.showSkip = !transfer.s.showSkip; render(); },
     },
@@ -3650,66 +3700,124 @@ const Printout = (() => {
     },
   };
 
-  /* ---------- purchase: what to order from China, and what is on the way ---------- */
+  /* ---------- purchase: what to order from China, and what is on the way (layout of الرئيسي) ---------- */
+  const GROUPS = [['out', 'خلصانة', '--bad', 'ما باقي منها لا بالرئيسي ولا بطيران'], ['month', 'تخلص خلال شهر', '--warn', 'اطلبها هسه'],
+    ['late', 'تخلص قبل ما توصل البضاعة', '--blue', 'البضاعة تحتاج 3 أشهر حتى توصل'], ['near', 'قريبة من الحد', '--ok', 'تكفي 3 أشهر بالضبط تقريباً']];
+  const isoDay = d => new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
   const purchase = {
     get s() { return state.buy; },
+    plan(i) { return this.plans.get(i.sku); },
+    pool() { return this.s.part === 'need' ? this.need : Core.allItems(); },
+    rows() {
+      const s = this.s; let list = this.pool();
+      if (s.section !== 'الكل') list = list.filter(i => i.section === s.section);
+      if (s.part === 'need' && s.group) list = list.filter(i => this.plan(i).group === s.group);
+      return Core.search(s.query, list);
+    },
+    cart() { return Object.entries(this.s.cart).map(([sku, q]) => [Core.item(sku), q]).filter(([i]) => i); },
+    /** Orders on the way, one per shipment asked together. */
+    batches() {
+      const map = new Map();
+      Core.openOrders().forEach(o => { const k = o.batch || o.id, b = map.get(k) || { id: k, factory: o.factory || '', on: o.on, by: o.by, lines: [] }; b.lines.push(o); map.set(k, b); });
+      return [...map.values()].sort((a, b) => (a.on < b.on ? -1 : 1));
+    },
+    dueIn(on) { const [y, m, d] = on.split('-').map(Number), t = new Date(); return Math.round((new Date(y, m - 1, d + CONFIG.rules.smart.buyLeadDays) - new Date(t.getFullYear(), t.getMonth(), t.getDate())) / 864e5); },
+    left(p) { return p.stock <= 0 ? 'خلص' : p.cover == null ? 'ما انسحبت' : p.cover < 1 ? 'أقل من يوم' : `يكفي ${p.cover} يوم`; },
+    why(p) { return `انسحب ${p.out} بـ60 يوم${p.empty > 0 ? `، وچانت خلصانة ${p.empty} يوم منها` : ''} · أكبر سحبة ${p.big}`; },
 
     html() {
-      const s = this.s, need = Core.needsPurchase(), way = Core.openOrders();
-      return `<div class="view">
-        <div class="page-head">
-          <div class="text"><h1>شراء من الصين</h1><p>المواد اللي ما تكفي لحد ما توصل بضاعة جديدة بعد 3 أشهر. بعد ما تطلبها دوس «طلبتها من الصين» وتنزل بـ «بالطريق».</p></div>
-          <div class="stat hero"><div class="l">تحتاج شراء</div><div class="n">${need.filter(i => Core.buyPlan(i).sure).length}<small> مادة</small></div></div>
-          <div class="stat"><div class="l">بالطريق</div><div class="n" style="color:var(--ok)">${way.length}<small> طلبية · ${way.reduce((n, o) => n + o.qty, 0)} قطعة</small></div></div>
+      this.plans = Core.buyPlans(); this.need = Core.needsPurchase();
+      const s = this.s, need = s.part === 'need', list = this.rows(), way = this.batches(), late = way.filter(b => this.dueIn(b.on) <= 0).length, inCart = this.cart().length;
+      const body = !list.length ? `<div class="${s.query || !need ? 'empty' : 'all-good'}" style="grid-column:1/-1">${s.query ? 'ماكو نتيجة' : '✓ الموجود يكفي، ماكو شي يحتاج شراء'}</div>`
+        : list.slice(0, 200).map(i => this.card(i)).join('');
+      return `<div class="view desk tdesk bdesk">
+        <div class="panel">
+          <div class="panel-head">
+            <div class="big-search"><span class="icon">⌕</span><input id="buySearch" autocomplete="off" placeholder="امسح بالسكانر، أو اكتب الاسم أو SKU" value="${esc(s.query)}"><button type="button" class="show-secs">الأقسام${s.section !== 'الكل' ? ': ' + esc(s.section) : ''} ▾</button></div>
+            <div class="chips">${this.chipsHtml()}</div>
+            <div class="tseg">${[['need', 'تحتاج شراء', this.need.length], ['all', 'كل المواد', Core.allItems().length]].map(([k, t, n]) => `<button class="${s.part === k ? 'on' : ''}" data-action="part" data-part="${k}">${t}<b>${n}</b></button>`).join('')}</div>
+          </div>
+          <div class="products ">${body}${list.length > 200 ? `<div class="empty" style="grid-column:1/-1">ابحث أو اختار قسم حتى تشوف الباقي (${list.length})</div>` : ''}</div>
         </div>
-        <div class="panel"><div class="panel-head"><input class="field" id="buySearch" style="width:240px" placeholder="⌕ اسم أو SKU" value="${esc(s.query)}"></div></div>
-        ${this.buyHtml(need)}
-        ${this.wayHtml()}
-      </div>`;
+        <div class="slip"><div class="panel"><div class="slip-body">
+          <div class="modes" style="grid-template-columns:1fr 1fr">
+            <button class="${s.side === 'way' ? '' : 'on in'}" data-action="side" data-side="cart">طلبية جديدة${inCart ? ` <b>${inCart}</b>` : ''}</button>
+            <button class="${s.side === 'way' ? 'on in' : ''}" data-action="side" data-side="way">بالطريق${way.length ? ` <b${late ? ' style="background:var(--warn);color:#2a1a00"' : ''}>${late ? `متأخرة ${late}` : way.length}</b>` : ''}</button></div>
+          ${s.side === 'way' ? this.wayHtml(way) : this.cartHtml()}</div></div></div></div>`;
     },
 
-    /** Order now: what's left of both stores won't last until the goods arrive. */
-    buyHtml(buy) {
-      const s = this.s, list = Core.search(s.query, buy);
-      if (!list.length) return s.query ? '' : '<div class="panel"><div class="all-good">✓ الموجود يكفي، ماكو شي يحتاج شراء</div></div>';
-      const sure = list.filter(i => Core.buyPlan(i).sure).length, rows = s.showBuy ? list : list.slice(0, 8);
-      return `<div class="panel"><div class="panel-head"><h3>تحتاج شراء</h3><span class="tag bad">${sure} مادة</span>${list.length > sure ? `<span class="tag warn">و${list.length - sure} تقدير</span>` : ''}
-          <span style="color:var(--muted);font-size:12.5px;margin-inline-start:10px">البضاعة توصل بعد 3 أشهر، والموجود بالرئيسي وطيران ما يكفي لحد ما توصل. الكمية تكفي 3 أشهر بعد الوصول</span>
-          <div class="end"><button class="btn" data-action="purchaseList">⬇ قائمة شراء</button></div></div>
-        <div class="scroll"><table><thead><tr><th>المادة</th><th>الرئيسي</th><th>طيران</th><th>يكفي</th><th>السحب بالشهر</th><th>العدد</th><th></th></tr></thead>
-        <tbody>${rows.map((i, n) => { const p = Core.buyPlan(i); return `${n === sure ? '<tr><td colspan="7" style="color:var(--muted);padding-top:16px"><b>تقدير، راجعها قبل ما تطلب:</b> انسحبت بيوم أو يومين بس، وممكن چانت سحبة كبيرة لمرة وحدة</td></tr>' : ''}<tr><td>${itemCell(i)}</td><td><b>${i.main}</b></td><td><b>${i.tayaran}</b>${p.coming ? `<div style="color:var(--muted);font-size:12.5px">بالطريق ${p.coming}</div>` : ''}</td>
-          <td><b style="color:var(${p.cover < 30 ? '--bad' : '--text'})">${p.stock <= 0 ? 'خلص' : p.cover < 1 ? 'أقل من يوم' : p.cover + ' يوم'}</b></td><td>${p.perMonth || 'أقل من 1'}${p.sure ? '' : ' <span class="tag warn" title="انسحبت بيوم أو يومين بس، فالاقتراح تقدير">تقدير</span>'}</td>
-          <td><input class="field qty" type="number" min="1" id="bq-${i.sku}" data-enter="ordered" data-sku="${i.sku}" value="${s.buyQty?.[i.sku] ?? p.qty}" style="width:100px;color:var(--ok)"></td>
-          <td><button class="btn small primary" data-action="ordered" data-sku="${i.sku}">طلبتها من الصين</button></td></tr>`; }).join('')}</tbody></table></div>
-        ${list.length > 8 ? `<div class="panel-head" style="justify-content:center"><button class="btn" data-action="showBuy">${s.showBuy ? 'أقل ▴' : `شوف الكل (${list.length}) ▾`}</button></div>` : ''}</div>`;
+    chipsHtml() {
+      const s = this.s, pool = this.pool(), count = {}, g = {};
+      pool.forEach(i => { count[i.section] = (count[i.section] || 0) + 1; });
+      if (s.part === 'need') this.need.forEach(i => { const k = this.plan(i).group; g[k] = (g[k] || 0) + 1; });
+      return `${s.part === 'need' ? GROUPS.filter(([k]) => g[k]).map(([k, t, c]) => `<button class="chip bchip ${s.group === k ? 'on' : ''}" style="--c:var(${c})" data-action="group" data-group="${k}">${t} <small>${g[k]}</small></button>`).join('') + '<i class="bbreak"></i>' : ''}
+        <button class="chip ${s.section === 'الكل' ? 'on' : ''}" data-action="section" data-name="الكل">الكل</button>${Core.visibleSections().filter(x => count[x.name]).map(x =>
+        `<button class="chip ${s.section === x.name ? 'on' : ''}" data-action="section" data-name="${esc(x.name)}"><span class="dot" style="background:${x.color}"></span>${esc(x.name)} <small>${count[x.name]}</small></button>`).join('')}`;
     },
 
-    /** On the way: ordered, not arrived. Closing one never changes stock. */
-    wayHtml() {
-      const s = this.s, LEAD = CONFIG.rules.smart.buyLeadDays, all = Core.openOrders(), today = new Date(), iso = d => new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
-      const list = all.map(o => ({ o, i: Core.item(o.sku) })).filter(x => x.i && (!s.query || Core.search(s.query, [x.i]).length));
-      const due = o => { const [y, m, d] = o.on.split('-').map(Number); return Math.round((new Date(y, m - 1, d + LEAD) - new Date(today.getFullYear(), today.getMonth(), today.getDate())) / 864e5); };
-      return `<div class="panel" id="wayPanel"><div class="panel-head"><h3>بالطريق</h3><span class="tag">${all.length} طلبية</span>
-          <span style="color:var(--muted);font-size:12.5px;margin-inline-start:10px">«وصلت» تدخل العدد مباشرة للمخزن اللي تختاره. لا تنعد مرة ثانية بـ «بضاعة جديدة»</span>
-          <div class="end"><input class="field" id="waySku" value="${esc(s.way?.sku || '')}" style="width:150px" placeholder="SKU أو باركود" data-enter="addOrder" autocomplete="off">
-            <input class="field qty" id="wayQty" value="${esc(s.way?.qty || '')}" type="number" min="1" placeholder="العدد" style="width:90px" data-enter="addOrder">
-            <input class="field" id="wayOn" type="date" value="${esc(s.way?.on || iso(today))}" max="${iso(today)}" title="تاريخ الطلب" style="width:150px"><button class="btn" data-action="addOrder">＋ ضيف طلبية</button></div></div>
-        ${list.length ? `<div class="scroll"><table><thead><tr><th>المادة</th><th>العدد</th><th>انطلبت</th><th>توصل تقريباً</th><th></th></tr></thead>
-        <tbody>${list.map(({ o, i }) => { const n = due(o), sure = s.orderSure; return `<tr><td>${itemCell(i)}</td><td><b style="font-size:17px">${o.qty}</b></td>
-          <td><span dir="ltr">${o.on}</span><div style="color:var(--muted);font-size:12.5px">${esc(o.by)}</div></td>
-          <td>${n > 0 ? `بعد ${n} يوم` : n === 0 ? 'اليوم' : `<span class="tag warn">متأخرة ${-n} يوم</span>`}</td>
-          <td>${s.gotId === o.id ? `<div class="got-ask">وصل <input class="field qty" type="number" min="1" id="got-${o.id}" value="${s.gotQty ?? o.qty}" style="width:90px;color:var(--ok)"> وين؟
-              <button class="btn small green" data-action="receive" data-store="tayaran" data-id="${o.id}">طيران</button><button class="btn small green" data-action="receive" data-store="main" data-id="${o.id}">الرئيسي</button>
-              <button class="btn small" data-action="gotNot" title="إلغاء">✕</button></div>` : `<button class="btn small green" data-action="got" data-id="${o.id}">وصلت</button>
-            <button class="btn small" data-action="orderDone" data-how="cancelled" data-id="${o.id}">${sure === 'cancelled' + o.id ? 'متأكد؟' : 'الغِ'}</button>`}</td></tr>`; }).join('')}</tbody></table></div>` : ''}</div>`;
+    card(i) {
+      const s = this.s, p = this.plan(i), need = s.part === 'need', g = GROUPS.find(x => x[0] === p.group), part = Math.min(100, (p.cover || 0) / 90 * 100);
+      return `<button class="product" data-action="pick" data-sku="${i.sku}" title="${this.why(p)}">${photo(i, { zoom: false })}${i.sku in s.cart ? `<span class="in-cart">${s.cart[i.sku]}</span>` : ''}
+        ${p.coming ? `<span class="bway">بالطريق ${p.coming}</span>` : ''}<b>${esc(i.name)}</b>
+        <span class="stock"><span>الرئيسي <b class="${i.main <= 0 ? 'low' : ''}">${i.main}</b></span><span>طيران <b class="${i.tayaran <= 0 ? 'low' : ''}">${i.tayaran}</b></span></span>
+        ${need ? `<span class="tcover"><span style="color:var(${g[2]});font-weight:700">${this.left(p)}${p.sure ? '' : ' <em>تقدير</em>'}</span><span class="tmove">اطلب ${p.qty}</span><u><i style="width:${part}%;background:var(${g[2]})"></i></u></span>` : ''}<code style="margin:2px">${i.sku}</code></button>`;
     },
+
+    months: n => (n < 1 ? 'أقل من شهر' : n < 2 ? 'شهر' : n < 3 ? 'شهرين' : n < 11 ? `${Math.floor(n)} أشهر` : n < 24 ? `${Math.floor(n)} شهر` : 'أكثر من سنتين'),
+    after(i, q) { const p = this.plan(i); return q < 1 ? '<small class="short">اكتب العدد</small>' : `<small>${p.perDay ? `تكفي ${this.months((p.stock + p.coming + q) / p.perDay / 30)} ويا الموجود` : `الموجود ${p.stock}`}</small>`; },
+    cartHtml() {
+      const s = this.s, cart = this.cart(), sum = cart.reduce((n, [, q]) => n + q, 0), free = s.part === 'need' ? this.rows().filter(i => this.plan(i).sure) : [], names = [...new Set(Core.openOrders().map(o => o.factory).filter(Boolean))];
+      const head = `<div class="bform"><label><span class="slip-label">المعمل</span><input class="field" id="buyFactory" list="factories" autocomplete="off" placeholder="اسم المعمل (اختياري)" value="${esc(s.factory)}"></label><label><span class="slip-label">تاريخ الطلب</span><input class="field" id="buyOn" type="date" max="${isoDay(new Date())}" value="${s.on || isoDay(new Date())}"></label><datalist id="factories">${names.map(n => `<option value="${esc(n)}">`).join('')}</datalist></div>`;
+      if (!cart.length) return `${head}<div class="lines"><div class="empty">اضغط على المواد اللي تريد تطلبها.<br>بعدين احفظها طلبية وحدة، وتنزل بـ «بالطريق».<br><br>طلبية قديمة بعدها ما واصلة؟ اختار موادها من «كل المواد»، وغيّر تاريخ الطلب.</div></div>
+        ${free.length ? `<button class="btn tall" data-action="pickAll">＋ ضيف كل المقترح (${free.length})</button>` : ''}`;
+      return `${head}<div class="lines">${cart.map(([i, q]) => `<div class="line">${photo(i)}<div class="n"><b title="${esc(i.name)}">${esc(i.name)}</b>${this.after(i, q)}</div><input class="field qty" type="number" min="1" id="bc-${i.sku}" data-sku="${i.sku}" value="${q || ''}"><button class="remove" data-action="drop" data-sku="${i.sku}" title="شيلها">✕</button></div>`).join('')}</div>
+        <div class="total"><span>${cart.length} مادة · <span class="tsum">${sum}</span> قطعة</span><span class="tmini"><button class="btn small" data-action="clear">إلغاء</button></span></div>
+        <div class="tacts"><button class="btn excel tall" data-action="sheet">⬇ Excel للمعمل</button><button class="save in" data-action="save">طلبتها من الصين</button></div>`;
+    },
+
+    wayHtml(list) {
+      const s = this.s;
+      if (!list.length) return '<div class="lines"><div class="empty">ماكو بضاعة بالطريق</div></div>';
+      return `<div class="lines">${list.map(b => {
+        const due = this.dueIn(b.on), open = s.open === b.id, sum = b.lines.reduce((n, o) => n + o.qty, 0);
+        return `<div class="bbatch ${open ? 'open' : ''}"><button class="bhd" data-action="open" data-id="${b.id}"><span class="n"><b>${esc(b.factory || 'بدون اسم معمل')}</b><small>${b.lines.length} مادة · ${sum} قطعة · انطلبت <bdi dir="ltr">${b.on}</bdi></small></span>${due > 0 ? `<span class="tag">بعد ${due} يوم</span>` : `<span class="tag warn">${due ? `متأخرة ${-due} يوم` : 'اليوم'}</span>`}<i>${open ? '▴' : '▾'}</i></button>
+          ${open ? `${b.lines.map(o => { const i = Core.item(o.sku); return i ? `<div class="line">${photo(i)}<div class="n"><b title="${esc(i.name)}">${esc(i.name)}</b><small>${i.sku} · مطلوب ${o.qty}</small></div><input class="field qty" type="number" min="0" data-order="${o.id}" value="${s.got[o.id] ?? o.qty}"></div>` : ''; }).join('')}
+            <div class="slip-label" style="margin-top:8px">عدّل الواصل إذا ناقص، والباقي يبقى بالطريق. العدد يدخل مباشرة، فلا تنعد هم بـ «بضاعة جديدة». وين دخلت؟</div>
+            <div class="tacts"><button class="btn green tall" data-action="arrive" data-id="${b.id}" data-store="tayaran">✓ وصلت لطيران</button><button class="btn green tall" data-action="arrive" data-id="${b.id}" data-store="main">✓ وصلت للرئيسي</button></div>
+            <button class="btn small" style="margin-top:8px" data-action="cancel" data-id="${b.id}">${s.sure === b.id ? 'متأكد؟ الغِ الطلبية كلها' : 'الغِ الطلبية'}</button>` : ''}</div>`; }).join('')}</div>`;
+    },
+
+    bind() {
+      const s = this.s, input = $('#buySearch');
+      input.oninput = () => { s.query = input.value; chipsFolded = !!input.value; afterTyping(() => render({ focus: '#buySearch' })); };
+      input.onkeydown = e => {
+        if (e.key !== 'Enter') return;
+        s.query = input.value; const found = this.rows(); if (found.length !== 1) return;
+        chipsFolded = false; if (!(found[0].sku in s.cart)) this.add(found[0]); s.query = ''; render({ focus: '#buySearch' });
+      };
+      const f = $('#buyFactory'), on = $('#buyOn'); if (f) f.oninput = () => { s.factory = f.value; }; if (on) on.onchange = () => { s.on = on.value; };
+      $$('#main [data-order]').forEach(x => { x.oninput = () => { s.got[x.dataset.order] = x.value; }; });
+      $$('#main .bdesk .line input[data-sku]').forEach(x => { x.oninput = () => {        // only its own texts change, so the next click is never lost
+        const sku = x.dataset.sku, q = Math.max(0, int(x.value) || 0); s.cart[sku] = q;
+        x.parentNode.querySelector('small').outerHTML = this.after(Core.item(sku), q);
+        const row = $(`#main .products [data-sku="${CSS.escape(sku)}"]`), n = row && row.querySelector('.in-cart, .tq'); if (n) n.textContent = q;
+        const sum = this.cart().reduce((a, [, v]) => a + v, 0); $$('#main .tsum').forEach(t => { t.textContent = sum; });
+      }; });
+    },
+    /** An empty quantity stops the whole order. */
+    wrong() {
+      const bad = this.cart().find(([, q]) => q < 1);
+      if (bad) { UI.toast(`${bad[0].name}: اكتب العدد`, 'bad'); $('#bc-' + CSS.escape(bad[0].sku))?.focus(); }
+      return !!bad;
+    },
+    add(i) { const p = this.plan(i); this.s.side = 'cart'; this.s.cart[i.sku] = Math.max(1, p.need ? p.qty : 1); },
 
     /** Saved on the server at once (online only), then every laptop shows it. */
-    async order(op, done) {
+    async order(op, done, fn = 'store_order') {
       if (this.s.ordering) return false;
       this.s.ordering = true;
       try {
-        const r = await Sync.call('store_order', { p_op: op });
+        const r = await Sync.call(fn, { p_op: op });
         if (Array.isArray(r.orders)) Sync.absorb({ ok: true, now: r.now, items: r.items, moves: r.moves, orders: r.orders, skips: r.skips });
         if (!r.ok) UI.toast(r.error || 'ما انحفظ', 'bad'); else UI.toast(done);
         return r.ok;
@@ -3717,48 +3825,46 @@ const Printout = (() => {
       finally { this.s.ordering = false; if (state.tab === 'transfer' || state.tab === 'buy') render(); }
     },
 
-    bind() {
-      const input = $('#buySearch');
-      input.oninput = () => { this.s.query = input.value; afterTyping(() => render({ focus: '#buySearch' })); };
-      // typed values survive a redraw (another device's change redraws the tab)
-      $$('#main [id^="bq-"]').forEach(x => { x.oninput = () => { (this.s.buyQty ||= {})[x.dataset.sku] = x.value; }; });
-      for (const [id, k] of [['waySku', 'sku'], ['wayQty', 'qty'], ['wayOn', 'on']]) { const x = $('#' + id); if (x) x.oninput = () => { (this.s.way ||= {})[k] = x.value; }; }
-      const g = $('#main [id^="got-"]'); if (g) g.oninput = () => { this.s.gotQty = g.value; };
-    },
-
     actions: {
-      ordered: async d => {
-        const i = Core.item(d.sku), qty = int($('#bq-' + CSS.escape(d.sku)).value);
-        if (!(qty > 0)) return UI.toast('اكتب العدد', 'bad');
-        if (await purchase.order({ op: 'add', id: JardSync.newId('or'), sku: d.sku, qty }, `✓ انطلبت: ${qty} × ${i.name}`)) { delete purchase.s.buyQty?.[d.sku]; render(); }
+      part: d => { Object.assign(purchase.s, { part: d.part, query: '', section: 'الكل', group: '' }); chipsFolded = false; render(); $('#main .products').scrollTop = 0; },
+      section: d => { purchase.s.section = d.name; render(); $('#main .products').scrollTop = 0; },
+      group: d => { purchase.s.group = purchase.s.group === d.group ? '' : d.group; render(); $('#main .products').scrollTop = 0; },
+      side: d => { purchase.s.side = d.side; render(); },
+      pick: d => { const s = purchase.s; s.side = 'cart'; if (d.sku in s.cart) delete s.cart[d.sku]; else purchase.add(Core.item(d.sku)); render(); },
+      pickAll: () => { purchase.rows().filter(i => purchase.plan(i).sure).forEach(i => purchase.add(i)); render(); },
+      drop: d => { delete purchase.s.cart[d.sku]; render(); },
+      clear: () => { purchase.s.cart = {}; render(); },
+      open: d => { purchase.s.open = purchase.s.open === d.id ? null : d.id; render(); },
+      /* for the factory: photo, SKU, name, quantity, left to right; nothing about our stock */
+      sheet: () => {
+        if (purchase.wrong()) return;
+        const s = purchase.s, cart = purchase.cart(), on = s.on || isoDay(new Date()), name = s.factory.trim().replace(/[^\p{L}\p{N} ._-]+/gu, ' ').trim();
+        XLSX.download(['AZAWI order', on, name].filter(Boolean).join(' '), [{ name: 'Order', ltr: true, pictures: cart.map(([i]) => Core.photo(i)),
+          columns: [{ header: 'Photo 图片', width: 13 }, { header: 'No.', width: 6 }, { header: 'SKU 型号', width: 16 }, { header: 'Item 品名', width: 38 }, { header: 'Qty 数量 (PCS)', width: 15 }, { header: 'Note 备注', width: 26 }],
+          rows: cart.map(([i, q], n) => ['', n + 1, i.sku, i.name, q, '']) }]);
+        UI.toast('✓ نزل ملف Excel للمعمل');
       },
-      addOrder: async () => {
-        const text = $('#waySku').value.trim(), i = Core.allItems().find(x => x.sku.toLowerCase() === text.toLowerCase() || (x.barcode && x.barcode === text)), qty = int($('#wayQty').value), on = $('#wayOn').value;
-        if (!i) return UI.toast('اكتب SKU أو باركود صحيح', 'bad');
-        if (!(qty > 0)) return UI.toast('اكتب العدد', 'bad');
-        if (await purchase.order({ op: 'add', id: JardSync.newId('or'), sku: i.sku, qty, on }, `✓ انضافت: ${qty} × ${i.name}`)) { purchase.s.way = { on }; render(); }
+      save: async () => {
+        if (purchase.wrong()) return;
+        const s = purchase.s, cart = purchase.cart(), on = s.on || isoDay(new Date()), factory = s.factory.trim(), same = JSON.stringify([factory, on, cart.map(([i, q]) => [i.sku, q])]);
+        if (s.sent?.same !== same) s.sent = { same, batch: JardSync.newId('bt'), ids: cart.map(() => JardSync.newId('or')) };      // the same order sent again keeps its ids
+        const { batch, ids } = s.sent;
+        if (await purchase.order({ op: 'addMany', batch, factory, on, lines: cart.map(([i, qty], k) => ({ id: ids[k], sku: i.sku, qty })) }, `✓ انحفظت الطلبية: ${cart.length} مادة بالطريق`, 'store_order_many')) { Object.assign(s, { cart: {}, factory: '', on: '', side: 'way', open: batch, sent: null }); render(); }
       },
-      got: d => { purchase.s.gotId = d.id; purchase.s.gotQty = null; render({ focus: null }); $('#got-' + d.id)?.select(); },
-      gotNot: () => { purchase.s.gotId = null; render(); },
-      receive: async d => {
-        const o = Core.openOrders().find(x => x.id === d.id), i = o && Core.item(o.sku), qty = int($('#got-' + d.id).value);
-        if (!o) return render();
-        if (!(qty > 0)) return UI.toast('اكتب العدد اللي وصل', 'bad');
-        const where = d.store === 'tayaran' ? 'طيران' : 'الرئيسي', left = o.qty - qty, s = purchase.s;
-        s.gotMove ||= {}; const key = `${d.id}|${d.store}|${qty}`;                 // the same press sent again keeps its id
-        if (await purchase.order({ op: 'receive', id: d.id, move: s.gotMove[key] ||= JardSync.newId('gr'), store: d.store, qty, source: SOURCE },
-          `✓ دخل ${qty} × ${i.name} بمخزن ${where}${left > 0 ? `، وباقي ${left} بالطريق` : ''}`)) { delete s.gotMove[key]; s.gotId = null; render(); renderTopbar(); }
+      arrive: async d => {
+        const s = purchase.s, b = purchase.batches().find(x => x.id === d.id); if (!b) return render();
+        const keys = (s.moveIds ||= {}), lines = b.lines.map(o => { const qty = Math.max(0, int(s.got[o.id] ?? o.qty) || 0), key = `${o.id}|${d.store}|${qty}`; return { id: o.id, move: keys[key] ||= JardSync.newId('gr'), qty, all: o.qty }; }).filter(x => x.qty > 0);   // the same press sent again keeps its ids
+        if (!lines.length) return UI.toast('اكتب العدد الواصل', 'bad');
+        const n = lines.reduce((a, x) => a + x.qty, 0), left = b.lines.reduce((a, o) => a + o.qty, 0) - lines.reduce((a, x) => a + Math.min(x.qty, x.all), 0);
+        if (await purchase.order({ op: 'receiveMany', store: d.store, source: SOURCE, lines: lines.map(({ id, move, qty }) => ({ id, move, qty })) }, `✓ دخل ${n} قطعة ${d.store === 'tayaran' ? 'لطيران' : 'للرئيسي'}${left ? `، وباقي ${left} بالطريق` : ''}`, 'store_order_many')) { b.lines.forEach(o => delete s.got[o.id]); s.moveIds = {}; render(); renderTopbar(); }
       },
-      orderDone: d => {
-        const s = purchase.s, key = d.how + d.id;
-        if (s.orderSure !== key) { s.orderSure = key; clearTimeout(s.orderTimer); s.orderTimer = setTimeout(() => { s.orderSure = ''; if (state.tab === 'buy' && document.activeElement?.tagName !== 'INPUT') { render(); } }, 4000); return render(); }
-        clearTimeout(s.orderTimer); s.orderSure = '';
-        purchase.order({ op: d.how, id: d.id }, 'انلغت الطلبية');
+      cancel: d => {
+        const s = purchase.s, b = purchase.batches().find(x => x.id === d.id);
+        if (s.sure !== d.id) { s.sure = d.id; setTimeout(() => { if (s.sure === d.id) { s.sure = null; if (state.tab === 'buy' && document.activeElement?.tagName !== 'INPUT') render(); } }, 4000); return render(); }
+        s.sure = null; purchase.order({ op: 'cancelMany', ids: b.lines.map(o => o.id) }, 'انلغت الطلبية', 'store_order_many');
       },
-      showBuy: () => { purchase.s.showBuy = !purchase.s.showBuy; render(); },
-      purchaseList: () => UI.downloadCsv('قائمة_شراء', [['SKU', 'Item', 'Main', 'Tayaran', 'Days left', 'Per month', 'Order qty', 'Estimate'],
-        ...Core.needsPurchase().map(i => { const p = Core.buyPlan(i); return [i.sku, i.name, i.main, i.tayaran, p.cover, p.perMonth, p.qty, p.sure ? '' : 'yes']; })]),
     },
+    changes: {},
   };
 
   const jard = { html: () => '<div class="view"></div>', bind() {}, actions: {} };   // drawn by JardTab, in its own frame
@@ -3893,7 +3999,7 @@ const Printout = (() => {
     JardSync.start();
     Boot.start({ device: 'laptop', items: JSON.parse($('#items-data').textContent), photos: JSON.parse($('#photos-data').textContent) });
     WarehouseMap.start();
-    UpdateNotice.start({ screen: 'laptop', build: 1798801637815 });
+    UpdateNotice.start({ screen: 'laptop', build: 1798803671080 });
     UI.enableZoom();
     Core.onChange(renderTopbar);
 
