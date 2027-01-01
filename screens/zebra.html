@@ -976,10 +976,10 @@ const Core = (() => {
   function demand() {
     const R = CONFIG.rules.smart, today = startOfToday(), since = today - (R.historyDays - 1) * DAY, sinceLong = today - (R.buyHistoryDays - 1) * DAY, map = new Map(), bySku = new Map();
     for (const m of moves) {
-      if (m.undone || (m.type !== 'out' && m.type !== 'return')) continue;
+      if (m.undone || (m.type !== 'out' && m.type !== 'return') || m.at < sinceLong) continue;   // a page left open for days holds older moves too
       let d = map.get(m.sku); if (!d) map.set(m.sku, d = { out: 0, long: 0, big: 0, on: new Set() });
       if (m.type === 'out') { d.big = Math.max(d.big, m.qty); d.on.add(Math.floor((m.at - today) / DAY)); }
-      if (m.at >= sinceLong) d.long += m.type === 'out' ? m.qty : -m.qty;
+      d.long += m.type === 'out' ? m.qty : -m.qty;
       if (m.at >= since) d.out += m.type === 'out' ? m.qty : -m.qty;
     }
     map.forEach((d, sku) => bySku.set(sku, { out: Math.max(0, d.out), long: Math.max(0, d.long), big: d.big, days: d.on.size }));
@@ -988,10 +988,11 @@ const Core = (() => {
   /** Is it running out, and how much to bring? A minimum typed by hand wins over the computed one. */
   function plan(i, d = demand().get(i.sku)) {
     const R = CONFIG.rules.smart, perDay = d ? d.out / R.historyDays : 0;
-    const floor = i.min > 0 ? i.min : perDay ? perDay * R.refillAtDays + d.big : 0;
-    const target = i.min > 0 ? Math.max(i.min * CONFIG.rules.refillToMinTimes, perDay * R.refillToDays) : perDay ? perDay * R.refillToDays + d.big : 0;
+    const use = days => d.out * days / R.historyDays;      // multiply first: 1/28 is not exact, and the rounding up would add a piece
+    const floor = i.min > 0 ? i.min : perDay ? use(R.refillAtDays) + d.big : 0;
+    const target = i.min > 0 ? Math.max(i.min * CONFIG.rules.refillToMinTimes, perDay ? use(R.refillToDays) : 0) : perDay ? use(R.refillToDays) + d.big : 0;
     return { low: floor > 0 && i.main < floor, want: Math.max(0, Math.ceil(target - i.main)), out: d ? d.out : 0, big: d ? d.big : 0,
-             cover: perDay ? Math.max(0, Math.floor(i.main / perDay)) : null, sure: i.min > 0 || (!!d && d.days >= R.sureAfterDays), byHand: i.min > 0 };
+             cover: perDay ? Math.max(0, Math.floor(i.main * R.historyDays / d.out)) : null, sure: i.min > 0 || (!!d && d.days >= R.sureAfterDays), byHand: i.min > 0 };
   }
   function lowItems(test) {
     const all = demand();
@@ -1008,8 +1009,9 @@ const Core = (() => {
   /** Order from China now? Both stores + what is already on the way must last until the goods arrive (buyLeadDays) + one large withdrawal. */
   function buyPlan(i, d = demand().get(i.sku) || null) {
     const R = CONFIG.rules.smart, perDay = d ? d.long / R.buyHistoryDays : 0, stock = Math.max(0, i.main) + Math.max(0, i.tayaran), coming = onTheWay(i.sku), all = stock + coming;
-    return { need: perDay > 0 && all < perDay * R.buyLeadDays + d.big, qty: perDay ? Math.max(0, Math.ceil(perDay * (R.buyLeadDays + R.buyCoverDays) + d.big - all)) : 0,
-             stock, coming, cover: perDay ? Math.floor(stock / perDay) : null, perMonth: Math.round(perDay * 30), out: d ? d.long : 0, big: d ? d.big : 0, sure: !!d && d.days >= R.sureAfterDays };
+    const use = days => d.long * days / R.buyHistoryDays;  // same: multiply first
+    return { need: perDay > 0 && all < use(R.buyLeadDays) + d.big, qty: perDay ? Math.max(0, Math.ceil(use(R.buyLeadDays + R.buyCoverDays) + d.big - all)) : 0,
+             stock, coming, cover: perDay ? Math.floor(stock * R.buyHistoryDays / d.long) : null, perMonth: perDay ? Math.round(use(30)) : 0, out: d ? d.long : 0, big: d ? d.big : 0, sure: !!d && d.days >= R.sureAfterDays };
   }
   /** Items with a real withdrawal history first; the one-or-two-time ones after them. */
   function needsPurchase() {
@@ -3124,7 +3126,7 @@ const JardTab = (() => {
     JardSync.start();
     Boot.start({ device: 'zebra', items: JSON.parse($('#items-data').textContent), photos: JSON.parse($('#photos-data').textContent) });
     WarehouseMap.start({ compact: true, preload: false });
-    UpdateNotice.start({ screen: 'zebra', build: 1798730181788 });
+    UpdateNotice.start({ screen: 'zebra', build: 1798801637845 });
     UI.enableZoom();
     Core.onChange(renderHeader);
 
