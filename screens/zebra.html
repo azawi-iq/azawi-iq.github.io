@@ -597,6 +597,7 @@ body.jard-full header, body.jard-full .tabs { display: none; }
 .ppl { min-width: 0; text-align: center; line-height: 1.25; }
 .ppl .who { display: inline-block; font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 8px; white-space: nowrap; }
 #staffCodes .person { display: flex; gap: 6px; margin: 0 0 6px; }
+#staffCodes form { max-height: calc(100vh - 20px); overflow-y: auto; } #staffCodes form > * { flex-shrink: 0; } #staffCodes .pname { min-width: 0; } #staffCodes .pname small { display: block; } #staffCodes .person .prate { flex: 0 0 118px; padding: 6px; color: var(--muted); font-size: 13px; line-height: 1.35; } #staffCodes .person .prate[aria-pressed="true"] { color: var(--ok); border-color: var(--ok); }
 #staffCodes .person button { margin: 0; width: auto; padding: 9px 12px; font-size: 14px; background: var(--card2, var(--card)); color: var(--text); border: 1px solid var(--line); border-radius: 10px; }
 #staffCodes select { font: inherit; font-size: 15px; padding: 11px; border-radius: 10px; background: var(--card); color: var(--text); border: 1px solid var(--line); }
 #staffCodes select[hidden] { display: none; }
@@ -1457,6 +1458,7 @@ const Sync = (() => {
       server.role = reply.role; server.viewer = reply.viewer || ''; diff = true;
     }
     if ('staff' in reply && (reply.staff || '') !== (server.staff || '')) { server.staff = reply.staff || ''; diff = true; }
+    if ('rate' in reply && (reply.rate || '') !== (server.rate || '')) { server.rate = reply.rate || ''; diff = true; }   // سعر الصرف: 'edit' | 'view' | ''
     if (Array.isArray(reply.orders) && JSON.stringify(reply.orders) !== JSON.stringify(server.orders || [])) { server.orders = reply.orders; diff = true; }
     if (Array.isArray(reply.skips) && JSON.stringify(reply.skips) !== JSON.stringify(server.skips || [])) { server.skips = reply.skips; diff = true; }
     if (reply.role && !!reply.jard !== !!server.jard) { server.jard = !!reply.jard; diff = true; }
@@ -1523,6 +1525,7 @@ const Sync = (() => {
     document.body.classList.toggle('readonly', view);
     document.body.dataset.viewer = view ? server.viewer : '';
     document.body.classList.toggle('jarder', view && !!server.jard);
+    document.body.dataset.rate = server.rate || '';
   }
   const isViewer = () => server.role === 'view';
 
@@ -1770,7 +1773,8 @@ const Sync = (() => {
       });
       box.addEventListener('click', e => {
         if (e.target === box || e.target.closest('[data-staff="close"]')) return box.classList.remove('on');
-        const pick = e.target.closest('[data-pick]'), off = e.target.closest('[data-off]');
+        const pick = e.target.closest('[data-pick]'), off = e.target.closest('[data-off]'), rate = e.target.closest('[data-seerate]');
+        if (rate) { rate.disabled = true; staffCall(rate.getAttribute('aria-pressed') === 'true' ? 'rate_off' : 'rate_on', rate.dataset.seerate, ''); }
         if (pick) { f.person.value = pick.dataset.pick; f.rights.hidden = true; f.newcode.focus(); }
         if (off) {
           if (off.dataset.sure) staffCall('remove', off.dataset.off, '');
@@ -1793,12 +1797,13 @@ const Sync = (() => {
     try {
       const r = await rpc('store_staff_admin', { p_token: admin ? admin.token : '', p_action: action, p_name: name, p_new: value });
       if (!r.ok) { err.textContent = r.error || 'ما انحفظ'; return; }
-      box.querySelector('.people').innerHTML = r.people.map(p => `<div class="person"><button type="button" class="pname" data-pick="${UI.esc(p.name)}">${UI.esc(p.name)} <small>${p.owner ? 'الإدارة' : p.jard ? 'الجرد' : p.view ? 'مشاهدة بس' : 'كل الصلاحيات'} · غيّر الرمز</small></button>${p.owner ? '' : `<button type="button" class="poff" data-off="${UI.esc(p.name)}">توقيف</button>`}</div>`).join('');
+      box.querySelector('.people').innerHTML = r.people.map(p => `<div class="person"><button type="button" class="pname" data-pick="${UI.esc(p.name)}">${UI.esc(p.name)} <small>${p.owner ? 'الإدارة' : p.jard ? 'الجرد' : p.view ? 'مشاهدة بس' : 'كل الصلاحيات'} · غيّر الرمز</small></button>${p.owner ? '' : `<button type="button" class="poff" data-off="${UI.esc(p.name)}">توقيف</button>`}${p.owner || p.jard ? '' : `<button type="button" class="prate" data-seerate="${UI.esc(p.name)}" aria-pressed="${!!p.rate}">${p.rate ? '✓ يشوف الصرف' : 'ما يشوف الصرف'}</button>`}</div>`).join('');
       if (action !== 'list' && action !== 'remove' && name.trim() === CONFIG.admin.name) {   // his own code changed: keep this device in
         code = value.trim();
         if (homeCode) admin.pin = code; else store.set(KEY.code, code);
       }
-      if (action !== 'list') { const f = box.querySelector('form'); f.reset(); f.rights.hidden = false; UI.toast(action === 'remove' ? '✓ توقف الرمز' : '✓ انحفظ الرمز'); }
+      if (/^rate_/.test(action)) UI.toast(action === 'rate_on' ? `✓ ${name} صار يشوف سعر الصرف` : `✓ ${name} ما يشوف سعر الصرف بعد`);
+      else if (action !== 'list') { const f = box.querySelector('form'); f.reset(); f.rights.hidden = false; UI.toast(action === 'remove' ? '✓ توقف الرمز' : '✓ انحفظ الرمز'); }
     } catch (e) {
       err.textContent = 'ما وصل للسيرفر. تأكد من الإنترنت';
     } finally { btn.disabled = false; }
@@ -1811,7 +1816,7 @@ const Sync = (() => {
       const r = await rpc('store_admin_login', { p_pin: pin });
       if (!r.ok) { box.querySelector('.err').textContent = r.error || 'رمز الإدارة غلط'; return; }
       box.classList.remove('on');
-      admin = { token: r.token, until: r.until, owner: !!r.owner, pin: r.owner && server.staff ? pin : '' };
+      admin = { token: r.token, until: r.until, owner: !!r.owner, pin: r.owner ? pin : '' };
       Core.setAdmin(admin.token);
       adminTouch();
       document.body.classList.add('admin');
@@ -1920,7 +1925,7 @@ const Sync = (() => {
     return rep;
   }
 
-  return { call: rpc, saveItemPhoto, hasCode: () => !!code && state !== 'locked', codeStamp, absorb, start, onUpdate, kick, pending: () => outbox.length, status: () => state, isViewer, viewer: () => server.viewer || '',
+  return { call: rpc, saveItemPhoto, hasCode: () => !!code && state !== 'locked', codeStamp, absorb, start, onUpdate, kick, pending: () => outbox.length, status: () => state, isViewer, viewer: () => server.viewer || '', rate: () => server.rate || '',
     isAdmin: () => !!admin, adminOff, showAdminBox };
 })();
 </script>
@@ -3203,7 +3208,7 @@ const JardTab = (() => {
     JardSync.start();
     Boot.start({ device: 'zebra', items: JSON.parse($('#items-data').textContent), photos: JSON.parse($('#photos-data').textContent) });
     WarehouseMap.start({ compact: true, preload: false });
-    UpdateNotice.start({ screen: 'zebra', build: 1798820237183 });
+    UpdateNotice.start({ screen: 'zebra', build: 1798837115759 });
     UI.enableZoom();
     Core.onChange(renderHeader);
 

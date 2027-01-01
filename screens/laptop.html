@@ -230,6 +230,22 @@ body.readonly .tabs [data-tab="buy"] { display: none; }
 .treq-row .do { display: flex; align-items: center; gap: 8px; margin-top: 8px; } .treq-row .do .green { flex: 1; } .treq-row .qty { color: var(--ok); }
 .tdesk .products, .tdesk .lines { scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
 @media (max-width: 1240px) { .tdesk { grid-template-columns: minmax(0, 1fr) 350px; } .kpis.big { gap: 8px; font-size: 12.5px; } .kpis.big span { padding: 4px 9px; } .kpis.big b { font-size: 16px; } }
+/* ---- rate tab ---- */
+body:not([data-rate="view"]):not([data-rate="edit"]) .tabs [data-tab="rate"] { display: none; }
+.rate { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 16px; }
+.rate section { display: flex; flex-direction: column; min-width: 0; padding: 18px 20px; border: 1px solid var(--line); border-radius: 18px; background: var(--card); } .rate .wide { grid-column: 1 / -1; }
+.rate .hd { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 40px; margin-bottom: 12px; } .rate h2 { margin: 0; font-size: 17px; font-weight: 800; }
+.rate .link { min-height: 40px; padding: 0 14px; border: 1px solid var(--line); border-radius: 10px; color: var(--muted); font-weight: 700; font-size: 13.5px; } .rate .link:disabled { opacity: .4; }
+.rate .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; } .rate label { display: block; margin-bottom: 5px; color: var(--muted); font-size: 13px; font-weight: 600; }
+.rate .step { display: flex; gap: 6px; } .rate .step button { flex: 0 0 42px; border-radius: 12px; background: var(--card-2); color: var(--text); font-size: 21px; font-weight: 700; }
+.rate .step input { flex: 1; width: 100%; min-width: 0; height: 50px; border: 1px solid var(--line); border-radius: 12px; background: var(--field); color: var(--text); font: 800 20px/1 Cairo, sans-serif; text-align: center; direction: ltr; font-variant-numeric: tabular-nums; }
+.rate .n { direction: ltr; unicode-bidi: isolate; font-variant-numeric: tabular-nums; } .rate .up { color: var(--bad); } .rate .down { color: var(--ok); } .rate .sub { color: var(--muted); font-size: 13.5px; }
+.rate .res { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin: 16px 0; padding-top: 16px; border-top: 1px solid var(--line); } .rate .pct { font-size: 50px; font-weight: 800; line-height: 1.1; } .rate .say { font-weight: 700; }
+.rate .acts { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 10px; margin-top: auto; } .rate .acts button { min-height: 48px; border-radius: 12px; font-weight: 800; font-size: 15px; background: var(--card-2); color: var(--text); } .rate .acts .main { background: var(--brand); color: #1a0f07; } .rate .acts button:disabled { opacity: .45; }
+.rate .log { flex: 1 1 0; min-height: 288px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+.rate .e { display: grid; grid-template-columns: 92px minmax(0,1fr) 76px 64px; gap: 8px; align-items: center; min-height: 48px; border-bottom: 1px solid var(--line); } .rate .e:last-child { border: 0; } .rate .e .from { color: var(--muted); font-weight: 500; } .rate .e b { text-align: right; } .rate .e .c { text-align: left; font-weight: 800; }
+.rate .del { min-height: 36px; border-radius: 10px; color: var(--muted); font-size: 13px; font-weight: 700; } .rate .del:hover { background: var(--card-2); } .rate .del.sure { background: var(--bad); color: #fff; }
+.rate .chart { position: relative; } .rate .chart svg { display: block; width: 100%; height: 250px; overflow: visible; } .rate .tip { position: absolute; top: 0; padding: 5px 11px; border-radius: 10px; background: var(--text); color: var(--bg); font-size: 13px; font-weight: 700; white-space: nowrap; transform: translateX(-50%); pointer-events: none; } .rate .none { margin: auto; padding: 60px 0; text-align: center; }
 /* ---- purchase tab ---- */
 .toast.on { pointer-events: auto; } .toast-act { margin-inline-start: 14px; padding: 4px 14px; border-radius: 9px; background: var(--brand); color: #fff; font-weight: 800; }
 .bchip { border-color: var(--c); color: var(--c); } .bchip.on { background: var(--c); border-color: var(--c); color: #1a120d; } .bbreak { flex-basis: 100%; height: 0; }
@@ -534,6 +550,22 @@ body.readonly .tabs [data-tab="buy"] { display: none; }
 .treq-row .do { display: flex; align-items: center; gap: 8px; margin-top: 8px; } .treq-row .do .green { flex: 1; } .treq-row .qty { color: var(--ok); }
 .tdesk .products, .tdesk .lines { scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
 @media (max-width: 1240px) { .tdesk { grid-template-columns: minmax(0, 1fr) 350px; } .kpis.big { gap: 8px; font-size: 12.5px; } .kpis.big span { padding: 4px 9px; } .kpis.big b { font-size: 16px; } }
+/* ---- rate tab ---- */
+body:not([data-rate="view"]):not([data-rate="edit"]) .tabs [data-tab="rate"] { display: none; }
+.rate { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 16px; }
+.rate section { display: flex; flex-direction: column; min-width: 0; padding: 18px 20px; border: 1px solid var(--line); border-radius: 18px; background: var(--card); } .rate .wide { grid-column: 1 / -1; }
+.rate .hd { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 40px; margin-bottom: 12px; } .rate h2 { margin: 0; font-size: 17px; font-weight: 800; }
+.rate .link { min-height: 40px; padding: 0 14px; border: 1px solid var(--line); border-radius: 10px; color: var(--muted); font-weight: 700; font-size: 13.5px; } .rate .link:disabled { opacity: .4; }
+.rate .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; } .rate label { display: block; margin-bottom: 5px; color: var(--muted); font-size: 13px; font-weight: 600; }
+.rate .step { display: flex; gap: 6px; } .rate .step button { flex: 0 0 42px; border-radius: 12px; background: var(--card-2); color: var(--text); font-size: 21px; font-weight: 700; }
+.rate .step input { flex: 1; width: 100%; min-width: 0; height: 50px; border: 1px solid var(--line); border-radius: 12px; background: var(--field); color: var(--text); font: 800 20px/1 Cairo, sans-serif; text-align: center; direction: ltr; font-variant-numeric: tabular-nums; }
+.rate .n { direction: ltr; unicode-bidi: isolate; font-variant-numeric: tabular-nums; } .rate .up { color: var(--bad); } .rate .down { color: var(--ok); } .rate .sub { color: var(--muted); font-size: 13.5px; }
+.rate .res { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin: 16px 0; padding-top: 16px; border-top: 1px solid var(--line); } .rate .pct { font-size: 50px; font-weight: 800; line-height: 1.1; } .rate .say { font-weight: 700; }
+.rate .acts { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 10px; margin-top: auto; } .rate .acts button { min-height: 48px; border-radius: 12px; font-weight: 800; font-size: 15px; background: var(--card-2); color: var(--text); } .rate .acts .main { background: var(--brand); color: #1a0f07; } .rate .acts button:disabled { opacity: .45; }
+.rate .log { flex: 1 1 0; min-height: 288px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+.rate .e { display: grid; grid-template-columns: 92px minmax(0,1fr) 76px 64px; gap: 8px; align-items: center; min-height: 48px; border-bottom: 1px solid var(--line); } .rate .e:last-child { border: 0; } .rate .e .from { color: var(--muted); font-weight: 500; } .rate .e b { text-align: right; } .rate .e .c { text-align: left; font-weight: 800; }
+.rate .del { min-height: 36px; border-radius: 10px; color: var(--muted); font-size: 13px; font-weight: 700; } .rate .del:hover { background: var(--card-2); } .rate .del.sure { background: var(--bad); color: #fff; }
+.rate .chart { position: relative; } .rate .chart svg { display: block; width: 100%; height: 250px; overflow: visible; } .rate .tip { position: absolute; top: 0; padding: 5px 11px; border-radius: 10px; background: var(--text); color: var(--bg); font-size: 13px; font-weight: 700; white-space: nowrap; transform: translateX(-50%); pointer-events: none; } .rate .none { margin: auto; padding: 60px 0; text-align: center; }
 /* ---- purchase tab ---- */
 .toast.on { pointer-events: auto; } .toast-act { margin-inline-start: 14px; padding: 4px 14px; border-radius: 9px; background: var(--brand); color: #fff; font-weight: 800; }
 .bchip { border-color: var(--c); color: var(--c); } .bchip.on { background: var(--c); border-color: var(--c); color: #1a120d; } .bbreak { flex-basis: 100%; height: 0; }
@@ -654,6 +686,7 @@ body.jard-on #main, body.jard-on #noItems { display: none; }
     <button data-tab="jard">٤ · الجرد <span class="count" id="jardCount"></span></button>
     <button data-tab="daftra">٥ · دفترة <span class="count" id="daftraCount"></span></button>
     <button data-tab="buy">٦ · الشراء</button>
+    <button data-tab="rate">٧ · سعر الصرف</button>
     <button class="theme-btn" id="themeBtn" type="button" title="وضع فاتح">☀</button>
   </nav>
   <div class="kpis" id="kpis"></div>
@@ -672,6 +705,7 @@ body.jard-on #main, body.jard-on #noItems { display: none; }
 .ppl { min-width: 0; text-align: center; line-height: 1.25; }
 .ppl .who { display: inline-block; font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 8px; white-space: nowrap; }
 #staffCodes .person { display: flex; gap: 6px; margin: 0 0 6px; }
+#staffCodes form { max-height: calc(100vh - 20px); overflow-y: auto; } #staffCodes form > * { flex-shrink: 0; } #staffCodes .pname { min-width: 0; } #staffCodes .pname small { display: block; } #staffCodes .person .prate { flex: 0 0 118px; padding: 6px; color: var(--muted); font-size: 13px; line-height: 1.35; } #staffCodes .person .prate[aria-pressed="true"] { color: var(--ok); border-color: var(--ok); }
 #staffCodes .person button { margin: 0; width: auto; padding: 9px 12px; font-size: 14px; background: var(--card2, var(--card)); color: var(--text); border: 1px solid var(--line); border-radius: 10px; }
 #staffCodes select { font: inherit; font-size: 15px; padding: 11px; border-radius: 10px; background: var(--card); color: var(--text); border: 1px solid var(--line); }
 #staffCodes select[hidden] { display: none; }
@@ -1551,6 +1585,7 @@ const Sync = (() => {
       server.role = reply.role; server.viewer = reply.viewer || ''; diff = true;
     }
     if ('staff' in reply && (reply.staff || '') !== (server.staff || '')) { server.staff = reply.staff || ''; diff = true; }
+    if ('rate' in reply && (reply.rate || '') !== (server.rate || '')) { server.rate = reply.rate || ''; diff = true; }   // سعر الصرف: 'edit' | 'view' | ''
     if (Array.isArray(reply.orders) && JSON.stringify(reply.orders) !== JSON.stringify(server.orders || [])) { server.orders = reply.orders; diff = true; }
     if (Array.isArray(reply.skips) && JSON.stringify(reply.skips) !== JSON.stringify(server.skips || [])) { server.skips = reply.skips; diff = true; }
     if (reply.role && !!reply.jard !== !!server.jard) { server.jard = !!reply.jard; diff = true; }
@@ -1618,6 +1653,7 @@ const Sync = (() => {
     document.body.classList.toggle('readonly', view);
     document.body.dataset.viewer = view ? server.viewer : '';
     document.body.classList.toggle('jarder', view && !!server.jard);
+    document.body.dataset.rate = server.rate || '';
   }
   const isViewer = () => server.role === 'view';
 
@@ -1865,7 +1901,8 @@ const Sync = (() => {
       });
       box.addEventListener('click', e => {
         if (e.target === box || e.target.closest('[data-staff="close"]')) return box.classList.remove('on');
-        const pick = e.target.closest('[data-pick]'), off = e.target.closest('[data-off]');
+        const pick = e.target.closest('[data-pick]'), off = e.target.closest('[data-off]'), rate = e.target.closest('[data-seerate]');
+        if (rate) { rate.disabled = true; staffCall(rate.getAttribute('aria-pressed') === 'true' ? 'rate_off' : 'rate_on', rate.dataset.seerate, ''); }
         if (pick) { f.person.value = pick.dataset.pick; f.rights.hidden = true; f.newcode.focus(); }
         if (off) {
           if (off.dataset.sure) staffCall('remove', off.dataset.off, '');
@@ -1888,12 +1925,13 @@ const Sync = (() => {
     try {
       const r = await rpc('store_staff_admin', { p_token: admin ? admin.token : '', p_action: action, p_name: name, p_new: value });
       if (!r.ok) { err.textContent = r.error || 'ما انحفظ'; return; }
-      box.querySelector('.people').innerHTML = r.people.map(p => `<div class="person"><button type="button" class="pname" data-pick="${UI.esc(p.name)}">${UI.esc(p.name)} <small>${p.owner ? 'الإدارة' : p.jard ? 'الجرد' : p.view ? 'مشاهدة بس' : 'كل الصلاحيات'} · غيّر الرمز</small></button>${p.owner ? '' : `<button type="button" class="poff" data-off="${UI.esc(p.name)}">توقيف</button>`}</div>`).join('');
+      box.querySelector('.people').innerHTML = r.people.map(p => `<div class="person"><button type="button" class="pname" data-pick="${UI.esc(p.name)}">${UI.esc(p.name)} <small>${p.owner ? 'الإدارة' : p.jard ? 'الجرد' : p.view ? 'مشاهدة بس' : 'كل الصلاحيات'} · غيّر الرمز</small></button>${p.owner ? '' : `<button type="button" class="poff" data-off="${UI.esc(p.name)}">توقيف</button>`}${p.owner || p.jard ? '' : `<button type="button" class="prate" data-seerate="${UI.esc(p.name)}" aria-pressed="${!!p.rate}">${p.rate ? '✓ يشوف الصرف' : 'ما يشوف الصرف'}</button>`}</div>`).join('');
       if (action !== 'list' && action !== 'remove' && name.trim() === CONFIG.admin.name) {   // his own code changed: keep this device in
         code = value.trim();
         if (homeCode) admin.pin = code; else store.set(KEY.code, code);
       }
-      if (action !== 'list') { const f = box.querySelector('form'); f.reset(); f.rights.hidden = false; UI.toast(action === 'remove' ? '✓ توقف الرمز' : '✓ انحفظ الرمز'); }
+      if (/^rate_/.test(action)) UI.toast(action === 'rate_on' ? `✓ ${name} صار يشوف سعر الصرف` : `✓ ${name} ما يشوف سعر الصرف بعد`);
+      else if (action !== 'list') { const f = box.querySelector('form'); f.reset(); f.rights.hidden = false; UI.toast(action === 'remove' ? '✓ توقف الرمز' : '✓ انحفظ الرمز'); }
     } catch (e) {
       err.textContent = 'ما وصل للسيرفر. تأكد من الإنترنت';
     } finally { btn.disabled = false; }
@@ -1906,7 +1944,7 @@ const Sync = (() => {
       const r = await rpc('store_admin_login', { p_pin: pin });
       if (!r.ok) { box.querySelector('.err').textContent = r.error || 'رمز الإدارة غلط'; return; }
       box.classList.remove('on');
-      admin = { token: r.token, until: r.until, owner: !!r.owner, pin: r.owner && server.staff ? pin : '' };
+      admin = { token: r.token, until: r.until, owner: !!r.owner, pin: r.owner ? pin : '' };
       Core.setAdmin(admin.token);
       adminTouch();
       document.body.classList.add('admin');
@@ -2015,7 +2053,7 @@ const Sync = (() => {
     return rep;
   }
 
-  return { call: rpc, saveItemPhoto, hasCode: () => !!code && state !== 'locked', codeStamp, absorb, start, onUpdate, kick, pending: () => outbox.length, status: () => state, isViewer, viewer: () => server.viewer || '',
+  return { call: rpc, saveItemPhoto, hasCode: () => !!code && state !== 'locked', codeStamp, absorb, start, onUpdate, kick, pending: () => outbox.length, status: () => state, isViewer, viewer: () => server.viewer || '', rate: () => server.rate || '',
     isAdmin: () => !!admin, adminOff, showAdminBox };
 })();
 </script>
@@ -2941,12 +2979,13 @@ const Printout = (() => {
 
   /** View-only device (a code that can only look): tables and own moves, no actions. */
   const RO = () => Core.isReadOnly();
-  const RO_TABS = ['desk', 'table'];
+  const RO_TABS = ['desk', 'table', 'rate'];
 
   const state = {
     tab: 'desk',
     desk: { mode: 'out', worker: null, reason: null, addStore: 'main', cart: [], query: '', section: 'الكل', group: '', lowOnly: false, returnSku: null, confirmShort: false },
     table: { query: '', filter: 'all', section: 'الكل', worker: WORKERS[0], show: 40, flash: null, confirmSku: null },
+    rate: { old: '', neu: '', log: null, today: '', at: 0, error: '', sure: '' },
     buy: { query: '', part: 'need', side: 'cart', group: '', section: 'الكل', cart: {}, factory: '', on: '', open: null, got: {} },
     transfer: { part: 'need', side: 'cart', fresh: false, section: 'الكل', query: '', worker: null, cart: {} },
     daftra: { excluded: { out: new Set(), in: new Set(), return: new Set(), add: new Set(), adjust: new Set() }, voucher: '', q: '', open: null, menu: false, vopen: null, sure: null },
@@ -3867,9 +3906,116 @@ const Printout = (() => {
     changes: {},
   };
 
+  /* ---------- rate: the dollar (100$ in dinars), its change for دفترة, and the log ---------- */
+  const rate = {
+    get s() { return state.rate; },
+    fmt: n => Number(n).toLocaleString('en-US', { maximumFractionDigits: 2 }),
+    day(d) { const [y, m, x] = d.split('-').map(Number); return `${x}/${m}/${y}`; },
+    /* 1,500 for one dollar and 150,000 for a hundred are the same rate */
+    per100(v) { const t = String(v ?? '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/٫/g, '.').replace(/[,٬\s]/g, ''), n = t === '' ? NaN : Number(t); return n > 0 && isFinite(n) ? Math.round((n < 10000 ? n * 100 : n) * 100) / 100 : NaN; },
+    pct: (a, b) => Number(Number(((b / a - 1) * 100).toPrecision(12)).toFixed(2)),
+    sign: p => (p > 0 ? '+' : '') + p + '%',
+    tone: p => p > 0 ? 'up' : p < 0 ? 'down' : '',
+    get last() { const L = this.s.log || []; return L[L.length - 1]; },
+    get a() { return this.per100(this.s.old); },
+    get b() { return this.per100(this.s.neu); },
+
+    html() {
+      const s = this.s, edit = Sync.rate() === 'edit', field = (k, t) => `<div><label for="rate_${k}">${t} (لكل 100$)</label><div class="step"><button data-action="plus" data-k="${k}" data-by="250" aria-label="زيد 250">+</button><input id="rate_${k}" inputmode="decimal" autocomplete="off" value="${esc(s[k])}"><button data-action="plus" data-k="${k}" data-by="-250" aria-label="نقص 250">−</button></div></div>`;
+      return `<div class="view"><div class="rate">
+        <section><div class="hd"><h2>شگد تغير الدولار؟</h2><button class="link" data-action="useLast" ${this.last ? '' : 'disabled'}>القديم = آخر سعر بالسجل</button></div>
+          <div class="two">${field('old', 'الدولار القديم')}${field('neu', 'الدولار الجديد')}</div>
+          <div class="res"><div><div class="sub">النسبة لدفترة</div><div class="say" id="rateSay"></div></div><div class="pct n" id="ratePct"></div></div>
+          <div class="acts"><button class="main" id="rateCopy" data-action="copy">نسخ النسبة</button>${edit ? '<button id="rateSave" data-action="save">احفظ بالسجل</button>' : ''}</div></section>
+        <section><div class="hd"><h2>السجل</h2><button class="link" data-action="xlsx" ${this.last ? '' : 'disabled'}>تنزيل Excel</button></div><div class="log" id="rateLog">${this.logHtml(edit)}</div></section>
+        <section class="wide"><div class="hd"><h2>سعر 100$</h2></div><div class="chart" id="rateChart"></div></section></div></div>`;
+    },
+    logHtml(edit) {
+      const s = this.s;
+      if (!s.log) return `<p class="sub none">${s.error ? esc(s.error) : 'ينزل السجل…'}</p>`;
+      return [...s.log].reverse().map(e => { const p = this.pct(e.old, e.neu); return `<div class="e"><span class="sub"><bdi>${this.day(e.day)}</bdi></span><b class="n"><span class="from">${this.fmt(e.old)} →</span> ${this.fmt(e.neu)}</b><span class="n c ${this.tone(p)}">${this.sign(p)}</span>${edit ? `<button class="del ${s.sure === e.day ? 'sure' : ''}" data-action="del" data-day="${e.day}">${s.sure === e.day ? 'متأكد؟' : 'حذف'}</button>` : '<span></span>'}</div>`; }).join('')
+        || `<p class="sub none">السجل فارغ.${edit ? ' اكتب السعرين ودوس «احفظ بالسجل».' : ''}</p>`;
+    },
+    /** Only the texts and the chart: the boxes being typed in stay as they are. */
+    paint() {
+      const s = this.s, a = this.a, b = this.b, ok = a > 0 && b > 0, p = ok ? this.pct(a, b) : 0, box = $('#ratePct'); if (!box) return;
+      box.textContent = ok ? this.sign(p) : '…'; box.className = 'pct n ' + this.tone(p);
+      $('#rateSay').textContent = !ok ? 'اكتب السعرين' : Math.abs(p) > 20 ? 'تغيير چبير، راجع السعرين' : p > 0 ? 'الدولار صعد، زيد الأسعار' : p < 0 ? 'الدولار نزل، نزّل الأسعار' : 'ماكو تغيير';
+      $('#rateCopy').disabled = !ok || !p;
+      const save = $('#rateSave'), e = this.last, same = ok && e && e.day === s.today && e.old === a && e.neu === b;
+      if (save) { save.disabled = !ok || same || s.busy || !s.log; save.textContent = same ? 'محفوظ' : 'احفظ بالسجل'; }
+      this.chart();
+    },
+    /** Log = orange line; today's point follows the new rate being typed; dashed = the old rate. */
+    chart() {
+      const s = this.s, box = $('#rateChart'), T = d => Date.parse(d + 'T12:00:00Z'), today = s.today || isoDay(new Date()), ref = this.last?.neu || this.b, near = x => x > ref / 2 && x < ref * 2;
+      const L = (s.log || []).filter(e => e.day !== today).map(e => ({ day: e.day, r: e.neu })), now = (s.log || []).find(e => e.day === today);
+      if (near(this.b)) L.push({ day: today, r: this.b }); else if (now) L.push({ day: today, r: now.neu });
+      if (!L.length) { box.innerHTML = '<p class="sub none">الرسم يطلع من ينحفظ أول سعر.</p>'; box.onpointermove = box.onpointerdown = box.onpointerleave = null; return; }
+      const base = near(this.a) ? this.a : null, W = Math.max(300, box.clientWidth), H = 250, l = 60, r = 12, t = 36, b = 26, x0 = T(L[0].day), x1 = T(L[L.length - 1].day), v = L.map(e => e.r).concat(base || []), min = Math.min(...v), max = Math.max(...v);
+      const st = [500, 1000, 2000, 5000, 10000, 20000, 50000, 100000, 500000, 2000000].find(q => Math.ceil(max / q) - Math.floor(min / q) <= 4), lo = Math.floor(min / st) * st, hi = Math.max(lo + st, Math.ceil(max / st) * st);
+      const X = d => l + (x1 === x0 ? 1 : (T(d) - x0) / (x1 - x0)) * (W - l - r), Y = q => t + (hi - q) / (hi - lo) * (H - t - b), ticks = []; for (let q = lo; q <= hi; q += st) ticks.push(q);
+      const line = (q, c, x = '') => `<line x1="${l}" x2="${W - r}" y1="${Y(q)}" y2="${Y(q)}" stroke="var(--${c})" ${x}/>`, text = (x, y, a, q) => `<text x="${x}" y="${y}" text-anchor="${a}" font-size="12" fill="var(--muted)">${q}</text>`;
+      box.innerHTML = `<svg direction="ltr" viewBox="0 0 ${W} ${H}" role="img" aria-label="سعر الدولار">${ticks.map(q => line(q, 'line') + text(l - 8, Y(q) + 4, 'end', this.fmt(q))).join('')}${base ? line(base, 'ok', 'stroke-width="2" stroke-dasharray="6 5"') : ''}
+        <path d="${L.map((e, k) => (k ? 'L' : 'M') + X(e.day) + ' ' + Y(e.r)).join('')}" fill="none" stroke="var(--brand)" stroke-width="2.5" stroke-linejoin="round"/><circle cx="${X(L[L.length - 1].day)}" cy="${Y(L[L.length - 1].r)}" r="5" fill="var(--brand)"/>${x1 === x0 ? '' : text(l, H - 6, 'start', this.day(L[0].day))}${text(W - r, H - 6, 'end', this.day(L[L.length - 1].day))}<g></g></svg>
+        <div class="tip" hidden></div><p class="sub" style="margin-top:8px"><span style="color:var(--brand)">━</span> الدولار بالسوق &nbsp; <span style="color:var(--ok)">╌╌</span> الدولار القديم</p>`;
+      const tip = box.querySelector('.tip'), mark = box.querySelector('g');
+      box.onpointermove = box.onpointerdown = e => {
+        const px = e.clientX - box.getBoundingClientRect().left, q = L.reduce((m, c) => Math.abs(X(c.day) - px) < Math.abs(X(m.day) - px) ? c : m);
+        mark.innerHTML = `<line x1="${X(q.day)}" x2="${X(q.day)}" y1="${t}" y2="${H - b}" stroke="var(--muted)"/><circle cx="${X(q.day)}" cy="${Y(q.r)}" r="5" fill="var(--brand)" stroke="var(--card)" stroke-width="2"/>`;
+        tip.hidden = false; tip.innerHTML = `<bdi>${this.fmt(q.r)}</bdi> · <bdi>${this.day(q.day)}</bdi>`; tip.style.left = Math.min(W - 85, Math.max(85, X(q.day))) + 'px';
+      };
+      box.onpointerleave = () => { mark.innerHTML = ''; tip.hidden = true; };
+    },
+    /** The log lives on the server only; it is never kept on the device. */
+    async call(op) {
+      const s = this.s;
+      try {
+        const r = await Sync.call('store_rate', { p_op: op });
+        if (!r.ok) { s.error = r.error || 'ما انقبل'; if (op.op !== 'list') UI.toast(s.error, 'bad'); return false; }
+        const first = !s.log; Object.assign(s, { log: r.log.map(e => ({ day: e.day, old: Number(e.old), neu: Number(e.neu) })), today: r.today, at: Date.now(), error: '' });
+        if (first && !s.old && this.last) s.old = this.fmt(this.last.neu);
+        return true;
+      } catch (e) { s.error = 'السجل يحتاج إنترنت'; if (op.op !== 'list') UI.toast('ما وصل للسيرفر. تأكد من الإنترنت', 'bad'); return false; }
+    },
+    redraw() { if (state.tab !== 'rate') return; const a = document.activeElement?.id, top = $('#rateLog')?.scrollTop || 0; render(/^rate_/.test(a || '') ? { focus: '#' + a } : {}); const l = $('#rateLog'); if (l) l.scrollTop = top; },
+    async load() { const s = this.s; if (s.loading) return; s.loading = true; s.at = Date.now(); const before = JSON.stringify([s.log, s.error]); await this.call({ op: 'list' }); s.loading = false; if (JSON.stringify([s.log, s.error]) !== before) this.redraw(); },
+
+    bind() {
+      for (const k of ['old', 'neu']) {
+        const i = $('#rate_' + k);
+        i.oninput = () => { this.s[k] = i.value; this.s.big = false; this.paint(); };
+        i.onblur = () => { const n = this.per100(i.value); if (n > 0) { this.s[k] = i.value = this.fmt(n); this.paint(); } };
+      }
+      this.paint();
+      if (!this.s.log || Date.now() - this.s.at > 20000) this.load();
+    },
+    actions: {
+      plus: d => { const s = rate.s, n = (rate.per100(s[d.k]) || rate.last?.neu || 0) + Number(d.by); if (n >= 10000) { s[d.k] = rate.fmt(n); $('#rate_' + d.k).value = s[d.k]; rate.paint(); } },
+      useLast: () => { rate.s.old = rate.fmt(rate.last.neu); $('#rate_old').value = rate.s.old; rate.paint(); },
+      copy: async () => { const p = String(rate.pct(rate.a, rate.b)); try { await navigator.clipboard.writeText(p); UI.toast(`✓ انسخت ${p}، الصقها بدفترة`); } catch { UI.toast(`النسبة: ${p}`); } },
+      save: async () => {
+        const s = rate.s, old = rate.a, neu = rate.b; if (!(old > 0 && neu > 0) || s.busy) return;
+        if (Math.abs(rate.pct(old, neu)) > 20 && !s.big) { s.big = true; return UI.toast('التغيير چبير. إذا صحيح، دوس حفظ مرة ثانية', 'warn'); }
+        s.big = false; s.busy = true; rate.paint(); const ok = await rate.call({ op: 'save', old, neu }); s.busy = false;
+        if (ok) UI.toast('✓ انحفظ بالسجل'); rate.redraw(); rate.paint();
+      },
+      del: async d => {
+        const s = rate.s;
+        if (s.sure !== d.day) { s.sure = d.day; clearTimeout(s.timer); s.timer = setTimeout(() => { s.sure = ''; rate.redraw(); }, 4000); return rate.redraw(); }
+        s.sure = ''; clearTimeout(s.timer); if (await rate.call({ op: 'delete', day: d.day })) UI.toast('انحذف من السجل'); rate.redraw();
+      },
+      xlsx: () => { XLSX.download('AZAWI dollar rate log', [{ name: 'Rates', ltr: true, columns: [{ header: 'Date', width: 14 }, { header: 'Old (100$)', width: 14 }, { header: 'New (100$)', width: 14 }, { header: 'Change %', width: 12 }], rows: rate.s.log.map(e => [e.day, e.old, e.neu, rate.pct(e.old, e.neu)]) }]); UI.toast('✓ نزل ملف Excel'); },
+    },
+    changes: {},
+  };
+  addEventListener('resize', () => { if (state.tab === 'rate') rate.chart(); });
+  setInterval(() => { if (state.tab === 'rate' && !document.hidden) rate.load(); }, 30000);
+
   const jard = { html: () => '<div class="view"></div>', bind() {}, actions: {} };   // drawn by JardTab, in its own frame
   const views = { desk, table, transfer, jard, daftra };
   views.buy = purchase;
+  views.rate = rate;
 
   /* ======================= 4. wiring ==================================== */
 
@@ -3960,6 +4106,7 @@ const Printout = (() => {
   }
 
   function switchTab(tab) {
+    if (tab === 'rate' && !Sync.rate()) tab = 'desk';
     if (RO() && !RO_TABS.includes(tab)) tab = 'desk';
     state.tab = tab;
     chipsFolded = false;                          // opening a tab always shows the sections
@@ -3999,7 +4146,7 @@ const Printout = (() => {
     JardSync.start();
     Boot.start({ device: 'laptop', items: JSON.parse($('#items-data').textContent), photos: JSON.parse($('#photos-data').textContent) });
     WarehouseMap.start();
-    UpdateNotice.start({ screen: 'laptop', build: 1798803671080 });
+    UpdateNotice.start({ screen: 'laptop', build: 1798837115712 });
     UI.enableZoom();
     Core.onChange(renderTopbar);
 
@@ -4027,6 +4174,8 @@ const Printout = (() => {
       const a = document.activeElement, typing = a && a.tagName === 'INPUT';
       if (typing && !/Search$/.test(a.id)) return false;
       if (RO() && !RO_TABS.includes(state.tab)) return switchTab('desk');
+      if (!Sync.rate()) Object.assign(state.rate, { log: null, old: '', neu: '' });      // access ended: nothing of the log stays
+      if (state.tab === 'rate' && !Sync.rate()) return switchTab('desk');
       render(typing ? { focus: '#' + a.id } : {});
       moveTabPill();                               // tabs may have been hidden / shown
     });
