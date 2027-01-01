@@ -85,6 +85,7 @@ header { padding: 12px 14px 8px; display: flex; align-items: center; gap: 8px; }
 .search input::placeholder { color: #8a7a6e; }
 .search .icon { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); font-size: 19px; color: var(--brand); }
 .results { position: absolute; top: 58px; left: 0; right: 0; background: #2a201a; border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 18px 40px #000a; max-height: 62vh; overflow-y: auto; }
+.results { overscroll-behavior: contain; } .results .count { position: sticky; top: 0; z-index: 1; padding: 6px 14px; font-size: 12.5px; font-weight: 700; color: var(--muted); background: inherit; border-bottom: 1px solid var(--line); }
 .results button { display: flex; align-items: center; gap: 10px; width: 100%; padding: 7px 10px; text-align: right; border-bottom: 1px solid #3a2e26; }
 .results button:last-child { border: 0; }
 .results button.hi { background: #3a2214; }
@@ -115,7 +116,8 @@ header { padding: 12px 14px 8px; display: flex; align-items: center; gap: 8px; }
 .tile .th, .tile .noph { width: 100%; aspect-ratio: 1; border-radius: 9px; font-size: 22px; }
 @supports not (aspect-ratio: 1) { .tile .th, .tile .noph { height: calc((100vw - 64px) / 3); } }   /* Chrome < 88 (the Zebra has 86) */
 .tile b { font-size: 11.5px; line-height: 1.3; margin: 4px 2px 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.6em; }
-.tile .pill { align-self: flex-start; margin: 2px; font-size: 11px; }
+.tile .in { display: flex; justify-content: space-between; align-items: center; margin: 2px; } .tile .in small { font-size: 10.5px; color: var(--muted); } .tile .in .pill { font-size: 11px; padding: 2px 6px; } .tile .pill.tay { background: #5aa9ff2e; color: var(--blue); }
+.cart.behind-search { display: none; }
 
 /* ---- move rows (log) ---- */
 .move { display: flex; align-items: center; gap: 9px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 7px 10px; margin-bottom: 6px; }
@@ -353,6 +355,7 @@ header { padding: 12px 14px 8px; display: flex; align-items: center; gap: 8px; }
 .search input::placeholder { color: #5f6b77; }
 .search .icon { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); font-size: 19px; color: var(--brand); }
 .results { position: absolute; top: 58px; left: 0; right: 0; background: #e9edf1; border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 18px 40px #000a; max-height: 62vh; overflow-y: auto; }
+.results { overscroll-behavior: contain; } .results .count { position: sticky; top: 0; z-index: 1; padding: 6px 14px; font-size: 12.5px; font-weight: 700; color: var(--muted); background: inherit; border-bottom: 1px solid var(--line); }
 .results button { display: flex; align-items: center; gap: 10px; width: 100%; padding: 7px 10px; text-align: right; border-bottom: 1px solid #d3d9e0; }
 .results button:last-child { border: 0; }
 .results button.hi { background: #fde6d6; }
@@ -383,7 +386,8 @@ header { padding: 12px 14px 8px; display: flex; align-items: center; gap: 8px; }
 .tile .th, .tile .noph { width: 100%; aspect-ratio: 1; border-radius: 9px; font-size: 22px; }
 @supports not (aspect-ratio: 1) { .tile .th, .tile .noph { height: calc((100vw - 64px) / 3); } }   /* Chrome < 88 (the Zebra has 86) */
 .tile b { font-size: 11.5px; line-height: 1.3; margin: 4px 2px 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.6em; }
-.tile .pill { align-self: flex-start; margin: 2px; font-size: 11px; }
+.tile .in { display: flex; justify-content: space-between; align-items: center; margin: 2px; } .tile .in small { font-size: 10.5px; color: var(--muted); } .tile .in .pill { font-size: 11px; padding: 2px 6px; } .tile .pill.tay { background: #5aa9ff2e; color: var(--blue); }
+.cart.behind-search { display: none; }
 
 /* ---- move rows (log) ---- */
 .move { display: flex; align-items: center; gap: 9px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 7px 10px; margin-bottom: 6px; }
@@ -2545,7 +2549,11 @@ const JardTab = (() => {
 
   /* ======================= 2. templates ================================= */
 
-  const stockPill = i => `<span class="pill ${i.main <= 0 ? 'out' : Core.isLow(i) ? 'low' : 'good'}">${JARD() ? 'الرئيسي ' : ''}${i.main}</span>`;
+  const stockPill = i => `<span class="pill ${i.main <= 0 ? 'out' : Core.isLow(i) ? 'low' : 'good'}">${i.main}</span>`;
+
+  /** Product tile: photo, name, and the count of both stores. */
+  const tile = i => `<button class="tile" data-action="pick" data-sku="${esc(i.sku)}">${photo(i, { zoom: false })}${WarehouseMap.pin(i)}<b>${esc(i.name)}</b>
+      <span class="in"><small>الرئيسي</small>${stockPill(i)}</span><span class="in"><small>طيران</small><span class="pill ${i.tayaran > 0 ? 'tay' : 'out'}">${i.tayaran}</span></span>${JARD() ? `<small class="two"><bdi dir="ltr">${esc(i.location || '—')}</bdi></small>` : ''}</button>`;
 
   const workerPicker = (selected, action) =>
     `<div class="workers ${selected ? '' : 'needed'}">${WORKERS.map(w =>
@@ -2576,16 +2584,39 @@ const JardTab = (() => {
       <input id="${id}" type="search" autocomplete="off" enterkeyhint="search" placeholder="${esc(placeholder)}" value="${esc(value)}">
       <div class="results" id="${id}-results" hidden></div></div>`;
   }
+  /** Everything that matches the words, then the whole section when its name was typed ("صوندات", "براين 8"). */
+  function findAll(query) {
+    const hits = Core.search(query), words = query.trim().split(/\s+/).map(Core.normalize).filter(Boolean);
+    const inName = (section, w) => { const names = section.split(/[\s+\-]+/).map(Core.normalize).filter(Boolean); return names[0] === w || (!hits.length && names.includes(w)); };
+    for (const section of new Set(Core.allItems().map(i => i.section))) {
+      const k = words.findIndex(w => w.length > 2 && inName(section || '', w));
+      if (k < 0) continue;
+      const have = new Set(hits), rest = words.filter((w, n) => n !== k).join(' ');
+      hits.push(...Core.search(rest, Core.allItems().filter(i => i.section === section)).filter(i => !have.has(i)));
+    }
+    return hits;
+  }
+  const RESULTS_STEP = 30;              // drawn in parts while scrolling, so a long list stays light on the device
+  const resultsView = {};               // id → { query, shown, top }: a redraw (sync) keeps the place in the list
   function drawResults(id, query, highlighted) {
     const box = $('#' + id + '-results');
     if (!box) return;
-    if (!query.trim()) { box.hidden = true; return; }
-    const list = Core.search(query).slice(0, 8);
-    box.hidden = false;
-    box.innerHTML = list.length ? list.map((i, k) =>
+    if (!query.trim()) { box.hidden = true; delete resultsView[id]; return; }
+    const list = findAll(query), old = resultsView[id], view = resultsView[id] = old && old.query === query ? old : { query, shown: RESULTS_STEP, top: 0 };
+    view.shown = Math.max(view.shown, highlighted + 1);
+    const row = (i, k) =>
       `<button class="${k === highlighted ? 'hi' : ''}" data-action="pick" data-sku="${i.sku}">${photo(i, { zoom: false })}
-        <span class="n"><b>${UI.highlight(i.name, query)}</b><small>${UI.highlight(i.sku, query.toUpperCase())} · ${esc(i.location || '—')}${JARD() ? ` · طيران ${i.tayaran}` : ''}</small></span>${stockPill(i)}</button>`).join('')
-      : '<div class="empty">ماكو نتيجة</div>';
+        <span class="n"><b>${UI.highlight(i.name, query)}</b><small>${UI.highlight(i.sku, query.toUpperCase())} · ${esc(i.location || '—')}${JARD() ? ` · طيران ${i.tayaran}` : ''}</small></span>${stockPill(i)}</button>`;
+    box.hidden = false;
+    box.innerHTML = list.length ? (list.length > 1 ? `<div class="count">${list.length} نتيجة</div>` : '') + list.slice(0, view.shown).map(row).join('') : '<div class="empty">ماكو نتيجة</div>';
+    box.scrollTop = view.top;
+    box.onscroll = () => {
+      view.top = box.scrollTop;
+      if (view.shown >= list.length || box.scrollTop + box.clientHeight < box.scrollHeight - 300) return;
+      const from = view.shown; view.shown += RESULTS_STEP;
+      box.insertAdjacentHTML('beforeend', list.slice(from, view.shown).map((i, k) => row(i, from + k)).join(''));
+    };
+    if (highlighted) box.querySelector('.hi')?.scrollIntoView({ block: 'nearest' });
   }
 
   /* ======================= 3. quantity sheet ============================ */
@@ -2754,8 +2785,7 @@ const JardTab = (() => {
             : '<div class="empty">امسح المادة، أو اكتب اسمها أو الـ SKU.<br>مادة وحدة أو عشرة، كلها هنا وتحفظها مرة وحدة.</div>'}
           ${s.cart.length > 1 ? `<div class="cart-total"><span>${s.cart.length} مادة</span><span>${total} قطعة</span></div>` : ''}
         </div>
-        <div class="section-head"><b>اختار من الصور</b></div>
-        ${this.browseHtml()}`;
+        <div id="browse"></div>`;
       $('#bottom').innerHTML = s.cart.length
         ? `<button class="btn small" data-action="clear">إلغاء</button>
            <button class="btn primary" data-action="save" ${s.worker ? '' : 'disabled'}>${s.worker ? `حفظ السحب لـ${esc(s.worker)} (${total})` : 'اختار منو ياخذ'}</button>`
@@ -2770,6 +2800,26 @@ const JardTab = (() => {
         <div class="stepper"><button data-action="minus" data-k="${k}">${l.qty > 1 ? '−' : '✕'}</button><button class="qty" data-action="editQty" data-k="${k}">${l.qty}</button><button data-action="plus" data-k="${k}">+</button></div></div>`;
     },
 
+    /** The products under the search box: the matches while something is typed, the chosen section otherwise. */
+    drawBrowse() {
+      const s = this.s, box = $('#browse'), searching = !!s.query.trim(); if (!box) return;
+      $('#view .cart')?.classList.toggle('behind-search', searching);
+      if (!searching) { box.innerHTML = `<div class="section-head"><b>اختار من الصور</b></div>${this.browseHtml()}`; return; }
+      if (s.shownFor !== s.query) { s.shownFor = s.query; s.shown = RESULTS_STEP; }
+      const list = findAll(s.query);
+      box.innerHTML = `<div class="section-head"><b>${list.length ? `${list.length} نتيجة` : 'ماكو نتيجة'}</b><button class="btn small" data-action="clearSearch">✕ امسح البحث</button></div>
+        <div class="grid">${list.slice(0, s.shown).map(tile).join('')}</div><div id="browseMore" style="height:1px"></div>`;
+      if (list.length <= s.shown) return;
+      this.more?.disconnect();
+      this.more = new IntersectionObserver(seen => {            // the next part when the end comes near
+        if (!seen.some(x => x.isIntersecting) || !box.isConnected || s.shownFor !== s.query) return;
+        const from = s.shown; s.shown += RESULTS_STEP;
+        box.querySelector('.grid').insertAdjacentHTML('beforeend', list.slice(from, s.shown).map(tile).join(''));
+        this.more.disconnect(); if (s.shown < list.length) this.more.observe($('#browseMore'));   // observe again: still near the end → next part
+      }, { rootMargin: '900px' });
+      this.more.observe($('#browseMore'));
+    },
+
     browseHtml() {
       const s = this.s;
       const inSection = Core.allItems().filter(i => i.section === s.section);
@@ -2781,23 +2831,35 @@ const JardTab = (() => {
           `<button class="${g === s.group ? 'on' : ''}" data-action="group" data-name="${g}">${g}</button>`).join('')}</div>` : ''}
         ${inSection.length ? '' : `<div class="empty">ماكو مواد بقسم «${esc(s.section)}» بعد.</div>`}
         <div class="grid">${inSection.filter(i => !s.group || i.group === s.group).map(i =>
-          `<button class="tile" data-action="pick" data-sku="${i.sku}">${photo(i, { zoom: false })}${WarehouseMap.pin(i)}<b>${esc(i.name)}</b>${stockPill(i)}${JARD() ? `<small class="two">طيران ${i.tayaran}<br><bdi dir="ltr">${esc(i.location || '—')}</bdi></small>` : ''}</button>`).join('')}</div>`;
+          tile(i)).join('')}</div>`;
     },
 
     bindSearch() {
       const s = this.s, input = $('#q');
-      input.oninput = () => { s.query = input.value; s.highlighted = 0; drawResults('q', s.query, 0); };
+      input.oninput = () => { s.query = input.value; this.more?.disconnect(); this.drawBrowse(); };
       input.onkeydown = e => {
-        const list = Core.search(s.query).slice(0, 8);
-        if (e.key === 'ArrowDown') { e.preventDefault(); s.highlighted = Math.min(s.highlighted + 1, list.length - 1); drawResults('q', s.query, s.highlighted); }
-        else if (e.key === 'ArrowUp') { e.preventDefault(); s.highlighted = Math.max(s.highlighted - 1, 0); drawResults('q', s.query, s.highlighted); }
-        else if (e.key === 'Enter' || (e.key === 'Tab' && s.query.trim())) {
+        if (e.key === 'Enter' || (e.key === 'Tab' && s.query.trim())) {
           e.preventDefault(); e.stopPropagation();    // the Enter must not reach the sheet it opens
-          const item = list[s.highlighted];
-          if (item) this.add(item); else if (s.query.trim()) UI.toast('ما لكيت مادة بهذا الاسم أو الرقم', 'bad');
-        } else if (e.key === 'Escape') { s.query = ''; input.value = ''; drawResults('q', '', 0); }
+          const list = findAll(s.query), item = Core.findByBarcode(s.query) || (list.length === 1 ? list[0] : null);
+          if (!s.query.trim()) return;
+          if (item) this.add(item);                   // a scan, a full SKU, or the only match
+          else if (list.length) input.blur();         // many matches: «بحث» on the keyboard only closes it, he picks from the photos
+          else UI.toast('ما لكيت مادة بهذا الاسم أو الرقم', 'bad');
+        } else if (e.key === 'Escape') this.clearSearch();
       };
-      drawResults('q', s.query, s.highlighted);
+      this.drawBrowse();
+    },
+    /** While the search box is in use the page is not redrawn; only the tiles whose counts changed are. */
+    refreshTiles() {
+      document.querySelectorAll('#browse .tile').forEach(t => {
+        const i = Core.item(t.dataset.sku), pills = t.querySelectorAll('.in .pill');
+        if (i && (pills[0].textContent !== String(i.main) || pills[1].textContent !== String(i.tayaran))) t.outerHTML = tile(i);
+      });
+    },
+    clearSearch() {
+      const input = $('#q'), searched = !!this.s.query.trim();
+      this.s.query = ''; if (input) input.value = '';
+      if (searched) { this.drawBrowse(); scrollTo(0, 0); }      // nothing was typed: the section stays exactly where it is
     },
 
     /** View-only: search and the photos straight away (the moves are in السجل); nothing to save. */
@@ -2805,8 +2867,7 @@ const JardTab = (() => {
       const s = this.s;
       $('#view').innerHTML = `
         ${searchBox({ id: 'q', value: s.query, placeholder: JARD() ? 'اكتب الاسم أو SKU' : 'امسح أو اكتب الاسم أو SKU حتى تشوف الرصيد' })}
-        <div class="section-head"><b>اختار من الصور</b></div>
-        ${this.browseHtml()}`;
+        <div id="browse"></div>`;
       $('#bottom').innerHTML = '';
       this.bindSearch();
     },
@@ -2815,12 +2876,10 @@ const JardTab = (() => {
     add(item) {
       const s = this.s;
       if (RO()) {                                   // view-only: just show the numbers
-        s.query = ''; const input = $('#q'); if (input) input.value = ''; drawResults('q', '', 0);
+        this.clearSearch();
         return UI.toast(`${item.name} · الرئيسي ${item.main} · طيران ${item.tayaran}${item.location ? ' · ' + item.location : ''}`);
       }
-      s.query = '';
-      const input = $('#q'); if (input) input.value = '';
-      drawResults('q', '', 0);
+      this.clearSearch();
       const line = s.cart.find(l => l.sku === item.sku);
       Qty.open({
         item, mode: 'out', start: line ? line.qty : null,
@@ -2862,6 +2921,7 @@ const JardTab = (() => {
       clear() { withdraw.s.cart = []; withdraw.render(); },
       save() { withdraw.save(); },
       toggleBrowse() { withdraw.s.browse = !withdraw.s.browse; withdraw.render(); },
+      clearSearch() { withdraw.clearSearch(); },
       section(d) { withdraw.s.section = d.name; withdraw.s.group = ''; withdraw.render(); },
       group(d) { withdraw.s.group = d.name; withdraw.render(); },
     },
@@ -3143,7 +3203,7 @@ const JardTab = (() => {
     JardSync.start();
     Boot.start({ device: 'zebra', items: JSON.parse($('#items-data').textContent), photos: JSON.parse($('#photos-data').textContent) });
     WarehouseMap.start({ compact: true, preload: false });
-    UpdateNotice.start({ screen: 'zebra', build: 1798803671122 });
+    UpdateNotice.start({ screen: 'zebra', build: 1798820237183 });
     UI.enableZoom();
     Core.onChange(renderHeader);
 
@@ -3190,6 +3250,7 @@ const JardTab = (() => {
     Sync.onUpdate(() => {
       if (JARD() !== wasJard) { wasJard = JARD(); document.activeElement?.blur(); need.badge(); return switchTab(JARD() ? 'jard' : 'withdraw'); }
       if (RO() && Qty.isOpen()) Qty.close();
+      if (state.tab === 'withdraw' && document.activeElement?.id === 'q') withdraw.refreshTiles();
       if (Qty.isOpen() || $('#doneOverlay').classList.contains('on') || document.activeElement?.tagName === 'INPUT') return false;
       if (RO() && !RO_TABS.includes(state.tab)) return switchTab('withdraw');
       if (state.tab === 'jard') { if (!JARD()) switchTab('withdraw'); return; }
