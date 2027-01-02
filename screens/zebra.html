@@ -257,6 +257,7 @@ body.jard-full header, body.jard-full .tabs { display: none; }
 .sync-code { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 300; display: none; align-items: center; justify-content: center;
   background: rgba(0, 0, 0, .72); padding: 16px; }
 .sync-code.on { display: flex; }
+#syncCode { background: var(--bg); }      /* before signing in nothing of the system shows behind the box */
 .sync-code form { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 20px;
   width: min(360px, 100%); display: grid; gap: 10px; }
 .sync-code b { font-size: 18px; }
@@ -527,6 +528,7 @@ body.jard-full header, body.jard-full .tabs { display: none; }
 .sync-code { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 300; display: none; align-items: center; justify-content: center;
   background: rgba(0, 0, 0, .72); padding: 16px; }
 .sync-code.on { display: flex; }
+#syncCode { background: var(--bg); }      /* before signing in nothing of the system shows behind the box */
 .sync-code form { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 20px;
   width: min(360px, 100%); display: grid; gap: 10px; }
 .sync-code b { font-size: 18px; }
@@ -610,6 +612,7 @@ body.jard-full header, body.jard-full .tabs { display: none; }
 #staffCodes .hline { display: flex; align-items: center; justify-content: space-between; font-weight: 700; } #staffCodes .times { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0; } #staffCodes .times label { color: var(--muted); font-size: 13px; font-weight: 600; } #staffCodes select, #staffCodes input { width: 100%; height: 46px; padding: 0 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); color: var(--text); font: inherit; font-size: 16px; letter-spacing: 0; text-align: right; } #staffCodes input[readonly] { color: var(--muted); } #staffCodes select[hidden] { display: none; } #staffCodes .days { display: flex; flex-wrap: wrap; gap: 6px; } #staffCodes .days button { min-height: 40px; padding: 0 11px; border: 1px solid var(--line); border-radius: 99px; background: transparent; color: var(--muted); font-size: 13px; font-weight: 700; text-decoration: line-through; } #staffCodes .days [aria-pressed="true"] { border-color: var(--text); background: var(--text); color: var(--bg); text-decoration: none; } #staffCodes .dimmed { opacity: .5; }
 #staffCodes .hist { margin-top: 8px; padding-top: 6px; border-top: 1px solid var(--line); font-size: 13px; } #staffCodes .hist div { display: flex; align-items: baseline; gap: 8px; padding: 3px 0; } #staffCodes .hist span { flex: 1; color: var(--muted); } #staffCodes .hist small { color: var(--muted); direction: ltr; }
 #staffCodes .frow { display: flex; gap: 10px; } #staffCodes .frow > * { flex: 1 1 0; min-width: 0; } #staffCodes .frow button { flex: 0 0 110px; height: 46px; border-radius: 12px; background: var(--brand); color: #1a0f07; font-weight: 800; } #staffCodes .frow button:disabled { opacity: .5; } #staffCodes .frow .undo { background: transparent; border: 1px solid var(--line); color: var(--text); } #staffCodes .frow [hidden] { display: none; } #staffCodes .err { display: block; min-height: 1.3em; margin-top: 4px; color: var(--bad); font-weight: 700; } #staffCodes :focus-visible, #doorShut :focus-visible, #doorAsks :focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+#staffCodes .offnote { margin-top: 8px; color: var(--warn); font-size: 13px; font-weight: 700; line-height: 1.6; }
 #staffCodes .bell { padding: 4px 0 10px; margin-bottom: 6px; border-bottom: 1px solid var(--line); } #staffCodes .bell small { display: block; color: var(--muted); font-size: 13px; line-height: 1.6; } #staffCodes .bell .hline + small { margin-top: 6px; } #staffCodes .sw:disabled { opacity: .5; }
 #staffCodes .askrow button { padding: 0 8px; font-size: 12.5px; flex: 1 1 auto; white-space: nowrap; }
 @media (min-width: 901px) and (max-width: 1100px) { #staffCodes .ctl-body { grid-template-columns: minmax(0, 1fr) 290px; gap: 10px; padding: 10px; } #staffCodes .prow { grid-template-columns: minmax(70px, 1fr) minmax(150px, 1.5fr) 66px 50px 156px; gap: 6px; } #staffCodes .do button, #staffCodes .stt button { padding: 0 8px; font-size: 12px; } }
@@ -2012,7 +2015,7 @@ const Sync = (() => {
         <span class="do"><button type="button" data-pick="${n}">غيّر الرمز</button>${p.owner ? '' : `<button type="button" class="stop" data-off="${n}">توقيف</button>`}</span></div>`; }).join('');
     if (!r) return;
     const h = r.hours, times = k => { const o = []; for (let m = 0; m < 1440; m += 30) { const t = `${String(m / 60 | 0).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; o.push(t); } if (!o.includes(h[k])) o.push(h[k]); return o.sort().map(t => `<option value="${t}" ${t === h[k] ? 'selected' : ''}>${hour12(t)}</option>`).join(''); };
-    box.querySelector('.hours').innerHTML = `<div class="hline"><span>${h.on ? 'يقفل برّه الدوام' : 'مفتوح 24 ساعة'}</span><button type="button" class="sw" role="switch" aria-checked="${h.on}" data-hours="1" aria-label="القفل برّه الدوام"><i></i></button></div>
+    box.querySelector('.hours').innerHTML = `<div class="hline"><span>يقفل برّه الدوام</span><button type="button" class="sw" role="switch" aria-checked="${h.on}" data-hours="1" aria-label="القفل برّه الدوام"><i></i></button></div>${h.on ? '' : '<p class="offnote">⚠ القفل مطفي، والنظام مفتوح 24 ساعة. شغّل هذا الزر حتى يمشي الدوام.</p>'}
       <div class="times ${h.on ? '' : 'dimmed'}"><label>يفتح<select data-time="from">${times('from')}</select></label><label>يقفل<select data-time="to">${times('to')}</select></label></div>
       <div class="days ${h.on ? '' : 'dimmed'}">${[6, 0, 1, 2, 3, 4, 5].map(k => `<button type="button" data-day="${k}" aria-pressed="${h.days.includes(k)}">${DAYS[k]}</button>`).join('')}</div>`;
     box.querySelector('.asks').innerHTML = (r.asks.length ? r.asks.map(askRow).join('') : '<p class="dim">ماكو طلبات</p>') + (r.log.length ? '<div class="hist">' + r.log.map(l => `<div><b>${UI.esc(l.name)}</b><span>${l.state === 'ok' ? 'انفتحله لحد ' + when(l.till) : 'انرفض'}</span><small>${new Date(l.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'numeric' })} · ${when(l.at)}</small></div>`).join('') + '</div>' : '');
@@ -3444,7 +3447,7 @@ const JardTab = (() => {
     JardSync.start();
     Boot.start({ device: 'zebra', items: JSON.parse($('#items-data').textContent), photos: JSON.parse($('#photos-data').textContent) });
     WarehouseMap.start({ compact: true, preload: false });
-    UpdateNotice.start({ screen: 'zebra', build: 1798844905022 });
+    UpdateNotice.start({ screen: 'zebra', build: 1798848891710 });
     UI.enableZoom();
     Core.onChange(renderHeader);
 
